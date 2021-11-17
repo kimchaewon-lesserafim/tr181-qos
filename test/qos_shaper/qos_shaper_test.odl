@@ -1,0 +1,21 @@
+%config {
+    prefix_ = "X_PRPL_";
+    include-dirs = [
+        "../../odl/",
+        "."
+    ];
+}
+
+include "../../odl/tr181-qos_definition.odl";
+
+%populate {
+    object QoS.Shaper {
+        instance add(0, "shaper-1") {
+            parameter Enable = true;
+        }
+
+        instance add(0, "shaper-2") {
+            parameter Enable = true;
+        }
+    }
+}

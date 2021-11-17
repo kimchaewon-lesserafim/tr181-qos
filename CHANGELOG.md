@@ -1,0 +1,108 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+
+## Release v1.0.3 - 2021-11-16(10:18:27 +0000)
+
+### Changes
+
+- trace: do not print pointers in the log
+
+### Other
+
+- - [tr181-qos] Cleanup logging
+
+## Release v1.0.2 - 2021-11-16(09:57:08 +0000)
+
+### Changes
+
+- odl: set log level to 200
+
+### Other
+
+- - [tr181-qos] Set default log level to 200
+
+## Release v1.0.1 - 2021-11-10(12:57:37 +0000)
+
+### Changes
+
+- tr181-qos: queuestats for qos-core
+
+## Release v1.0.0 - 2021-11-05(14:09:17 +0000)
+
+### Breaking
+
+- - [tr181-qos] Re-work variant to (de-)activate a queue
+
+### New
+
+- - [tr181-qos] Support for ordered classifications
+- node: functions to query a list of parents or children by type
+
+### Changes
+
+- cleanup: remove X_PRPL_ references
+- qos: remove unnecessary functions between controller and qos
+- queue: proper return values
+
+### Other
+
+- Support for queue (de)activation
+- - [tr181-qos] Remove X_PRPL_ references
+- - Remove layer between controller and qos
+- - [tr181-qos] functions to query a list of parents and children by type
+
+## Release v0.2.0 - 2021-10-11(15:45:23 +0000)
+
+### New
+
+- node: add functions to find a parent or child node by type
+
+### Other
+
+- - [tr181-qos] Add functions to find a parent or child node by type
+
+## Release v0.1.0 - 2021-10-11(14:13:45 +0000)
+
+### New
+
+- node: link nodes to lower layer objects
+
+### Fixes
+
+- [tr181 plugins][makefile] Dangerous clean target for all tr181 components
+
+### Other
+
+- [tr181 plugins][makefile] Dangerous clean target for all tr181 components
+- [tr181-qos] Add public header directory
+- [tr181-qos] Custom QoS.X_PRPL_Node object
+- [Gitlab CI][Unit tests][valgrind] Pipelines don't stop when memory leaks are detected
+- [tr181-qos] Custom QoS.X_PRPL_Scheduler object
+- Remove X_PRPL in Filenames, Functions and Member vars
+- - tr181-qos: Integrating separation of concerns
+- - [tr181-qos] Replace data model functions to retrieve an object
+- - [tr181-qos] Enable all node types
+- - [tr181-qos] Link nodes to lower layer objects
+
+## Release 0.0.2 - 2021-05-26(18:26:42 +0200)
+
+- Fixed compile issue.
+
+## Release 0.0.1 - 2021-05-07(14:47:37 +0200)
+
+### Added
+
+- dm-qos-queue.{h,c} - Event handeling for new, removed or changed Device.QoS.Queue.{i} instances.
+- qos-queue.{h,c} - The internal representation of a Device.QoS.Queue.{i} instance.
+- qos.{h,c} - The internal representation of a Device.QoS object.
+- qos-controller.{h,c} - Initializes the structures qos_t, qos_queue_t.
+- test directory - Test and coverage reports are added for qos.h and qos-queue.h
+
+

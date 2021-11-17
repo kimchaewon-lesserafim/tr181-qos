@@ -1,0 +1,47 @@
+%config {
+
+    prefix_ = "X_PRPL_";
+    include-dirs = [
+        "../../odl/",
+        "."
+    ];
+}
+
+include "../../odl/tr181-qos_definition.odl";
+
+%populate {
+    object QoS.Queue {
+        instance add (0,"queue-default") {
+            parameter Enable = true;
+            parameter Precedence = 0;
+        }
+
+        instance add (0,"queue-1") {
+            parameter Enable = true;
+            parameter Precedence = 0;
+        }
+
+        instance add (0,"queue-2") {
+            parameter Enable = true;
+            parameter Precedence = 1;
+        }
+    }
+
+    object QoS.X_PRPL_Scheduler {
+        instance add (0, "scheduler-wrr") {
+            parameter Enable = true;
+            parameter SchedulerAlgorithm = "WRR";
+            parameter ShapingRate = 50000;
+            parameter AssuredRate = 30000;
+            parameter DefaultQueue = "QoS.Queue.queue-default";
+        }
+
+        instance add (0, "scheduler-sp") {
+            parameter Enable = true;
+            parameter SchedulerAlgorithm = "SP";
+            parameter ShapingRate = 20000;
+            parameter AssuredRate = 5000;
+        }
+    }
+
+}

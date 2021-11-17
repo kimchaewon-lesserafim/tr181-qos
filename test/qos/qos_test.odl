@@ -1,0 +1,33 @@
+%config {
+    prefix_ = "X_PRPL_";
+    include-dirs = [
+        "../../odl/",
+        "."
+    ];
+}
+
+include "../../odl/tr181-qos_definition.odl";
+
+%populate {
+    object QoS {
+        parameter MaxClassificationEntries = 12;
+        parameter MaxQueueEntries = 8;
+
+        object Queue {
+            instance add (1,"test_queue1") {
+                parameter Enable = true;
+                parameter BufferLength = 1024;
+                parameter Precedence = 2;
+                parameter SchedulerAlgorithm = "SP";
+                parameter Status = "Enabled";
+            }
+            instance add (2,"test_queue2") {
+                parameter Enable = false;
+                parameter BufferLength = 512;
+                parameter Precedence = 3;
+                parameter SchedulerAlgorithm = "SP";
+                parameter Status = "Disabled";
+            }
+        }
+    }
+}

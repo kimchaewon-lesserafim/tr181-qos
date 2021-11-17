@@ -1,0 +1,40 @@
+%define {
+    select QoS.Shaper {
+        on action destroy call dm_qos_shaper_action_on_destroy;
+        %persistent bool Enable {
+            default false;
+        }
+
+        %read-only string Status {
+            default "Disabled";
+            on action validate call check_enum
+                ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
+        }
+
+        %protected %read-only string Controller {
+            default "mod-qos-tc";
+        }
+
+        %persistent %unique %key string Alias {
+            on action validate call check_maximum_length 64;
+        }
+
+        %persistent string Interface {
+            on action validate call check_maximum_length 256;
+        }
+
+        %persistent int32 ShapingRate {
+            default -1;
+        }
+
+        %persistent uint32 ShapingBurstSize;
+    }
+}
+
+%populate {
+    on event "dm:instance-added" call dm_qos_shaper_evt_instance_added
+        filter 'object == "QoS.Shaper."';
+
+    on event "dm:object-changed" call dm_qos_shaper_evt_instance_changed
+        filter 'path matches "QoS\.Shaper\.[0-9]+\."';
+}

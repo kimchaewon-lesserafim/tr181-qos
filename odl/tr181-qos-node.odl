@@ -1,0 +1,35 @@
+%define {
+    select QoS.X_PRPL_Node {
+
+        %persistent bool Enable {
+            default false;
+        }
+
+        %read-only string Status {
+            default "Disabled";
+            on action validate call check_enum
+                ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
+        }
+
+        %persistent %unique %key string Alias {
+            on action validate call check_maximum_length 64;
+        }
+
+        %persistent string Reference {
+            on action validate call check_maximum_length 256;
+        }
+
+        %persistent %protected object Child[] {
+            %persistent string Name {
+                on action validate call check_maximum_length 64;
+            }
+        }
+
+        %persistent %protected object Parent[] {
+            %persistent string Name {
+                on action validate call check_maximum_length 64;
+            }
+        }
+    }
+}
+

@@ -1,0 +1,245 @@
+%populate {
+    object QoS {
+        object Classification {
+            // All egress icmp traffic must have a DSCP of CS6 (48).
+            instance add (0, "icmp_dscp_cs6") {
+                extend with mib class_basic;
+                parameter Enable = true;
+                parameter Flags = "class_basic";
+                parameter Interface = "Postrouting";
+                parameter DSCPMark = 48;
+                parameter Protocol = 1;
+                parameter IPVersion = 4;
+            }
+            // All egress icmp6 traffic must have a DSCP of CS6 (48).
+            instance add (0, "icmp6_dscp_cs6") {
+                extend with mib class_basic;
+                parameter Enable = false;
+                parameter Flags = "class_basic";
+                parameter Interface = "Postrouting";
+                parameter DSCPMark = 48;
+                parameter Protocol = 58;
+                parameter IPVersion = 6;
+            }
+            // All LAN traffic to subnet 192.168.25.0/24 must go through queue 3.
+            instance add (0, "lansubnet1") {
+                extend with mib class_basic;
+                parameter Enable = true;
+                parameter Flags = "class_basic";
+                parameter Interface = "Forward";
+                parameter DestIP = "192.168.25.0";
+                parameter DestMask = "255.255.255.0";
+                parameter TrafficClass = 3;
+                parameter IPVersion = 4;
+                parameter ClassificationKey = 2051; // = 0x803
+            }
+        }
+        object QueueStats {
+            instance add(0, "stats_queue-eth0-0") {
+                parameter Enable = true;
+                parameter Queue = "QoS.Queue.queue-eth0-0";
+            }
+        }
+        object Queue {
+            instance add(0, "queue-eth0-0") {
+                parameter Interface = "eth0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WRR";
+                parameter Precedence = 0;
+                parameter Weight = 10;
+            }
+            instance add(0, "queue-eth0-1") {
+                parameter Interface = "eth0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WRR";
+                parameter Precedence = 1;
+                parameter Weight = 20;
+            }
+            instance add (0, "queue-eth0-2") {
+                parameter Interface = "eth0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WRR";
+                parameter Precedence = 2;
+                parameter Weight = 30;
+                parameter TrafficClasses = "3,4";
+            }
+            instance add (0, "queue-eth0-3") {
+                parameter Interface = "eth0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WRR";
+                parameter Precedence = 3;
+                parameter Weight = 40;
+                parameter TrafficClasses = "5";
+            }
+            instance add (0, "queue-eth0-4") {
+                parameter Interface = "eth0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "SP";
+                parameter Precedence = 4;
+            }
+            instance add (0, "queue-eth0-5") {
+                parameter Interface = "eth0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "SP";
+                parameter Precedence = 5;
+            }
+            instance add (0, "queue-eth0-6") {
+                parameter Interface = "eth0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "SP";
+                parameter Precedence = 6;
+                parameter ShapingRate = 50000;
+            }
+            instance add (0, "queue-eth0-7") {
+                parameter Interface = "eth0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "SP";
+                parameter Precedence = 7;
+                parameter ShapingRate = 80000;
+            }
+        }
+
+        object Shaper {
+            instance add (0, "shaper-eth0") {
+                parameter Interface = "eth0";
+                parameter ShapingRate = 500000;
+                parameter Enable = true;
+            }
+        }
+
+        object X_PRPL_Scheduler {
+            instance add (0, "scheduler-eth0") {
+                parameter Enable = true;
+                parameter SchedulerAlgorithm = "SP_WRR";
+            }
+        }
+
+        object X_PRPL_Node {
+            instance add (0, "node-queue-eth0-0") {
+                parameter Enable = 1;
+                parameter Reference = "QoS.Queue.queue-eth0-0";
+                object Parent {
+                    instance add() {
+                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                    }
+                }
+            }
+            instance add (0, "node-queue-eth0-1") {
+                parameter Enable = 1;
+                parameter Reference = "QoS.Queue.queue-eth0-1";
+                object Parent {
+                    instance add() {
+                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                    }
+                }
+            }
+            instance add (0, "node-queue-eth0-2") {
+                parameter Enable = 1;
+                parameter Reference = "QoS.Queue.queue-eth0-2";
+                object Parent {
+                    instance add() {
+                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                    }
+                }
+            }
+            instance add (0, "node-queue-eth0-3") {
+                parameter Enable = 1;
+                parameter Reference = "QoS.Queue.queue-eth0-3";
+                object Parent {
+                    instance add() {
+                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                    }
+                }
+            }
+            instance add (0, "node-queue-eth0-4") {
+                parameter Enable = 1;
+                parameter Reference = "QoS.Queue.queue-eth0-4";
+                object Parent {
+                    instance add() {
+                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                    }
+                }
+            }
+            instance add (0, "node-queue-eth0-5") {
+                parameter Enable = 1;
+                parameter Reference = "QoS.Queue.queue-eth0-5";
+                object Parent {
+                    instance add() {
+                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                    }
+                }
+            }
+            instance add (0, "node-queue-eth0-6") {
+                parameter Enable = 1;
+                parameter Reference = "QoS.Queue.queue-eth0-6";
+                object Parent {
+                    instance add() {
+                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                    }
+                }
+            }
+            instance add (0, "node-queue-eth0-7") {
+                parameter Enable = 1;
+                parameter Reference = "QoS.Queue.queue-eth0-7";
+                object Parent {
+                    instance add() {
+                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                    }
+                }
+            }
+            instance add (0, "node-shaper-eth0") {
+                parameter Enable = 1;
+                parameter Reference = "QoS.Shaper.shaper-eth0";
+                object Child {
+                    instance add() {
+                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                    }
+                }
+            }
+            instance add (0, "node-scheduler-eth0") {
+                parameter Enable = 1;
+                parameter Reference = "QoS.X_PRPL_Scheduler.scheduler-eth0";
+                object Parent {
+                    instance add() {
+                        parameter Name = "QoS.X_PRPL_Node.node-shaper-eth0";
+                    }
+                }
+                object Child {
+                    instance add() {
+                        parameter Name = "QoS.X_PRPL_Node.node-queue-eth0-0";
+                    }
+                    instance add() {
+                        parameter Name = "QoS.X_PRPL_Node.node-queue-eth0-1";
+                    }
+                    instance add() {
+                        parameter Name = "QoS.X_PRPL_Node.node-queue-eth0-2";
+                    }
+                    instance add() {
+                        parameter Name = "QoS.X_PRPL_Node.node-queue-eth0-3";
+                    }
+                    instance add() {
+                        parameter Name = "node-queue-eth0-4";
+                    }
+                    instance add() {
+                        parameter Name = "node-queue-eth0-5";
+                    }
+                    instance add() {
+                        parameter Name = "node-queue-eth0-6";
+                    }
+                    instance add() {
+                        parameter Name = "node-queue-eth0-7";
+                    }
+                }
+            }
+        }
+    }
+}
+

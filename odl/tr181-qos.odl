@@ -1,0 +1,61 @@
+%config {
+    // main files
+    name = "tr181-qos";
+    prefix_ = "X_PRPL_";
+
+    iptables = {
+        prerouting-target = "PREROUTING_class",
+        forward-target = "FORWARD_class",
+        postrouting-target = "POSTROUTING_class",
+        output-target = "OUTPUT_class"
+    };
+
+    ip6tables = {
+        prerouting6-target = "PREROUTING6_class",
+        forward6-target = "FORWARD6_class",
+        postrouting6-target = "POSTROUTING6_class",
+        output6-target = "OUTPUT6_class"
+    };
+
+    import-dbg = true;
+    rw_data_path = "${prefix}/etc/config";
+
+    definition_file = "${name}_definition.odl";
+    defaults_file = "${name}_defaults.odl";
+    save_file = "${rw_data_path}/${name}/${name}.odl";
+
+    sahtrace = {
+        type = "syslog",
+        level = 200
+    };
+    trace-zones = [
+        "main",
+        "event",
+        "ctrl",
+        "class",
+        "mod_tc",
+        "queue",
+        "mod_mngr",
+        "shaper",
+        "scheduler"
+    ];
+
+}
+
+#include "mod_sahtrace.odl";
+
+import "mod-dmext.so" as tr181;
+import "${name}.so" as "${name}";
+
+include "${definition_file}";
+?include "${save_file}":"${defaults_file}";
+
+
+%define {
+    entry-point tr181-qos.qos_main;
+    entry-point tr181.dmext_main;
+}
+
+%populate {
+    on event "*" call print_event;
+}

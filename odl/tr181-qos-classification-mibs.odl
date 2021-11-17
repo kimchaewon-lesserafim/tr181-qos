@@ -1,0 +1,145 @@
+%define {
+    mib class_basic {
+        %persistent string DestIP {
+            on action validate call check_maximum_length 45;
+        }
+
+        %persistent string DestMask {
+            on action validate call check_maximum_length 49;
+        }
+
+        %persistent bool DestIPExclude {
+            default false;
+        }
+
+        %persistent string SourceIP {
+            on action validate call check_maximum_length 45;
+        }
+
+        %persistent string SourceMask {
+            on action validate call check_maximum_length 49;
+        }
+
+        %persistent bool SourceIPExclude {
+            default false;
+        }
+        %persistent int32 Protocol {
+            default -1;
+        }
+        %persistent bool ProtocolExclude {
+            default false;
+        }
+        %persistent int32 DestPort {
+            default -1;
+        }
+        %persistent int32 DestPortRangeMax {
+            default -1;
+        }
+        %persistent bool DestPortExclude {
+            default false;
+        }
+        %persistent int32 SourcePort {
+            default -1;
+        }
+        %persistent int32 SourcePortRangeMax {
+            default -1;
+        }
+        %persistent bool SourcePortExclude {
+            default false;
+        }
+        %persistent bool TCPACK {
+            default false;
+        }
+        %persistent bool TCPACKExclude {
+            default false;
+        }
+        %persistent uint32 IPLengthMin {
+            default 0;
+        }
+        %persistent uint32 IPLengthMax {
+            default 0;
+        }
+        %persistent bool IPLengthExclude {
+            default false;
+        }
+        %persistent int32 DSCPCheck {
+            default -1;
+        }
+        %persistent bool DSCPExclude {
+            default false;
+        }
+        %persistent int32 DSCPMark {
+            default -1;
+        }
+        %persistent string SourceMACAddress;
+        %persistent bool SourceMACExclude {
+            default false;
+        }
+        %persistent string DestMACAddress;
+        %persistent bool DestMACExclude {
+            default false;
+        }
+        %persistent int32 EthernetPriorityCheck {
+            default -1;
+        }
+        %persistent int32 EthernetPriorityMark {
+            default -1;
+        }
+        %persistent uint32 ForwardingPolicy {
+            default 0;
+        }
+    }
+
+    mib class_device {
+        %persistent string DHCPType {
+            default "DHCPv4";
+            on action validate call check_enum
+                ["DHCPv4", "DHCPv6"];
+        }
+
+        %persistent string SourceVendorClassID {
+            on action validate call check_maximum_length 255;
+        }
+
+        %persistent string SourceVendorClassIDv6 {
+            on action validate call check_maximum_length 65535;
+        }
+
+        %persistent bool SourceVendorClassIDExclude;
+
+        %persistent string SourceVendorClassIDMode {
+            default "Exact";
+            on action validate call check_enum
+                ["Exact", "Prefix", "Suffix", "Substring" ];
+        }
+
+        %persistent string DestVendorClassID {
+            on action validate call check_maximum_length 255;
+        }
+
+        %persistent string DestVendorClassIDv6 {
+            on action validate call check_maximum_length 65535;
+        }
+
+        %persistent bool DestVendorClassIDExclude;
+
+        %persistent string DestVendorClassIDMode {
+            default "Exact";
+            on action validate call check_enum
+                ["Exact", "Prefix", "Suffix", "Substring" ];
+        }
+
+        %persistent string SourceClientID;
+        %persistent bool SourceClientIDExclude;
+
+        %persistent string DestClientID;
+        %persistent bool DestClientIDExclude;
+
+        %persistent string SourceUserClassID;
+        %persistent bool SourceUserClassIDExclude;
+
+        %persistent string DestUserClassID;
+        %persistent bool DestUserClassIDExclude;
+    }
+}
+

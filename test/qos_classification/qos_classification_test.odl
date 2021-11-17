@@ -1,0 +1,70 @@
+%config {
+    prefix_ = "X_PRPL_";
+    include-dirs = [
+        "../../odl/",
+        "."
+    ];
+
+    iptables = {
+        prerouting-target = "test_PREROUTING_class",
+        forward-target = "test_FORWARD_class",
+        postrouting-target = "test_POSTROUTING_class",
+        output-target = "test_OUTPUT_class"
+    };
+
+    ip6tables = {
+        prerouting6-target = "test_PREROUTING6_class",
+        forward6-target = "test_FORWARD6_class",
+        postrouting6-target = "test_POSTROUTING6_class",
+        output6-target = "test_OUTPUT6_class"
+    };
+
+}
+
+#include "mod_sahtrace.odl";
+
+include "../../odl/tr181-qos_definition.odl";
+
+%populate {
+    object QoS.Classification {
+            instance add (1, "test_classification_default") {
+                extend with mib class_basic;
+                parameter Interface = "eth0";
+                parameter Enable = true;
+                parameter Flags = "class_basic";
+                parameter Order = 3;
+                parameter DestIP = "192.168.0.2";
+                parameter DestMask = "255.255.255.0";
+                parameter SourceIP = "192.168.3.1";
+                parameter SourceMask = "255.255.255.0";
+                parameter Protocol = -1;
+                parameter DestPort = -1;
+                parameter DestIPExclude = true;
+                parameter SourceIPExclude = true;
+                parameter SourcePort = -1;
+                parameter IPLengthMin = 1;
+                parameter IPLengthMax = 100;
+                parameter DSCPCheck = -1;
+                parameter DSCPMark = -2;
+                parameter ForwardingPolicy = 1;
+                parameter TrafficClass = "2";
+                parameter ClassificationKey = 1;
+        }
+            instance add(2, "test_classification_activate_deactivate"){
+                extend with mib class_basic;
+                parameter Enable = true;
+                parameter Flags = "class_basic";
+                parameter Interface = "Postrouting";
+                parameter DSCPMark = 48;
+                parameter Protocol = 1;
+                parameter IPVersion = 4;
+        }
+    }
+    object QoS.Queue {
+        instance add (0, "test_queue") {
+            parameter Interface = "eth0";
+            parameter Enable = true;
+            parameter TrafficClasses = "1 , 2, 3";
+        }
+    }
+}

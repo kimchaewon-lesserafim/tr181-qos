@@ -1,0 +1,361 @@
+/****************************************************************************
+**
+** Copyright (c) 2021 SoftAtHome
+**
+** Redistribution and use in source and binary forms, with or
+** without modification, are permitted provided that the following
+** conditions are met:
+**
+** 1. Redistributions of source code must retain the above copyright
+** notice, this list of conditions and the following disclaimer.
+**
+** 2. Redistributions in binary form must reproduce the above
+** copyright notice, this list of conditions and the following
+** disclaimer in the documentation and/or other materials provided
+** with the distribution.
+**
+** Subject to the terms and conditions of this license, each
+** copyright holder and contributor hereby grants to those receiving
+** rights under this license a perpetual, worldwide, non-exclusive,
+** no-charge, royalty-free, irrevocable (except for failure to
+** satisfy the conditions of this license) patent license to make,
+** have made, use, offer to sell, sell, import, and otherwise
+** transfer this software, where such license applies only to those
+** patent claims, already acquired or hereafter acquired, licensable
+** by such copyright holder or contributor that are necessarily
+** infringed by:
+**
+** (a) their Contribution(s) (the licensed copyrights of copyright
+** holders and non-copyrightable additions of contributors, in
+** source or binary form) alone; or
+**
+** (b) combination of their Contribution(s) with the work of
+** authorship to which such Contribution(s) was added by such
+** copyright holder or contributor, if, at the time the Contribution
+** is added, such addition causes such combination to be necessarily
+** infringed. The patent license shall not apply to any other
+** combinations which include the Contribution.
+**
+** Except as expressly stated above, no rights or licenses from any
+** copyright holder or contributor is granted under this license,
+** whether expressly, by implication, estoppel or otherwise.
+**
+** DISCLAIMER
+**
+** THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+** CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+** INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+** MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+** DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR
+** CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+** SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+** LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+** USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
+** AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+** LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+** ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+** POSSIBILITY OF SUCH DAMAGE.
+**
+****************************************************************************/
+#include <stdlib.h>
+#include <stdio.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <cmocka.h>
+
+#include <amxc/amxc.h>
+#include <amxp/amxp.h>
+
+#include <amxd/amxd_dm.h>
+#include <amxd/amxd_object.h>
+#include <amxd/amxd_transaction.h>
+#include <amxd/amxd_object_event.h>
+
+#include <amxo/amxo.h>
+
+#include "qos-assert.h"
+#include "dm_tr181-qos.h"
+#include "dm-qos-shaper.h"
+
+#include "test_qos_shaper.h"
+#include "tr181-qos.h"
+#include "qos-shaper.h"
+#include "qos.h"
+
+static amxd_dm_t dm;
+static amxo_parser_t parser;
+static const char* odl_defs = "qos_shaper_test.odl";
+
+static void handle_events(void) {
+    while(amxp_signal_read() == 0) {
+    }
+}
+
+static inline amxd_object_t* get_shaper_object(void) {
+    return amxd_dm_findf(qos_get_dm(), QOS_TR181_DEVICE_QOS_SHAPER_PATH);
+}
+
+static amxd_object_t* shaper_add_instance(const char* alias, const bool enable, const char* interface,
+                                          int32_t shaping_rate, uint32_t shaping_burst_size) {
+    int retval = -1;
+    amxd_object_t* shaper_object = NULL;
+    amxd_object_t* shaper_instance = NULL;
+    amxc_var_t* parameters = NULL;
+
+    amxc_var_new(&parameters);
+    amxc_var_set_type(parameters, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, parameters, "Enable", enable);
+    amxc_var_add_key(uint32_t, parameters, "ShapingBurstSize", shaping_burst_size);
+
+    if(interface) {
+        amxc_var_add_key(cstring_t, parameters, "Interface", interface);
+    }
+
+    if(shaping_rate >= 0) {
+        amxc_var_add_key(int32_t, parameters, "ShapingRate", shaping_rate);
+    }
+
+    shaper_object = get_shaper_object();
+    assert_non_null(shaper_object);
+
+    retval = amxd_object_add_instance(&shaper_instance, shaper_object, alias, 0, parameters);
+    assert_int_equal(retval, 0);
+
+    amxc_var_delete(&parameters);
+
+    return shaper_instance;
+}
+
+//Use this function if you want to retrieve an instance by index from the ODL file.
+static amxd_object_t* get_shaper_instance(uint32_t index) {
+    amxd_object_t* shaper_object = NULL;
+    amxd_object_t* shaper_instance = NULL;
+
+    shaper_object = amxd_dm_findf(qos_get_dm(), QOS_TR181_DEVICE_QOS_SHAPER_PATH);
+    assert_non_null(shaper_object);
+
+    shaper_instance = amxd_object_get_instance(shaper_object, NULL, index);
+    assert_non_null(shaper_instance);
+
+    return shaper_instance;
+}
+
+int test_qos_shaper_setup(UNUSED void** state) {
+    amxd_object_t* root_obj = NULL;
+
+    assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
+    assert_int_equal(amxo_parser_init(&parser), 0);
+
+    root_obj = amxd_dm_get_root(&dm);
+    assert_non_null(root_obj);
+
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "qos_main",
+                                            AMXO_FUNC(_qos_main)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "dm_qos_shaper_evt_instance_added",
+                                            AMXO_FUNC(_dm_qos_shaper_evt_instance_added)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "dm_qos_shaper_evt_instance_changed",
+                                            AMXO_FUNC(_dm_qos_shaper_evt_instance_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "dm_qos_shaper_action_on_destroy",
+                                            AMXO_FUNC(_dm_qos_shaper_action_on_destroy)), 0);
+
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
+
+    _qos_main(0, &dm, &parser);
+
+    handle_events();
+
+    return 0;
+}
+
+int test_qos_shaper_teardown(UNUSED void** state) {
+    _qos_main(1, &dm, &parser);
+
+    amxo_parser_clean(&parser);
+    amxd_dm_clean(&dm);
+
+    return 0;
+}
+
+void test_dm_qos_shaper_evt_instance_changed(UNUSED void** state) {
+    uint32_t index = 1;
+    amxc_var_t params;
+    amxd_object_t* shaper_instance = NULL;
+    qos_shaper_t* shaper = NULL;
+    bool enable = false;
+
+    shaper_instance = get_shaper_instance(index);
+    assert_non_null(shaper_instance);
+    shaper = (qos_shaper_t*) shaper_instance->priv;
+    assert_non_null(shaper);
+
+    enable = qos_shaper_dm_get_enable(shaper);
+    assert_true(enable);
+
+    amxc_var_init(&params);
+    amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, &params, "Enable", false);
+    amxd_object_send_changed(shaper_instance, &params, false);
+    amxc_var_clean(&params);
+
+    handle_events();
+
+}
+
+void test_dm_qos_shaper_evt_instance_added(UNUSED void** state) {
+    amxd_object_t* shaper_object = NULL;
+    amxc_var_t args;
+    amxc_var_t ret;
+    amxc_var_t* params = NULL;
+
+    shaper_object = amxd_dm_findf(qos_get_dm(), QOS_TR181_DEVICE_QOS_SHAPER_PATH);
+    assert_non_null(shaper_object);
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(bool, params, "Enable", true);
+
+
+    assert_int_equal(amxd_object_invoke_function(shaper_object, "_add", &args, &ret), amxd_status_ok);
+    assert_false(amxc_var_is_null(&ret));
+
+    handle_events();
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+}
+
+void test_dm_qos_shaper_action_on_destroy(UNUSED void** state) {
+    uint32_t index = 1;
+    amxd_object_t* shaper_instance = NULL;
+    qos_shaper_t* shaper = NULL;
+
+    shaper_instance = get_shaper_instance(index);
+    assert_non_null(shaper_instance);
+    shaper = (qos_shaper_t*) shaper_instance->priv;
+    assert_non_null(shaper);
+
+    amxd_object_delete(&shaper_instance);
+    assert_null(shaper_instance);
+}
+
+void test_qos_shaper_new_delete(UNUSED void** state) {
+    int retval = -1;
+    qos_shaper_t* shaper = NULL;
+    amxd_object_t* shaper_instance = NULL;
+
+    shaper_instance = shaper_add_instance("test-shaper-1", true, NULL, 50000, 25000);
+    assert_non_null(shaper_instance);
+
+    retval = qos_shaper_new(NULL, NULL);
+    assert_int_equal(retval, -1);
+
+    retval = qos_shaper_new(&shaper, NULL);
+    assert_int_equal(retval, -1);
+
+    retval = qos_shaper_new(NULL, shaper_instance);
+    assert_int_equal(retval, -1);
+
+    retval = qos_shaper_new(&shaper, shaper_instance);
+    assert_int_equal(retval, 0);
+    assert_non_null(shaper);
+
+    retval = qos_shaper_delete(NULL);
+    assert_int_equal(retval, -1);
+
+    retval = qos_shaper_delete(&shaper);
+    assert_int_equal(retval, 0);
+    assert_null(shaper);
+
+    amxd_object_delete(&shaper_instance);
+}
+
+void test_qos_shaper_init_deinit(UNUSED void** state) {
+    int retval = -1;
+    qos_shaper_t shaper;
+    amxd_object_t shaper_instance = {0};
+
+    retval = qos_shaper_init(NULL, NULL);
+    assert_int_equal(retval, -1);
+
+    retval = qos_shaper_init(NULL, &shaper_instance);
+    assert_int_equal(retval, -1);
+
+    retval = qos_shaper_init(&shaper, NULL);
+    assert_int_equal(retval, -1);
+
+    retval = qos_shaper_init(&shaper, &shaper_instance);
+    assert_int_equal(retval, 0);
+
+    retval = qos_shaper_deinit(NULL);
+    assert_int_equal(retval, -1);
+
+    retval = qos_shaper_deinit(&shaper);
+    assert_int_equal(retval, 0);
+}
+
+void test_qos_shaper_get_dm_object(UNUSED void** state) {
+    int retval = -1;
+    amxd_object_t* shaper_instance = NULL;
+    amxd_object_t* dm_object = NULL;
+    qos_shaper_t* shaper = NULL;
+
+    shaper_instance = shaper_add_instance("test-shaper-2", true, NULL, 50000, 25000);
+    assert_non_null(shaper_instance);
+
+    retval = qos_shaper_new(&shaper, shaper_instance);
+    assert_int_equal(retval, 0);
+
+    dm_object = qos_shaper_get_dm_object(NULL);
+    assert_null(dm_object);
+
+    dm_object = qos_shaper_get_dm_object(shaper);
+    assert_non_null(dm_object);
+    assert_ptr_equal(shaper_instance, dm_object);
+    assert_ptr_equal(dm_object->priv, shaper);
+
+    retval = qos_shaper_delete(&shaper);
+    assert_int_equal(retval, 0);
+
+    amxd_object_delete(&shaper_instance);
+}
+
+void test_qos_shaper_dm_get_set_status(UNUSED void** state) {
+    int retval = -1;
+    uint32_t index = 1;
+    amxd_object_t* shaper_instance = NULL;
+    qos_shaper_t* shaper = NULL;
+    qos_status_t status = QOS_STATUS_DISABLED;
+    qos_status_t valid_status = QOS_STATUS_DISABLED;
+
+    shaper_instance = get_shaper_instance(index);
+    assert_non_null(shaper_instance->priv);
+
+    shaper = (qos_shaper_t*) shaper_instance->priv;
+    assert_non_null(shaper);
+
+    status = qos_shaper_dm_get_status(NULL);
+    assert_int_equal(status, QOS_STATUS_DISABLED);
+
+    //first set status to enabled because core is tested without module
+    retval = qos_shaper_dm_set_status(shaper, QOS_STATUS_ENABLED);
+    assert_int_equal(retval, 0);
+    status = qos_shaper_dm_get_status(shaper);
+    assert_int_equal(status, QOS_STATUS_ENABLED);
+
+    retval = qos_shaper_dm_set_status(shaper, QOS_STATUS_LAST);
+    status = qos_shaper_dm_get_status(shaper);
+    assert_int_equal(retval, -1);
+    assert_int_equal(status, QOS_STATUS_ENABLED);
+
+    while(valid_status < QOS_STATUS_LAST) {
+        retval = qos_shaper_dm_set_status(shaper, valid_status);
+        status = qos_shaper_dm_get_status(shaper);
+        assert_int_equal(retval, 0);
+        assert_int_equal(status, valid_status);
+
+        valid_status++;
+    }
+}

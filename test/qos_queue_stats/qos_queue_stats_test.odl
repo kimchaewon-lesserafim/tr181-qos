@@ -1,0 +1,33 @@
+%config {
+    prefix_ = "X_PRPL_";
+    include-dirs = [
+        "../../odl/",
+        "."
+    ];
+}
+
+include "../../odl/tr181-qos_definition.odl";
+
+%populate {
+/*
+    object QoS.Queue {
+        instance add(0, "queue-1") {
+            parameter Enable = true;
+        }
+
+        instance add(0, "queue-2") {
+            parameter Enable = true;
+        }
+    }
+    */
+
+    object QoS.QueueStats {
+        instance add(0, "queuestats-1") {
+            parameter Enable = true;
+        }
+
+        instance add(0, "queuestats-2") {
+            parameter Enable = true;
+        }
+    }
+}

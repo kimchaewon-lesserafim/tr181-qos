@@ -1,0 +1,59 @@
+%define {
+    select QoS.QueueStats {
+        %persistent bool Enable {
+            default false;
+        }
+
+        %read-only string Status {
+            default "Disabled";
+            on action validate call check_enum
+                ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
+        }
+
+        %persistent %unique %key string Alias {
+            on action validate call check_maximum_length 64;
+        }
+
+        %persistent string Queue {
+            on action validate call check_maximum_length 256;
+        }
+
+        %persistent string Interface {
+            on action validate call check_maximum_length 256;
+        }
+
+        %read-only uint32 OutputPackets  {
+            default 0;
+        }
+
+        %read-only uint32 OutputBytes  {
+            default 0;
+        }
+
+        %read-only uint32 DroppedPackets {
+            default 0;
+        }
+
+        %read-only uint32 DroppedBytes {
+            default 0;
+        }
+
+        %read-only uint32 QueueOccupancyPackets {
+            default 0;
+        }
+
+        %read-only uint32 QueueOccupancyPercentage {
+            default 0;
+        }
+    }
+}
+
+%populate {
+    on event "dm:instance-added" call dm_qos_queue_stats_evt_instance_added
+        filter 'object == "QoS.QueueStats."';
+
+    on event "dm:object-changed" call dm_qos_queue_stats_evt_instance_changed
+        filter 'path matches "QoS\.QueueStats\.[0-9]+\."';
+
+}
+

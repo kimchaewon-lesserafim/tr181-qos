@@ -1,0 +1,56 @@
+
+%define {
+    object QoS {
+
+        %read-only uint32 MaxClassificationEntries = 20;
+        %read-only uint32 MaxQueueEntries = 20;
+        %read-only uint32 MaxShaperEntries = 20;
+
+        %protected %read-only csv_string SupportedControllers = "mod-qos-tc";
+
+        %persistent object Classification[] {
+            on action add-inst call verify_max_instances "QoS.MaxClassificationEntries";
+            counted with ClassificationNumberOfEntries;
+        }
+
+        %persistent object Queue[] {
+            on action add-inst call verify_max_instances "QoS.MaxQueueEntries";
+            counted with QueueNumberOfEntries;
+        }
+
+        %persistent object QueueStats[] {
+            on action read call dm_qos_queue_stats_action_on_read;
+            counted with QueueStatsNumberOfEntries;
+        }
+
+        %persistent object '${prefix_}Scheduler'[];
+
+        %persistent object '${prefix_}Node'[];
+
+        %persistent object Shaper[] {
+            on action add-inst call verify_max_instances "QoS.MaxShaperEntries";
+            counted with ShaperNumberOfEntries;
+        }
+    }
+}
+
+include "tr181-qos-classification-mibs.odl";
+
+include "tr181-qos-queue.odl";
+include "tr181-qos-queuestats.odl";
+include "tr181-qos-shaper.odl";
+include "tr181-qos-classification.odl";
+include "tr181-qos-scheduler.odl";
+include "tr181-qos-node.odl";
+
+%populate {
+    on event "dm:object-changed" call queue_flags_changed
+        filter 'path in search_path("QoS.Queue.*") && contains("parameters.Flags")';
+
+    on event "dm:instance-added" call classification_added
+        filter 'path matches "^QoS\.Classification\.$"';
+
+    on event "dm:object-changed" call classification_flags_changed
+        filter 'path in search_path("QoS.Classification.*") && contains("parameters.Flags")';
+}
+

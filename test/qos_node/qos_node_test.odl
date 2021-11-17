@@ -1,0 +1,105 @@
+%config {
+
+    prefix_ = "X_PRPL_";
+    include-dirs = [
+        "../../odl/",
+        "."
+    ];
+}
+
+include "../../odl/tr181-qos_definition.odl";
+
+%populate {
+    object QoS.Queue {
+        instance add (0,"queue-default") {
+            parameter Enable = true;
+            parameter Precedence = 0;
+        }
+
+        instance add (0,"queue-1") {
+            parameter Enable = true;
+            parameter Precedence = 0;
+        }
+
+        instance add (0,"queue-2") {
+            parameter Enable = true;
+            parameter Precedence = 1;
+        }
+
+        instance add (0,"queue-3") {
+            parameter Enable = true;
+            parameter Precedence = 2;
+        }
+
+        instance add (0,"queue-4") {
+            parameter Enable = true;
+            parameter Precedence = 3;
+        }
+
+        instance add (0,"queue-root") {
+            parameter Enable = true;
+            parameter Precedence = 4;
+        }
+
+        instance add (0,"queue-iptv") {
+            parameter Enable = true;
+            parameter Precedence = 5;
+        }
+
+        instance add (0,"queue-game") {
+            parameter Enable = true;
+            parameter Precedence = 6;
+        }
+
+        instance add (0,"queue-stb") {
+            parameter Enable = true;
+            parameter Precedence = 7;
+        }
+
+        instance add (0,"queue-game-1") {
+            parameter Enable = true;
+            parameter Precedence = 8;
+        }
+
+        instance add (0,"queue-game-2") {
+            parameter Enable = true;
+            parameter Precedence = 9;
+        }
+
+        instance add (0,"queue-cast") {
+            parameter Enable = true;
+            parameter Precedence = 10;
+        }
+
+    }
+
+    object QoS.X_PRPL_Scheduler {
+        instance add (0, "scheduler-default") {
+            parameter Enable = true;
+        }
+
+        instance add (0, "scheduler-low-latency") {
+            parameter Enable = true;
+            parameter SchedulerAlgorithm = "WRR";
+        }
+
+        instance add (0, "scheduler-game") {
+            parameter Enable = true;
+        }
+
+        instance add (0, "scheduler-iptv") {
+            parameter Enable = true;
+        }
+
+    }
+
+    object QoS.Shaper {
+        instance add (0, "shaper-default") {
+            parameter Enable = true;
+        }
+    }
+
+    object QoS.X_PRPL_Node {
+        /** Populated in tests */
+    }
+}

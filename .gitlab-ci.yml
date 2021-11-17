@@ -1,0 +1,7 @@
+variables:
+  BUILD_DEPS: libamxc libamxp libamxd libamxo amxrt sah-lib-sahtrace-dev mod-dmext libfwrules libfwinterface libamxm
+  BUILD_TARGET: tr181-qos
+  PC_GPLUSPLUS: "off"
+
+include:
+  - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/main/ambiorix-default-pipeline.yml'

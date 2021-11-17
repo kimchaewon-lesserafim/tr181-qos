@@ -1,0 +1,54 @@
+%define {
+    select QoS.Classification {
+        on action destroy call dm_qos_classification_action_on_destroy;
+        on action add-inst call add_ordered_instance;
+        on action destroy call remove_ordered_instance;
+
+        %persistent bool Enable {
+            default false;
+        }
+        %read-only string Status {
+            default "Disabled";
+            on action validate call check_enum
+                ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
+        }
+        uint32 Order {
+            on action validate call check_order_range;
+        }
+        %persistent %unique %key string Alias {
+            on action validate call check_maximum_length 64;
+        }
+        %persistent string DHCPType {
+            default "DHCPv4";
+        }
+        %persistent string Interface {
+            on action validate call check_maximum_length 256;
+        }
+        %persistent bool AllInterfaces {
+            default false;
+        }
+        %persistent int32 IPVersion {
+            default -1;
+        }
+        %persistent uint32 ClassificationKey {
+            default 0;
+        }
+        /**
+         * Flags defines which kind of Classification is implemented
+         * basic: all classification events based on iptables capabilities
+         * device: all classificaton events based on device (gmap) capabilities
+         */
+        %persistent %protected string Flags;
+
+        %persistent int32 TrafficClass;
+    }
+}
+%populate {
+    on event "dm:instance-added" call dm_qos_classification_evt_instance_added
+        filter 'object == "QoS.Classification."';
+    on event "dm:object-changed" call order_changed
+        filter 'path matches "QoS\.Classification\.[0-9]+\.$" &&
+                contains("parameters.Order")';
+    on event "dm:object-changed" call dm_qos_classification_evt_instance_changed
+        filter 'path matches "QoS\.Classification\.[0-9]+\."';
+}

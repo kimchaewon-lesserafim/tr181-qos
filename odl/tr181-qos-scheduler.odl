@@ -1,0 +1,48 @@
+%define {
+    select QoS.X_PRPL_Scheduler {
+        on action destroy call dm_qos_scheduler_action_on_destroy;
+        %persistent bool Enable {
+            default false;
+        }
+
+        %read-only string Status {
+            default "Disabled";
+            on action validate call check_enum
+                ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
+        }
+
+        %protected %read-only string Controller {
+            default "mod-qos-tc";
+        }
+
+        %persistent %unique %key string Alias {
+            on action validate call check_maximum_length 64;
+        }
+
+        %persistent string SchedulerAlgorithm {
+            default "SP";
+            on action validate call check_enum
+                [ "SP", "WFQ", "WRR", "SP_WRR" ];
+        }
+
+        %persistent int32 ShapingRate {
+            default -1;
+        }
+
+        %persistent int32 AssuredRate {
+            default -1;
+        }
+
+        %persistent string DefaultQueue {
+            on action validate call check_maximum_length 64;
+        }
+
+    }
+}
+
+%populate {
+    on event "dm:instance-added" call dm_qos_scheduler_evt_instance_added
+        filter 'object == "QoS.X_PRPL_Scheduler."';
+    on event "dm:object-changed" call dm_qos_scheduler_evt_instance_changed
+        filter 'path matches "QoS\.X_PRPL_Scheduler\.[0-9]+\."';
+}

@@ -1,0 +1,47 @@
+%config {
+    prefix_ = "X_PRPL_";
+    include-dirs = [
+        "../../odl/",
+        "."
+    ];
+}
+
+include "../../odl/tr181-qos_definition.odl";
+
+%populate {
+    object QoS.Queue {
+        instance add (1,"test_queue_default") {
+            parameter Enable = true;
+            parameter BufferLength = 1024;
+            parameter Precedence = 3;
+            parameter SchedulerAlgorithm = "WFQ";
+            parameter DropAlgorithm = "DT";
+            parameter Status = "Enabled";
+            parameter TrafficClasses = "1, 2, 3";
+            parameter AllInterfaces = true;
+            parameter HardwareAssisted = true;
+            parameter BufferLength = 128;
+            parameter Weight = 2;
+            parameter REDThreshold = 5;
+            parameter REDPercentage = 10;
+            parameter ShapingRate = 20;
+            parameter ShapingBurstSize = 128;
+        }
+        instance add (2,"test_queue2") {
+            parameter Enable = true;
+            parameter BufferLength = 1024;
+            parameter Precedence = 2;
+            parameter SchedulerAlgorithm = "SP";
+            parameter DropAlgorithm = "RED";
+            parameter Status = "Enabled";
+        }
+        instance add (3,"test_queue3") {
+            parameter Enable = false;
+            parameter BufferLength = 512;
+            parameter Precedence = 3;
+            parameter SchedulerAlgorithm = "WRR";
+            parameter DropAlgorithm = "WRED";
+            parameter Status = "Disabled";
+        }
+    }
+}

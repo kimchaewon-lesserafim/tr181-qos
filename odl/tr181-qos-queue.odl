@@ -1,0 +1,86 @@
+%define {
+    select QoS.Queue {
+        on action del-inst call dm_qos_queue_action_on_delete;
+        on action destroy call dm_qos_queue_action_on_destroy;
+
+        %persistent bool Enable {
+            default false;
+        }
+        %read-only string Status {
+            default "Disabled";
+            on action validate call check_enum
+                ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
+        }
+        %protected string Controller {
+            default "mod-qos-tc";
+        }
+
+        %persistent %unique %key string Alias {
+            on action validate call check_maximum_length 64;
+        }
+
+        %persistent csv_string TrafficClasses {
+            on action validate call check_maximum_length 256;
+        }
+        %persistent string Interface {
+            on action validate call check_maximum_length 256;
+        }
+        %persistent bool AllInterfaces {
+            default false;
+        }
+        %read-only bool HardwareAssisted {
+            default false;
+        }
+        %persistent uint32 BufferLength;
+        %persistent uint32 Weight {
+            default 0;
+        }
+        %persistent uint32 Precedence {
+            default 1;
+        }
+        %persistent uint32 REDThreshold {
+            default 0;
+        }
+        %persistent uint32 REDPercentage {
+            default 0;
+        }
+        %persistent string DropAlgorithm {
+            default "DT";
+            on action validate call check_enum
+                [ "RED", "DT", "WRED", "BLUE" ];
+        }
+        %persistent string SchedulerAlgorithm{
+            default "SP";
+            on action validate call check_enum
+                [ "SP", "WFQ", "WRR" ];
+        }
+        %persistent int32 ShapingRate {
+            default -1;
+        }
+        %persistent uint32 ShapingBurstSize;
+
+        /*
+         * Propriatery parameter to indicate the parent queue
+         */
+        %persistent %protected object ULQueue[] {
+            %persistent %protected string Name;
+        }
+
+        /*
+         * Propriatery parameter to indicate the list of child queues
+         */
+        %persistent %protected object LLQueue[] {
+            %persistent %protected string Name;
+        }
+
+    }
+}
+
+%populate {
+    on event "dm:instance-added" call dm_qos_queue_evt_instance_added
+        filter 'object == "QoS.Queue."';
+
+    on event "dm:object-changed" call dm_qos_queue_evt_instance_changed
+        filter 'path matches "QoS\.Queue\.[0-9]+\."';
+
+}
