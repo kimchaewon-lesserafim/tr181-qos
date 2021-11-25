@@ -17,6 +17,7 @@ define install_to
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos_defaults.odl $(1)/etc/amx/tr181-qos/tr181-qos_defaults.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-scheduler.odl $(1)/etc/amx/tr181-qos/tr181-qos-scheduler.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-node.odl $(1)/etc/amx/tr181-qos/tr181-qos-node.odl
+	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(1)$(ACLDIR)/admin/$(COMPONENT).json
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/object/tr181-qos.so $(1)/usr/lib/amx/tr181-qos/tr181-qos.so
 	$(INSTALL) -d -m 0755 $(1)$(BINDIR)
 	$(INSTALL) -D -p -m 0755 scripts/tr181-qos.sh $(1)$(INITDIR)/$(COMPONENT)
