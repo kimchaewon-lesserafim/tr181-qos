@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.0.5 - 2021-11-25(09:31:00 +0000)
+
+### Other
+
+- [ACL] Add default ACL file for the QoS Manager
+
 ## Release v1.0.4 - 2021-11-17(11:55:21 +0000)
 
 ### Other
