@@ -1,16 +1,6 @@
 %define {
     select QoS.X_PRPL_Node {
-
-        %persistent bool Enable {
-            default false;
-        }
-
-        %read-only string Status {
-            default "Disabled";
-            on action validate call check_enum
-                ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
-        }
-
+        on action any call dm_qos_node_follow_reference "Reference";
         %persistent %unique %key string Alias {
             on action validate call check_maximum_length 64;
         }
