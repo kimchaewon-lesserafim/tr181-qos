@@ -63,6 +63,7 @@
 #include <stdarg.h>
 #include <cmocka.h>
 
+#include <amxc/amxc_macros.h>
 #include <amxc/amxc.h>
 #include <amxp/amxp.h>
 
@@ -75,10 +76,11 @@
 
 #include "qos-assert.h"
 #include "dm_tr181-qos.h"
-//#include "dm-qos-node.h"
+#include "dm-qos-node.h"
 
 #include "test_qos_node.h"
 #include "tr181-qos.h"
+#include "qos-queue.h"
 #include "qos-node.h"
 
 static amxd_dm_t dm;
@@ -94,6 +96,19 @@ static inline amxd_object_t* get_node_object(void) {
     return amxd_dm_findf(qos_get_dm(), QOS_TR181_DEVICE_QOS_NODE_PATH);
 }
 
+static amxd_object_t* get_queue_instance(uint32_t index) {
+    amxd_object_t* queue_object = NULL;
+    amxd_object_t* queue_instance = NULL;
+
+    queue_object = amxd_dm_findf(qos_get_dm(), QOS_TR181_DEVICE_QOS_QUEUE_PATH);
+    assert_non_null(queue_object);
+
+    queue_instance = amxd_object_get_instance(queue_object, NULL, index);
+    assert_non_null(queue_instance);
+
+    return queue_instance;
+}
+
 static amxd_object_t* node_add_instance(const char* alias, const char* reference) {
     int retval = -1;
     amxd_object_t* node_object = NULL;
@@ -102,7 +117,6 @@ static amxd_object_t* node_add_instance(const char* alias, const char* reference
 
     amxc_var_new(&parameters);
     amxc_var_set_type(parameters, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(bool, parameters, "Enable", true);
     amxc_var_add_key(cstring_t, parameters, "Reference", reference);
 
     node_object = get_node_object();
@@ -171,6 +185,7 @@ int test_qos_node_setup(UNUSED void** state) {
 
     assert_int_equal(amxo_resolver_ftab_add(&parser, "qos_main",
                                             AMXO_FUNC(_qos_main)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "dm_qos_node_follow_reference", AMXO_FUNC(_dm_qos_node_follow_reference)), 0);
 
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
 
@@ -312,50 +327,10 @@ void test_qos_node_dm_get_reference(UNUSED void** state) {
     amxd_object_delete(&node_instance);
 }
 
-void test_qos_node_dm_get_set_enable(UNUSED void** state) {
-    int retval = -1;
-    qos_node_t* node = NULL;
-    amxd_object_t* node_instance = NULL;
-    bool enable = false;
-
-    node_instance = node_add_instance("test-node-enable", "QoS.Queue.queue-1");
-    assert_non_null(node_instance);
-
-    retval = qos_node_new(&node, node_instance);
-    assert_int_equal(retval, 0);
-
-    enable = qos_node_dm_get_enable(NULL);
-    assert_false(enable);
-
-    enable = qos_node_dm_get_enable(node);
-    assert_true(enable);
-
-    retval = qos_node_dm_set_enable(NULL, false);
-    assert_int_equal(retval, -1);
-
-    retval = qos_node_dm_set_enable(NULL, true);
-    assert_int_equal(retval, -1);
-
-    retval = qos_node_dm_set_enable(node, false);
-    assert_int_equal(retval, 0);
-    enable = qos_node_dm_get_enable(node);
-    assert_false(enable);
-
-    retval = qos_node_dm_set_enable(node, true);
-    assert_int_equal(retval, 0);
-    enable = qos_node_dm_get_enable(node);
-    assert_true(enable);
-
-    retval = qos_node_delete(&node);
-    assert_int_equal(retval, 0);
-
-    amxd_object_delete(&node_instance);
-}
-
 void test_qos_node_undefined_reference(UNUSED void** state) {
+    //this function checks if it is possible to set a node to an undefined reference
     int retval = -1;
     qos_node_t* node = NULL;
-    qos_node_t fake_node;
     amxd_object_t* node_instance = NULL;
 
     node_instance = node_add_instance("test-node-undefined-reference", "QoS.Queue.queue-undefined");
@@ -364,10 +339,6 @@ void test_qos_node_undefined_reference(UNUSED void** state) {
     retval = qos_node_new(&node, node_instance);
     assert_int_equal(retval, -1);
     assert_null(node);
-
-    /** When a reference is undefined, the status is set to error misconfigured. */
-    fake_node.dm_object = node_instance;
-    assert_int_equal(qos_node_dm_get_status(&fake_node), QOS_STATUS_ERROR_MISCONFIGURED);
 
     amxd_object_delete(&node_instance);
 }
@@ -378,7 +349,6 @@ void test_qos_node_parent(UNUSED void** state) {
     qos_node_t* node_parent = NULL;
     amxd_object_t* node_queue_1 = NULL;
     amxd_object_t* node_queue_2 = NULL;
-
     /**
      * queue-2 has parent queue-1.
      */
@@ -389,11 +359,9 @@ void test_qos_node_parent(UNUSED void** state) {
     assert_non_null(node_queue_2);
     node_queue_2 = node_add_parent_instance(node_queue_2, "QoS.X_PRPL_Node.test-node-queue-1");
     assert_non_null(node_queue_2);
-
     retval = qos_node_new(&node, node_queue_2);
     assert_int_equal(retval, 0);
     assert_non_null(node);
-
     //A new parent object has been implicitly created.
     assert_int_equal(amxc_llist_size(node->parents), 1);
     node_parent = qos_node_llist_it_get_node(amxc_llist_get_at(node->parents, 0));
@@ -987,4 +955,51 @@ void test_qos_node_get_parents_children_by_type(UNUSED void** state) {
     amxd_object_delete(&node_queue_3);
     amxd_object_delete(&node_shaper_default);
     amxd_object_delete(&node_scheduler_default);
+}
+
+void test_node_read_contains_params(UNUSED void** state) {
+    amxc_var_t data;
+    amxd_object_t* node = NULL;
+
+    amxc_var_init(&data);
+    node = node_add_instance("node1", "QoS.Queue.queue-1");
+    assert_non_null(node);
+
+    assert_int_equal(amxd_object_get_params(node, &data, amxd_dm_access_public), 0);
+    amxc_var_dump(&data, STDOUT_FILENO);
+
+    assert_string_equal(GET_CHAR(&data, "Interface"), "eth0");
+    assert_string_equal(GET_CHAR(&data, "Alias"), "node1");
+
+    amxd_object_delete(&node);
+    amxc_var_clean(&data);
+}
+
+void test_node_can_set_params(UNUSED void** state) {
+    amxc_var_t data;
+    amxc_var_t q_data;
+    amxd_object_t* node = NULL;
+    amxd_object_t* queue_instance = NULL;
+    queue_instance = get_queue_instance(1);
+
+    amxc_var_init(&data);
+    node = node_add_instance("node1", "QoS.Queue.queue-default");
+
+    assert_non_null(node);
+
+    amxc_var_set(cstring_t, &data, "lan");
+    assert_int_equal(amxd_object_set_param(node, "Interface", &data), 0);
+
+    //check if the referred queue is updated correctly
+    amxc_var_init(&q_data);
+
+    assert_int_equal(amxd_object_get_params(queue_instance, &q_data, amxd_dm_access_public), 0);
+    amxc_var_dump(&data, STDOUT_FILENO);
+
+    assert_string_equal(GET_CHAR(&q_data, "Interface"), "lan");
+
+
+    amxd_object_delete(&node);
+    amxc_var_clean(&data);
+    amxc_var_clean(&q_data);
 }

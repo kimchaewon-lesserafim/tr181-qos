@@ -68,7 +68,6 @@ void test_qos_node_new_delete(void** state);
 void test_qos_node_init_deinit(void** state);
 void test_qos_node_get_dm_object(void** state);
 void test_qos_node_dm_get_reference(void** state);
-void test_qos_node_dm_get_set_enable(void** state);
 void test_qos_node_undefined_reference(void** state);
 void test_qos_node_parent(void** state);
 void test_qos_node_parent_cascade(void** state);
@@ -77,5 +76,7 @@ void test_qos_node_nested_children(void** state);
 void test_qos_node_nested_children_multiple_parents(void** state);
 void test_qos_node_get_parent_child_by_type(void** state);
 void test_qos_node_get_parents_children_by_type(void** state);
+void test_node_read_contains_params(void** state);
+void test_node_can_set_params(void** state);
 
 #endif // __TEST_QOS_X_PRPL_NODE_H__

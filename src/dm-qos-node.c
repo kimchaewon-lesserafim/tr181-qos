@@ -97,6 +97,8 @@ static amxd_status_t node_redirect_read(amxd_object_t* object,
     amxc_var_t* ref_name = (amxc_var_t*) priv;
     const char* ref_path = node_get_reference(ref_name);
 
+    amxc_var_init(&local_obj);
+
     when_null(object, exit);
     ref = amxd_object_get_param_value(object, ref_path);
     dm = amxd_object_get_dm(object);
@@ -188,12 +190,12 @@ exit:
 }
 
 static amxd_status_t node_redirect_list(amxd_object_t* object,
-                                         amxd_param_t* param,
-                                         amxd_action_t reason,
-                                         const amxc_var_t* const args,
-                                         amxc_var_t* const retval,
-                                         void* priv) {
-   amxd_status_t status = amxd_status_unknown_error;
+                                        amxd_param_t* param,
+                                        amxd_action_t reason,
+                                        const amxc_var_t* const args,
+                                        amxc_var_t* const retval,
+                                        void* priv) {
+    amxd_status_t status = amxd_status_unknown_error;
     const amxc_var_t* ref = NULL;
     amxd_object_t* ref_obj = NULL;
     amxd_dm_t* dm = NULL;
@@ -229,11 +231,11 @@ exit:
 }
 
 static amxd_status_t node_redirect_describe(amxd_object_t* object,
-                                             amxd_param_t* param,
-                                             amxd_action_t reason,
-                                             const amxc_var_t* const args,
-                                             amxc_var_t* const retval,
-                                             void* priv) {
+                                            amxd_param_t* param,
+                                            amxd_action_t reason,
+                                            const amxc_var_t* const args,
+                                            amxc_var_t* const retval,
+                                            void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     const amxc_var_t* ref = NULL;
     amxc_var_t ref_descr;
@@ -244,7 +246,7 @@ static amxd_status_t node_redirect_describe(amxd_object_t* object,
     amxc_var_t* ref_name = (amxc_var_t*) priv;
     const char* ref_path = node_get_reference(ref_name);
 
-   amxc_var_init(&ref_descr);
+    amxc_var_init(&ref_descr);
 
     when_null(object, exit);
     ref = amxd_object_get_param_value(object, ref_path);
@@ -279,23 +281,23 @@ exit:
 }
 
 static amxd_action_fn_t redirect_fns[] = {
-    NULL,                // any
-    NULL,                // param_read
-    NULL,                // param_write
-    NULL,                // param_validate
-    NULL,                // param describe
-    NULL,                // param_destroy
+    NULL,                   // any
+    NULL,                   // param_read
+    NULL,                   // param_write
+    NULL,                   // param_validate
+    NULL,                   // param describe
+    NULL,                   // param_destroy
 
-    node_redirect_read,  // object_read
-    node_redirect_write, // object write
-    NULL,                // object_validate
+    node_redirect_read,     // object_read
+    node_redirect_write,    // object write
+    NULL,                   // object_validate
     node_redirect_list,     // object_list
     node_redirect_describe, // object_describe
-    NULL,                    // object_tree
-    NULL,                    // object_add_inst
-    NULL,                    // object_del_inst
-    NULL,                    // object_destroy
-    NULL,                    // add_mib
+    NULL,                   // object_tree
+    NULL,                   // object_add_inst
+    NULL,                   // object_del_inst
+    NULL,                   // object_destroy
+    NULL,                   // add_mib
 };
 
 amxd_status_t _dm_qos_node_follow_reference(amxd_object_t* object,
@@ -305,7 +307,6 @@ amxd_status_t _dm_qos_node_follow_reference(amxd_object_t* object,
                                             amxc_var_t* const retval,
                                             void* priv) {
 
-    SAH_TRACEZ_ERROR("ctrl", "in function follow node");
     amxd_status_t status = amxd_status_ok;
 
     when_null_status(redirect_fns[reason],

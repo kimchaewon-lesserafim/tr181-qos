@@ -73,11 +73,11 @@ extern "C"
 #include <amxd/amxd_object.h>
 
 amxd_status_t _dm_qos_node_follow_reference(amxd_object_t* object,
-                                amxd_param_t* param,
-                                amxd_action_t reason,
-                                const amxc_var_t* const args,
-                                amxc_var_t* const retval,
-                                void* priv);
+                                            amxd_param_t* param,
+                                            amxd_action_t reason,
+                                            const amxc_var_t* const args,
+                                            amxc_var_t* const retval,
+                                            void* priv);
 
 #ifdef __cplusplus
 }
