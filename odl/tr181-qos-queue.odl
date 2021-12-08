@@ -11,7 +11,7 @@
             on action validate call check_enum
                 ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
         }
-        %protected string Controller {
+        %persistent string Controller {
             default "mod-qos-tc";
         }
 

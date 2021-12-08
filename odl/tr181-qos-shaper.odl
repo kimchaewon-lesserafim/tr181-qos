@@ -11,7 +11,7 @@
                 ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
         }
 
-        %protected %read-only string Controller {
+        %persistent string Controller {
             default "mod-qos-tc";
         }
 

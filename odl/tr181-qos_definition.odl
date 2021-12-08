@@ -6,7 +6,7 @@
         %read-only uint32 MaxQueueEntries = 20;
         %read-only uint32 MaxShaperEntries = 20;
 
-        %protected %read-only csv_string SupportedControllers = "mod-qos-tc";
+        %persistent csv_string SupportedControllers = "mod-qos-tc";
 
         %persistent object Classification[] {
             on action add-inst call verify_max_instances "QoS.MaxClassificationEntries";
