@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.0.6 - 2021-12-10(14:22:08 +0000)
+
+### Changes
+
+- tr181-qos: Make controller and supportedControllers parameter visible in dm
+
 ## Release v1.0.5 - 2021-11-25(09:31:00 +0000)
 
 ### Other
