@@ -79,8 +79,6 @@ int main(void) {
         cmocka_unit_test(test_qos_node_nested_children_multiple_parents),
         cmocka_unit_test(test_qos_node_get_parent_child_by_type),
         cmocka_unit_test(test_qos_node_get_parents_children_by_type),
-        cmocka_unit_test(test_node_read_contains_params),
-        cmocka_unit_test(test_node_can_set_params),
     };
     return cmocka_run_group_tests(tests, test_qos_node_setup, test_qos_node_teardown);
 }
