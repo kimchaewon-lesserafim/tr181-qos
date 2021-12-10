@@ -9,13 +9,13 @@
             on action validate call check_maximum_length 256;
         }
 
-        %persistent %protected object Child[] {
+        %persistent object Child[] {
             %persistent string Name {
                 on action validate call check_maximum_length 64;
             }
         }
 
-        %persistent %protected object Parent[] {
+        %persistent object Parent[] {
             %persistent string Name {
                 on action validate call check_maximum_length 64;
             }

@@ -127,7 +127,7 @@
                 parameter Reference = "QoS.Queue.queue-eth0-0";
                 object Parent {
                     instance add() {
-                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                        parameter Name = "node-scheduler-eth0";
                     }
                 }
             }
@@ -135,7 +135,7 @@
                 parameter Reference = "QoS.Queue.queue-eth0-1";
                 object Parent {
                     instance add() {
-                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                        parameter Name = "node-scheduler-eth0";
                     }
                 }
             }
@@ -143,7 +143,7 @@
                 parameter Reference = "QoS.Queue.queue-eth0-2";
                 object Parent {
                     instance add() {
-                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                        parameter Name = "node-scheduler-eth0";
                     }
                 }
             }
@@ -151,7 +151,7 @@
                 parameter Reference = "QoS.Queue.queue-eth0-3";
                 object Parent {
                     instance add() {
-                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                        parameter Name = "node-scheduler-eth0";
                     }
                 }
             }
@@ -159,7 +159,7 @@
                 parameter Reference = "QoS.Queue.queue-eth0-4";
                 object Parent {
                     instance add() {
-                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                        parameter Name = "node-scheduler-eth0";
                     }
                 }
             }
@@ -167,7 +167,7 @@
                 parameter Reference = "QoS.Queue.queue-eth0-5";
                 object Parent {
                     instance add() {
-                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                        parameter Name = "node-scheduler-eth0";
                     }
                 }
             }
@@ -175,7 +175,7 @@
                 parameter Reference = "QoS.Queue.queue-eth0-6";
                 object Parent {
                     instance add() {
-                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                        parameter Name = "node-scheduler-eth0";
                     }
                 }
             }
@@ -183,7 +183,7 @@
                 parameter Reference = "QoS.Queue.queue-eth0-7";
                 object Parent {
                     instance add() {
-                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                        parameter Name = "node-scheduler-eth0";
                     }
                 }
             }
@@ -191,7 +191,7 @@
                 parameter Reference = "QoS.Shaper.shaper-eth0";
                 object Child {
                     instance add() {
-                        parameter Name = "QoS.X_PRPL_Node.node-scheduler-eth0";
+                        parameter Name = "node-scheduler-eth0";
                     }
                 }
             }
@@ -199,21 +199,21 @@
                 parameter Reference = "QoS.X_PRPL_Scheduler.scheduler-eth0";
                 object Parent {
                     instance add() {
-                        parameter Name = "QoS.X_PRPL_Node.node-shaper-eth0";
+                        parameter Name = "node-shaper-eth0";
                     }
                 }
                 object Child {
                     instance add() {
-                        parameter Name = "QoS.X_PRPL_Node.node-queue-eth0-0";
+                        parameter Name = "node-queue-eth0-0";
                     }
                     instance add() {
-                        parameter Name = "QoS.X_PRPL_Node.node-queue-eth0-1";
+                        parameter Name = "node-queue-eth0-1";
                     }
                     instance add() {
-                        parameter Name = "QoS.X_PRPL_Node.node-queue-eth0-2";
+                        parameter Name = "node-queue-eth0-2";
                     }
                     instance add() {
-                        parameter Name = "QoS.X_PRPL_Node.node-queue-eth0-3";
+                        parameter Name = "node-queue-eth0-3";
                     }
                     instance add() {
                         parameter Name = "node-queue-eth0-4";
