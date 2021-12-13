@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.0.7 - 2021-12-13(11:14:44 +0000)
+
+### Changes
+
+- node: Adapt nodes default config and make children and parents not protected.
+- nodes: Use mod_dmext
+
 ## Release v1.0.6 - 2021-12-10(14:22:08 +0000)
 
 ### Changes
