@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.0 - 2021-12-14(10:51:58 +0000)
+
+### New
+
+- queuestats: unit tests
+
+### Other
+
+- - Adding unit tests for queue stats
+
 ## Release v1.0.7 - 2021-12-13(11:14:44 +0000)
 
 ### Changes
