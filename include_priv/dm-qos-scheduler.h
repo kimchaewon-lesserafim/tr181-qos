@@ -80,6 +80,13 @@ void _dm_qos_scheduler_evt_instance_changed(const char* const event_name,
                                             const amxc_var_t* const event_data,
                                             void* const priv);
 
+amxd_status_t _dm_qos_scheduler_action_on_delete(amxd_object_t* const scheduler_instance,
+                                                 amxd_param_t* const param,
+                                                 amxd_action_t reason,
+                                                 const amxc_var_t* const args,
+                                                 amxc_var_t* const action_retval,
+                                                 void* priv);
+
 amxd_status_t _dm_qos_scheduler_action_on_destroy(amxd_object_t* const scheduler_instance,
                                                   amxd_param_t* const param,
                                                   amxd_action_t reason,

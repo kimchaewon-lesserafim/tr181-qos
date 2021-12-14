@@ -243,7 +243,6 @@ int qos_controller_dm_shaper_removed(amxd_object_t* shaper_instance) {
     shaper = (qos_shaper_t*) shaper_instance->priv;
     when_null(shaper, exit);
 
-    qos_shaper_deactivate(shaper);
     retval = qos_shaper_delete(&shaper);
 
 exit:
@@ -298,7 +297,6 @@ int qos_controller_dm_scheduler_removed(amxd_object_t* scheduler_instance) {
     scheduler = (qos_scheduler_t*) scheduler_instance->priv;
     when_null(scheduler, exit);
 
-    qos_scheduler_deactivate(scheduler);
     retval = qos_scheduler_delete(&scheduler);
 
 exit:
@@ -449,6 +447,20 @@ int qos_controller_dm_queue_stats_changed(amxd_object_t* queue_stats_instance) {
         }
     }
     retval = 0;
+
+exit:
+    return retval;
+}
+int qos_controller_dm_queue_stats_removed(amxd_object_t* queue_stats_instance) {
+    int retval = -1;
+    qos_queue_stats_t* queue_stats = NULL;
+
+    when_null(queue_stats_instance, exit);
+
+    queue_stats = (qos_queue_stats_t*) queue_stats_instance->priv;
+    when_null(queue_stats, exit);
+
+    retval = qos_queue_stats_delete(&queue_stats);
 
 exit:
     return retval;

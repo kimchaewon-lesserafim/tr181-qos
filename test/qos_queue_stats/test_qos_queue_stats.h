@@ -63,10 +63,15 @@
 
 int test_qos_queue_stats_setup(void** state);
 int test_qos_queue_stats_teardown(void** state);
+void test_dm_qos_queue_stats_action_on_destroy(void** state);
+void test_dm_qos_queue_stats_evt_instance_added(void** state);
+void test_dm_qos_queue_stats_evt_instance_changed(void** state);
+void test_dm_qos_queue_stats_action_on_read(void** state);
 
 void test_qos_queue_stats_new_delete(void** state);
 void test_qos_queue_stats_init_deinit(void** state);
 
 void test_qos_queue_stats_get_dm_object(void** state);
+void test_qos_queue_stats_dm_get_set_status(void** state);
 
 #endif // __TEST_QOS_QUEUE_STATS_H__

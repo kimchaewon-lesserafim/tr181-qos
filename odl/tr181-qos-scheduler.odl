@@ -1,5 +1,6 @@
 %define {
     select QoS.X_PRPL_Scheduler {
+        on action del-inst call dm_qos_queue_action_on_delete;
         on action destroy call dm_qos_scheduler_action_on_destroy;
         %persistent bool Enable {
             default false;

@@ -1,5 +1,7 @@
 %define {
     select QoS.QueueStats {
+        on action del-inst call dm_qos_queue_stats_action_on_delete;
+        on action destroy call dm_qos_queue_stats_action_on_destroy;
         %persistent bool Enable {
             default false;
         }

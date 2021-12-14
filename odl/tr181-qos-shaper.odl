@@ -1,5 +1,6 @@
 %define {
     select QoS.Shaper {
+        on action del-inst call dm_qos_shaper_action_on_delete;
         on action destroy call dm_qos_shaper_action_on_destroy;
         %persistent bool Enable {
             default false;

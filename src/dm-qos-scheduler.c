@@ -103,6 +103,29 @@ exit:
     return;
 }
 
+amxd_status_t _dm_qos_scheduler_action_on_delete(amxd_object_t* const scheduler_object,
+                                                 amxd_param_t* const param,
+                                                 amxd_action_t reason,
+                                                 const amxc_var_t* const args,
+                                                 amxc_var_t* const action_retval,
+                                                 void* priv) {
+    int retval = -1;
+    uint32_t index = GET_UINT32(args, "index");
+    amxd_object_t* const scheduler_instance = amxd_object_get_instance(scheduler_object, NULL, index);
+    amxd_status_t status = amxd_status_ok;
+    status = amxd_action_object_del_inst(scheduler_object, param, reason, args, action_retval, priv);
+    when_true(status != amxd_status_ok, exit);
+
+    retval = qos_scheduler_deactivate((qos_scheduler_t*) scheduler_instance->priv);
+    if(retval != 0) {
+        status = amxd_status_unknown_error;
+    }
+
+
+exit:
+    return status;
+}
+
 amxd_status_t _dm_qos_scheduler_action_on_destroy(amxd_object_t* const scheduler_instance,
                                                   amxd_param_t* const param,
                                                   amxd_action_t reason,

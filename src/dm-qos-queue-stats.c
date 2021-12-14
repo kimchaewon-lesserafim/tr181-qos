@@ -110,7 +110,6 @@ amxd_status_t _dm_qos_queue_stats_action_on_read(amxd_object_t* const queue_stat
                                                  amxc_var_t* const action_retval,
                                                  void* priv) {
 
-
     amxd_status_t status = amxd_status_ok;
     if(reason != action_object_read) {
         status = amxd_status_function_not_implemented;
@@ -126,6 +125,48 @@ amxd_status_t _dm_qos_queue_stats_action_on_read(amxd_object_t* const queue_stat
                                      action_retval,
                                      priv);
     when_true(status != amxd_status_ok, exit);
+
+exit:
+    return status;
+}
+
+amxd_status_t _dm_qos_queue_stats_action_on_delete(amxd_object_t* const queue_stats_object,
+                                                   amxd_param_t* const param,
+                                                   amxd_action_t reason,
+                                                   const amxc_var_t* const args,
+                                                   amxc_var_t* const action_retval,
+                                                   void* priv) {
+    int retval = -1;
+    uint32_t index = GET_UINT32(args, "index");
+    amxd_object_t* const queue_stats_instance = amxd_object_get_instance(queue_stats_object, NULL, index);
+    amxd_status_t status = amxd_status_ok;
+    status = amxd_action_object_del_inst(queue_stats_object, param, reason, args, action_retval, priv);
+    when_true(status != amxd_status_ok, exit);
+
+    retval = qos_queue_stats_deactivate((qos_queue_stats_t*) queue_stats_instance->priv);
+    if(retval != 0) {
+        status = amxd_status_unknown_error;
+    }
+
+exit:
+    return status;
+}
+
+amxd_status_t _dm_qos_queue_stats_action_on_destroy(amxd_object_t* const queue_stats_instance,
+                                                    amxd_param_t* const param,
+                                                    amxd_action_t reason,
+                                                    const amxc_var_t* const args,
+                                                    amxc_var_t* const action_retval,
+                                                    void* priv) {
+
+    int retval = -1;
+    amxd_status_t status = amxd_status_ok;
+
+    status = amxd_action_object_destroy(queue_stats_instance, param, reason, args, action_retval, priv);
+    when_true(status != amxd_status_ok, exit);
+
+    retval = qos_controller_dm_queue_stats_removed(queue_stats_instance);
+    when_failed(retval, exit);
 
 exit:
     return status;

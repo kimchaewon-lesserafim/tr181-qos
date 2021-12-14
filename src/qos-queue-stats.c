@@ -233,6 +233,8 @@ amxd_object_t* qos_queue_stats_asked(amxd_object_t* object) {
     uint32_t droppedbytes;
     int32_t retval = -1;
 
+    amxc_var_init(&ret);
+
     if(!enable) {
         goto exit;
     }
@@ -246,7 +248,6 @@ amxd_object_t* qos_queue_stats_asked(amxd_object_t* object) {
     queue_ctrl = qos_queue_dm_get_queue_ctrl(queue);
 
     data = qos_module_build_named_variant("queue", queue->dm_object);
-    amxc_var_dump(data, STDOUT_FILENO);
     retval = amxm_execute_function(queue_ctrl, MOD_QOS_CTRL, "retrieve-stats", data, &ret);
     when_failed(retval, failed);
     outpackets = GETP_UINT32(&ret, "txpackets");

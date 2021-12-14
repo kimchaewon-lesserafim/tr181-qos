@@ -67,6 +67,7 @@
 #include <amxp/amxp.h>
 
 #include <amxd/amxd_dm.h>
+#include <amxd/amxd_action.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_transaction.h>
 #include <amxd/amxd_object_event.h>
@@ -79,6 +80,8 @@
 #include "test_qos_queue_stats.h"
 #include "tr181-qos.h"
 #include "qos-queue-stats.h"
+#include "dm-qos-queue-stats.h"
+#include "qos.h"
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;
@@ -123,7 +126,6 @@ static amxd_object_t* queue_stats_add_instance(const char* alias, const bool ena
     return queue_stats_instance;
 }
 
-#if 0
 //Use this function if you want to retrieve an instance by index from the ODL file.
 static amxd_object_t* get_queue_stats_instance(uint32_t index) {
     amxd_object_t* queue_stats_object = NULL;
@@ -137,7 +139,6 @@ static amxd_object_t* get_queue_stats_instance(uint32_t index) {
 
     return queue_stats_instance;
 }
-#endif
 
 int test_qos_queue_stats_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
@@ -150,6 +151,15 @@ int test_qos_queue_stats_setup(UNUSED void** state) {
 
     assert_int_equal(amxo_resolver_ftab_add(&parser, "qos_main",
                                             AMXO_FUNC(_qos_main)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "dm_qos_queue_stats_evt_instance_added",
+                                            AMXO_FUNC(_dm_qos_queue_stats_evt_instance_added)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "dm_qos_queue_stats_evt_instance_changed",
+                                            AMXO_FUNC(_dm_qos_queue_stats_evt_instance_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "dm_qos_queue_stats_action_on_read",
+                                            AMXO_FUNC(_dm_qos_queue_stats_action_on_read)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "dm_qos_queue_stats_action_on_destroy",
+                                            AMXO_FUNC(_dm_qos_queue_stats_action_on_destroy)), 0);
+
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
 
     _qos_main(0, &dm, &parser);
@@ -166,6 +176,91 @@ int test_qos_queue_stats_teardown(UNUSED void** state) {
     amxd_dm_clean(&dm);
 
     return 0;
+}
+
+void test_dm_qos_queue_stats_evt_instance_changed(UNUSED void** state) {
+    uint32_t index = 1;
+    amxc_var_t params;
+    amxd_object_t* queue_stats_instance = NULL;
+    qos_queue_stats_t* queue_stats = NULL;
+    bool enable = false;
+
+    queue_stats_instance = get_queue_stats_instance(index);
+    assert_non_null(queue_stats_instance);
+    queue_stats = (qos_queue_stats_t*) queue_stats_instance->priv;
+    assert_non_null(queue_stats);
+
+    enable = qos_queue_stats_dm_get_enable(queue_stats);
+    assert_true(enable);
+
+    amxc_var_init(&params);
+    amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, &params, "Enable", false);
+    amxd_object_send_changed(queue_stats_instance, &params, false);
+    amxc_var_clean(&params);
+
+    handle_events();
+
+}
+
+void test_dm_qos_queue_stats_evt_instance_added(UNUSED void** state) {
+    amxd_object_t* queue_stats_object = NULL;
+    amxc_var_t args;
+    amxc_var_t ret;
+    amxc_var_t* params = NULL;
+
+    queue_stats_object = amxd_dm_findf(qos_get_dm(), QOS_TR181_DEVICE_QOS_QUEUE_STATS_PATH);
+    assert_non_null(queue_stats_object);
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(bool, params, "Enable", true);
+
+
+    assert_int_equal(amxd_object_invoke_function(queue_stats_object, "_add", &args, &ret), amxd_status_ok);
+    assert_false(amxc_var_is_null(&ret));
+
+    handle_events();
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+}
+
+void test_dm_qos_queue_stats_action_on_destroy(UNUSED void** state) {
+    uint32_t index = 1;
+    amxd_object_t* queue_stats_instance = NULL;
+    qos_queue_stats_t* queue_stats = NULL;
+
+    queue_stats_instance = get_queue_stats_instance(index);
+    assert_non_null(queue_stats_instance);
+    queue_stats = (qos_queue_stats_t*) queue_stats_instance->priv;
+    assert_non_null(queue_stats);
+
+    amxd_object_delete(&queue_stats_instance);
+    assert_null(queue_stats_instance);
+}
+
+void test_dm_qos_queue_stats_action_on_read(UNUSED void** state) {
+    uint32_t index = 1;
+    amxc_var_t retval;
+    amxc_var_t args;
+
+    amxc_var_init(&args);
+    amxc_var_init(&retval);
+    amxd_object_t* queue_stats_instance = NULL;
+
+    queue_stats_instance = get_queue_stats_instance(index);
+    assert_non_null(queue_stats_instance);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxd_action_object_read(queue_stats_instance, NULL, action_object_read, &args, &retval, NULL), 0);
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&retval);
+
 }
 
 void test_qos_queue_stats_new_delete(UNUSED void** state) {
@@ -247,5 +342,41 @@ void test_qos_queue_stats_get_dm_object(UNUSED void** state) {
     assert_int_equal(retval, 0);
 
     amxd_object_delete(&queue_stats_instance);
+}
+
+void test_qos_queue_stats_dm_get_set_status(UNUSED void** state) {
+    int retval = -1;
+    uint32_t index = 3;
+    amxd_object_t* queue_stats_instance = NULL;
+    qos_queue_stats_t* queue_stats = NULL;
+    qos_status_t status;
+    qos_status_t valid_status = QOS_STATUS_DISABLED;
+
+    queue_stats_instance = get_queue_stats_instance(index);
+    assert_non_null(queue_stats_instance->priv);
+
+    queue_stats = (qos_queue_stats_t*) queue_stats_instance->priv;
+    assert_non_null(queue_stats);
+
+    status = qos_queue_stats_dm_get_status(NULL);
+    assert_int_equal(status, QOS_STATUS_DISABLED);
+
+    //use a queuestats object with parameter enabled=false to test these functions
+    status = qos_queue_stats_dm_get_status(queue_stats);
+    assert_int_equal(status, QOS_STATUS_DISABLED);
+
+    retval = qos_queue_stats_dm_set_status(queue_stats, QOS_STATUS_LAST);
+    status = qos_queue_stats_dm_get_status(queue_stats);
+    assert_int_equal(retval, -1);
+    assert_int_equal(status, QOS_STATUS_DISABLED);
+
+    while(valid_status < QOS_STATUS_LAST) {
+        retval = qos_queue_stats_dm_set_status(queue_stats, valid_status);
+        status = qos_queue_stats_dm_get_status(queue_stats);
+        assert_int_equal(retval, 0);
+        assert_int_equal(status, valid_status);
+
+        valid_status++;
+    }
 }
 

@@ -98,6 +98,7 @@ int qos_controller_dm_classification_removed(amxd_object_t* classification_insta
 
 int qos_controller_dm_queue_stats_added(amxd_object_t* queue_stats_instance);
 int qos_controller_dm_queue_stats_changed(amxd_object_t* queue_stats_instance);
+int qos_controller_dm_queue_stats_removed(amxd_object_t* queue_stats_instance);
 
 #ifdef __cplusplus
 }
