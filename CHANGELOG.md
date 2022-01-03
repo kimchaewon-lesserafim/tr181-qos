@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.1 - 2022-01-03(14:07:50 +0000)
+
+### Changes
+
+- license: change to BSD-2-Clause-Patent license
+
+### Other
+
+- - Use BSD-2-Clause-Patent license
+
 ## Release v1.1.0 - 2021-12-14(10:51:58 +0000)
 
 ### New
