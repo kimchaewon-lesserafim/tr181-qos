@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.2 - 2022-01-21(08:51:02 +0000)
+
+### Changes
+
+- - [tr181-qos] Remove X_PRPL prefixes
+
 ## Release v1.1.1 - 2022-01-03(14:07:50 +0000)
 
 ### Changes
