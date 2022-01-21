@@ -1,5 +1,4 @@
 %config {
-    prefix_ = "X_PRPL_";
     include-dirs = [
         "../../odl/",
         "."

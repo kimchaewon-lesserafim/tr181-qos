@@ -161,9 +161,9 @@ static amxd_object_t* node_add_parent_instance(amxd_object_t* node_instance, con
 int test_qos_node_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
 
-    assert_string_equal(QOS_TR181_DEVICE_QOS_NODE_PATH, "QoS.X_PRPL_Node");
-    assert_string_equal(QOS_TR181_DEVICE_QOS_NODE_INSTANCE, "QoS.X_PRPL_Node.");
-    assert_string_equal(QOS_TR181_DEVICE_QOS_NODE_OBJECT_NAME, "X_PRPL_Node");
+    assert_string_equal(QOS_TR181_DEVICE_QOS_NODE_PATH, "QoS.Node");
+    assert_string_equal(QOS_TR181_DEVICE_QOS_NODE_INSTANCE, "QoS.Node.");
+    assert_string_equal(QOS_TR181_DEVICE_QOS_NODE_OBJECT_NAME, "Node");
 
     assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
     assert_int_equal(amxo_parser_init(&parser), 0);
@@ -344,7 +344,7 @@ void test_qos_node_parent(UNUSED void** state) {
 
     node_queue_2 = node_add_instance("test-node-queue-2", "QoS.Queue.queue-2");
     assert_non_null(node_queue_2);
-    node_queue_2 = node_add_parent_instance(node_queue_2, "QoS.X_PRPL_Node.test-node-queue-1");
+    node_queue_2 = node_add_parent_instance(node_queue_2, "QoS.Node.test-node-queue-1");
     assert_non_null(node_queue_2);
     retval = qos_node_new(&node, node_queue_2);
     assert_int_equal(retval, 0);
@@ -389,12 +389,12 @@ void test_qos_node_parent_cascade(UNUSED void** state) {
 
     obj_queue_2 = node_add_instance("test-node-queue-2", "QoS.Queue.queue-2");
     assert_non_null(obj_queue_2);
-    obj_queue_2 = node_add_parent_instance(obj_queue_2, "QoS.X_PRPL_Node.test-node-queue-1");
+    obj_queue_2 = node_add_parent_instance(obj_queue_2, "QoS.Node.test-node-queue-1");
     assert_non_null(obj_queue_2);
 
     obj_queue_3 = node_add_instance("test-node-queue-3", "QoS.Queue.queue-3");
     assert_non_null(obj_queue_3);
-    obj_queue_3 = node_add_parent_instance(obj_queue_3, "QoS.X_PRPL_Node.test-node-queue-2");
+    obj_queue_3 = node_add_parent_instance(obj_queue_3, "QoS.Node.test-node-queue-2");
     assert_non_null(obj_queue_3);
 
     retval = qos_node_new(&node, obj_queue_3);
@@ -450,12 +450,12 @@ void test_qos_node_children(UNUSED void** state) {
 
     node_queue_2 = node_add_instance("test-node-queue-2", "QoS.Queue.queue-2");
     assert_non_null(node_queue_2);
-    node_queue_2 = node_add_parent_instance(node_queue_2, "QoS.X_PRPL_Node.test-node-queue-1");
+    node_queue_2 = node_add_parent_instance(node_queue_2, "QoS.Node.test-node-queue-1");
     assert_non_null(node_queue_2);
 
     node_queue_3 = node_add_instance("test-node-queue-3", "QoS.Queue.queue-3");
     assert_non_null(node_queue_3);
-    node_queue_3 = node_add_parent_instance(node_queue_3, "QoS.X_PRPL_Node.test-node-queue-1");
+    node_queue_3 = node_add_parent_instance(node_queue_3, "QoS.Node.test-node-queue-1");
     assert_non_null(node_queue_3);
 
     //Add two children to queue-1.
@@ -526,33 +526,33 @@ void test_qos_node_nested_children(UNUSED void** state) {
     //Level 2
     node_queue_game = node_add_instance("test-node-queue-game", "QoS.Queue.queue-game");
     assert_non_null(node_queue_game);
-    node_queue_game = node_add_parent_instance(node_queue_game, "QoS.X_PRPL_Node.test-node-queue-root");
+    node_queue_game = node_add_parent_instance(node_queue_game, "QoS.Node.test-node-queue-root");
     assert_non_null(node_queue_game);
 
     node_queue_iptv = node_add_instance("test-node-queue-iptv", "QoS.Queue.queue-iptv");
     assert_non_null(node_queue_iptv);
-    node_queue_iptv = node_add_parent_instance(node_queue_iptv, "QoS.X_PRPL_Node.test-node-queue-root");
+    node_queue_iptv = node_add_parent_instance(node_queue_iptv, "QoS.Node.test-node-queue-root");
     assert_non_null(node_queue_iptv);
 
     //Level 3
     node_queue_game_1 = node_add_instance("test-node-queue-game-1", "QoS.Queue.queue-game-1");
     assert_non_null(node_queue_game_1);
-    node_queue_game_1 = node_add_parent_instance(node_queue_game_1, "QoS.X_PRPL_Node.test-node-queue-game");
+    node_queue_game_1 = node_add_parent_instance(node_queue_game_1, "QoS.Node.test-node-queue-game");
     assert_non_null(node_queue_game_1);
 
     node_queue_game_2 = node_add_instance("test-node-queue-game-2", "QoS.Queue.queue-game-2");
     assert_non_null(node_queue_game_2);
-    node_queue_game_2 = node_add_parent_instance(node_queue_game_2, "QoS.X_PRPL_Node.test-node-queue-game");
+    node_queue_game_2 = node_add_parent_instance(node_queue_game_2, "QoS.Node.test-node-queue-game");
     assert_non_null(node_queue_game_2);
 
     node_queue_stb = node_add_instance("test-node-queue-stb", "QoS.Queue.queue-stb");
     assert_non_null(node_queue_stb);
-    node_queue_stb = node_add_parent_instance(node_queue_stb, "QoS.X_PRPL_Node.test-node-queue-iptv");
+    node_queue_stb = node_add_parent_instance(node_queue_stb, "QoS.Node.test-node-queue-iptv");
     assert_non_null(node_queue_stb);
 
     node_queue_cast = node_add_instance("test-node-queue-cast", "QoS.Queue.queue-cast");
     assert_non_null(node_queue_cast);
-    node_queue_cast = node_add_parent_instance(node_queue_cast, "QoS.X_PRPL_Node.test-node-queue-iptv");
+    node_queue_cast = node_add_parent_instance(node_queue_cast, "QoS.Node.test-node-queue-iptv");
     assert_non_null(node_queue_cast);
 
     //Level 1, children
@@ -562,9 +562,9 @@ void test_qos_node_nested_children(UNUSED void** state) {
     assert_non_null(node_queue_root);
 
     //Level 2, children, use absolute path for the test.
-    node_queue_game = node_add_child_instance(node_queue_game, "QoS.X_PRPL_Node.test-node-queue-game-1");
+    node_queue_game = node_add_child_instance(node_queue_game, "QoS.Node.test-node-queue-game-1");
     assert_non_null(node_queue_game);
-    node_queue_game = node_add_child_instance(node_queue_game, "QoS.X_PRPL_Node.test-node-queue-game-2");
+    node_queue_game = node_add_child_instance(node_queue_game, "QoS.Node.test-node-queue-game-2");
     assert_non_null(node_queue_game);
 
     //Level 3, children
@@ -573,7 +573,7 @@ void test_qos_node_nested_children(UNUSED void** state) {
     node_queue_iptv = node_add_child_instance(node_queue_iptv, "test-node-queue-cast");
     assert_non_null(node_queue_iptv);
 
-    //It doesn't matter from which QoS.X_PRPL_Node instance a node is initialized.
+    //It doesn't matter from which QoS.Node instance a node is initialized.
     //As long as the node belongs to the same tree, all nodes are created implicitly.
     retval = qos_node_new(&node, node_queue_root);
     assert_int_equal(retval, 0);
@@ -663,65 +663,65 @@ void test_qos_node_nested_children_multiple_parents(UNUSED void** state) {
 
     //Level 1
     node_scheduler_low_latency = node_add_instance("test-node-scheduler-low-latency",
-                                                   "QoS.X_PRPL_Scheduler.scheduler-low-latency");
+                                                   "QoS.Scheduler.scheduler-low-latency");
     assert_non_null(node_scheduler_low_latency);
 
     node_scheduler_default = node_add_instance("test-node-scheduler-default",
-                                               "QoS.X_PRPL_Scheduler.scheduler-default");
+                                               "QoS.Scheduler.scheduler-default");
     assert_non_null(node_scheduler_default);
 
     //Level 2
-    node_scheduler_game = node_add_instance("test-node-scheduler-game", "QoS.X_PRPL_Scheduler.scheduler-game");
+    node_scheduler_game = node_add_instance("test-node-scheduler-game", "QoS.Scheduler.scheduler-game");
     assert_non_null(node_scheduler_game);
     node_scheduler_game = node_add_parent_instance(node_scheduler_game,
-                                                   "QoS.X_PRPL_Node.test-node-scheduler-low-latency");
+                                                   "QoS.Node.test-node-scheduler-low-latency");
     assert_non_null(node_scheduler_game);
 
-    node_scheduler_iptv = node_add_instance("test-node-scheduler-iptv", "QoS.X_PRPL_Scheduler.scheduler-iptv");
+    node_scheduler_iptv = node_add_instance("test-node-scheduler-iptv", "QoS.Scheduler.scheduler-iptv");
     assert_non_null(node_scheduler_iptv);
     node_scheduler_iptv = node_add_parent_instance(node_scheduler_iptv,
-                                                   "QoS.X_PRPL_Node.test-node-scheduler-low-latency");
+                                                   "QoS.Node.test-node-scheduler-low-latency");
     assert_non_null(node_scheduler_iptv);
 
     node_queue_default = node_add_instance("test-node-queue-default", "QoS.Queue.queue-default");
     assert_non_null(node_queue_default);
     node_queue_default = node_add_parent_instance(node_queue_default,
-                                                  "QoS.X_PRPL_Node.test-node-scheduler-default");
+                                                  "QoS.Node.test-node-scheduler-default");
     assert_non_null(node_queue_default);
 
     node_queue_2 = node_add_instance("test-node-queue-2", "QoS.Queue.queue-2");
     assert_non_null(node_queue_2);
     node_queue_2 = node_add_parent_instance(node_queue_2,
-                                            "QoS.X_PRPL_Node.test-node-scheduler-default");
+                                            "QoS.Node.test-node-scheduler-default");
 
     //Level 3
     node_queue_game_1 = node_add_instance("test-node-queue-game-1", "QoS.Queue.queue-game-1");
     assert_non_null(node_queue_game_1);
-    node_queue_game_1 = node_add_parent_instance(node_queue_game_1, "QoS.X_PRPL_Node.test-node-scheduler-game");
+    node_queue_game_1 = node_add_parent_instance(node_queue_game_1, "QoS.Node.test-node-scheduler-game");
     assert_non_null(node_queue_game_1);
 
     node_queue_game_2 = node_add_instance("test-node-queue-game-2", "QoS.Queue.queue-game-2");
     assert_non_null(node_queue_game_2);
-    node_queue_game_2 = node_add_parent_instance(node_queue_game_2, "QoS.X_PRPL_Node.test-node-scheduler-game");
+    node_queue_game_2 = node_add_parent_instance(node_queue_game_2, "QoS.Node.test-node-scheduler-game");
     assert_non_null(node_queue_game_2);
 
     node_queue_stb = node_add_instance("test-node-queue-stb", "QoS.Queue.queue-stb");
     assert_non_null(node_queue_stb);
-    node_queue_stb = node_add_parent_instance(node_queue_stb, "QoS.X_PRPL_Node.test-node-scheduler-iptv");
+    node_queue_stb = node_add_parent_instance(node_queue_stb, "QoS.Node.test-node-scheduler-iptv");
     assert_non_null(node_queue_stb);
 
     node_queue_cast = node_add_instance("test-node-queue-cast", "QoS.Queue.queue-cast");
     assert_non_null(node_queue_cast);
-    node_queue_cast = node_add_parent_instance(node_queue_cast, "QoS.X_PRPL_Node.test-node-scheduler-iptv");
+    node_queue_cast = node_add_parent_instance(node_queue_cast, "QoS.Node.test-node-scheduler-iptv");
     assert_non_null(node_queue_cast);
 
     //Re-use of queue_default, add second parent.
-    node_queue_default = node_add_parent_instance(node_queue_default, "QoS.X_PRPL_Node.test-node-scheduler-iptv");
+    node_queue_default = node_add_parent_instance(node_queue_default, "QoS.Node.test-node-scheduler-iptv");
     assert_non_null(node_queue_default);
 
     node_queue_1 = node_add_instance("test-node-queue-1", "QoS.Queue.queue-1");
     assert_non_null(node_queue_1);
-    node_queue_1 = node_add_parent_instance(node_queue_1, "QoS.X_PRPL_Node.test-node-queue-default");
+    node_queue_1 = node_add_parent_instance(node_queue_1, "QoS.Node.test-node-queue-default");
     assert_non_null(node_queue_1);
 
     //Level 1, children
@@ -737,10 +737,10 @@ void test_qos_node_nested_children_multiple_parents(UNUSED void** state) {
 
     //Level 2, children, use absolute path for the test.
     node_scheduler_game = node_add_child_instance(node_scheduler_game,
-                                                  "QoS.X_PRPL_Node.test-node-queue-game-1");
+                                                  "QoS.Node.test-node-queue-game-1");
     assert_non_null(node_scheduler_game);
     node_scheduler_game = node_add_child_instance(node_scheduler_game,
-                                                  "QoS.X_PRPL_Node.test-node-queue-game-2");
+                                                  "QoS.Node.test-node-queue-game-2");
     assert_non_null(node_scheduler_game);
 
     //Level 3, children
@@ -754,7 +754,7 @@ void test_qos_node_nested_children_multiple_parents(UNUSED void** state) {
     node_queue_default = node_add_child_instance(node_queue_default, "test-node-queue-1");
     assert_non_null(node_queue_default);
 
-    //It doesn't matter from which QoS.X_PRPL_Node instance a node is initialized.
+    //It doesn't matter from which QoS.Node instance a node is initialized.
     //As long as the node belongs to the same tree or is linked via the graph, all nodes are created implicitly.
     retval = qos_node_new(&node, node_scheduler_iptv);
     assert_int_equal(retval, 0);
@@ -821,10 +821,10 @@ void test_qos_node_get_parent_child_by_type(UNUSED void** state) {
     node_queue_1 = node_add_instance("test-node-queue-1", "QoS.Queue.queue-1");
     assert_non_null(node_queue_1);
 
-    node_scheduler_default = node_add_instance("test-node-scheduler-default", "QoS.X_PRPL_Scheduler.scheduler-default");
+    node_scheduler_default = node_add_instance("test-node-scheduler-default", "QoS.Scheduler.scheduler-default");
     assert_non_null(node_scheduler_default);
 
-    node_queue_1 = node_add_parent_instance(node_queue_1, "QoS.X_PRPL_Node.test-node-scheduler-default");
+    node_queue_1 = node_add_parent_instance(node_queue_1, "QoS.Node.test-node-scheduler-default");
     assert_non_null(node_queue_1);
 
     retval = qos_node_new(&node, node_queue_1);
@@ -882,7 +882,7 @@ void test_qos_node_get_parents_children_by_type(UNUSED void** state) {
     node_shaper_default = node_add_instance("test-node-shaper-default", "QoS.Shaper.shaper-default");
     assert_non_null(node_shaper_default);
 
-    node_scheduler_default = node_add_instance("test-node-scheduler-default", "QoS.X_PRPL_Scheduler.scheduler-default");
+    node_scheduler_default = node_add_instance("test-node-scheduler-default", "QoS.Scheduler.scheduler-default");
     assert_non_null(node_scheduler_default);
 
     node_shaper_default = node_add_child_instance(node_shaper_default, "test-node-scheduler-default");
@@ -897,13 +897,13 @@ void test_qos_node_get_parents_children_by_type(UNUSED void** state) {
     node_scheduler_default = node_add_parent_instance(node_scheduler_default, "test-node-shaper-default");
     assert_non_null(node_scheduler_default);
 
-    node_queue_1 = node_add_parent_instance(node_queue_1, "QoS.X_PRPL_Node.test-node-scheduler-default");
+    node_queue_1 = node_add_parent_instance(node_queue_1, "QoS.Node.test-node-scheduler-default");
     assert_non_null(node_queue_1);
 
-    node_queue_2 = node_add_parent_instance(node_queue_2, "QoS.X_PRPL_Node.test-node-scheduler-default");
+    node_queue_2 = node_add_parent_instance(node_queue_2, "QoS.Node.test-node-scheduler-default");
     assert_non_null(node_queue_2);
 
-    node_queue_3 = node_add_parent_instance(node_queue_3, "QoS.X_PRPL_Node.test-node-scheduler-default");
+    node_queue_3 = node_add_parent_instance(node_queue_3, "QoS.Node.test-node-scheduler-default");
     assert_non_null(node_queue_3);
 
     retval = qos_node_new(&node, node_scheduler_default);

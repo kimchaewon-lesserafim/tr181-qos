@@ -76,9 +76,9 @@ extern "C"
 
 #include <qos.h>
 
-#define QOS_TR181_DEVICE_QOS_NODE_PATH "QoS.X_PRPL_Node"
-#define QOS_TR181_DEVICE_QOS_NODE_INSTANCE "QoS.X_PRPL_Node."
-#define QOS_TR181_DEVICE_QOS_NODE_OBJECT_NAME "X_PRPL_Node"
+#define QOS_TR181_DEVICE_QOS_NODE_PATH "QoS.Node"
+#define QOS_TR181_DEVICE_QOS_NODE_INSTANCE "QoS.Node."
+#define QOS_TR181_DEVICE_QOS_NODE_OBJECT_NAME "Node"
 
 struct _qos_queue;
 struct _qos_scheduler;

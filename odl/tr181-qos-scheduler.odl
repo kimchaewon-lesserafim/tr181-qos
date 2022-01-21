@@ -1,5 +1,5 @@
 %define {
-    select QoS.X_PRPL_Scheduler {
+    select QoS.Scheduler {
         on action del-inst call dm_qos_queue_action_on_delete;
         on action destroy call dm_qos_scheduler_action_on_destroy;
         %persistent bool Enable {
@@ -43,7 +43,7 @@
 
 %populate {
     on event "dm:instance-added" call dm_qos_scheduler_evt_instance_added
-        filter 'object == "QoS.X_PRPL_Scheduler."';
+        filter 'object == "QoS.Scheduler."';
     on event "dm:object-changed" call dm_qos_scheduler_evt_instance_changed
-        filter 'path matches "QoS\.X_PRPL_Scheduler\.[0-9]+\."';
+        filter 'path matches "QoS\.Scheduler\.[0-9]+\."';
 }

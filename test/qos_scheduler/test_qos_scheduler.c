@@ -151,9 +151,9 @@ static amxd_object_t* get_scheduler_instance(uint32_t index) {
 int test_qos_scheduler_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
 
-    assert_string_equal(QOS_TR181_DEVICE_QOS_SCHEDULER_PATH, "QoS.X_PRPL_Scheduler");
-    assert_string_equal(QOS_TR181_DEVICE_QOS_SCHEDULER_INSTANCE, "QoS.X_PRPL_Scheduler.");
-    assert_string_equal(QOS_TR181_DEVICE_QOS_SCHEDULER_OBJECT_NAME, "X_PRPL_Scheduler");
+    assert_string_equal(QOS_TR181_DEVICE_QOS_SCHEDULER_PATH, "QoS.Scheduler");
+    assert_string_equal(QOS_TR181_DEVICE_QOS_SCHEDULER_INSTANCE, "QoS.Scheduler.");
+    assert_string_equal(QOS_TR181_DEVICE_QOS_SCHEDULER_OBJECT_NAME, "Scheduler");
 
     assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
     assert_int_equal(amxo_parser_init(&parser), 0);

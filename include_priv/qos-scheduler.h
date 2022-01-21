@@ -74,9 +74,9 @@ extern "C"
 #include <amxp/amxp.h>
 #include <amxd/amxd_object.h>
 
-#define QOS_TR181_DEVICE_QOS_SCHEDULER_PATH "QoS.X_PRPL_Scheduler"
-#define QOS_TR181_DEVICE_QOS_SCHEDULER_INSTANCE "QoS.X_PRPL_Scheduler."
-#define QOS_TR181_DEVICE_QOS_SCHEDULER_OBJECT_NAME "X_PRPL_Scheduler"
+#define QOS_TR181_DEVICE_QOS_SCHEDULER_PATH "QoS.Scheduler"
+#define QOS_TR181_DEVICE_QOS_SCHEDULER_INSTANCE "QoS.Scheduler."
+#define QOS_TR181_DEVICE_QOS_SCHEDULER_OBJECT_NAME "Scheduler"
 
 struct _qos_node;
 

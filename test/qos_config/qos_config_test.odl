@@ -1,7 +1,5 @@
 %config {
 
-    prefix_ = "X_PRPL_";
-
     iptables = {
         prerouting-target = "PREROUTING_class",
         forward-target = "FORWARD_class",

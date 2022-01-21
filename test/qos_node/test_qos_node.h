@@ -60,8 +60,8 @@
 **
 ****************************************************************************/
 
-#ifndef __TEST_QOS_X_PRPL_NODE_H__
-#define __TEST_QOS_X_PRPL_NODE_H__
+#ifndef __TEST_QOS_NODE_H__
+#define __TEST_QOS_NODE_H__
 
 int test_qos_node_setup(void** state);
 int test_qos_node_teardown(void** state);
@@ -79,4 +79,4 @@ void test_qos_node_nested_children_multiple_parents(void** state);
 void test_qos_node_get_parent_child_by_type(void** state);
 void test_qos_node_get_parents_children_by_type(void** state);
 
-#endif // __TEST_QOS_X_PRPL_NODE_H__
+#endif // __TEST_QOS_NODE_H__

@@ -1,6 +1,5 @@
 %config {
 
-    prefix_ = "X_PRPL_";
     include-dirs = [
         "../../odl/",
         "."
@@ -27,7 +26,7 @@ include "../../odl/tr181-qos_definition.odl";
         }
     }
 
-    object QoS.X_PRPL_Scheduler {
+    object QoS.Scheduler {
         instance add (0, "scheduler-wrr") {
             parameter Enable = true;
             parameter SchedulerAlgorithm = "WRR";

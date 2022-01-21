@@ -385,7 +385,7 @@ static int qos_node_init_type_data(qos_node_t* const node) {
 
     when_null(node, exit);
 
-    //QoS.X_PRPL_Node.{i}.Reference
+    //QoS.Node.{i}.Reference
     node_reference_path = qos_node_dm_get_reference(node);
     when_str_empty(node_reference_path, exit);
 
@@ -439,7 +439,7 @@ static qos_node_t* qos_node_init_family_member(amxd_object_t* instance) {
 
     when_null(instance, exit);
 
-    //QoS.X_PRPL_Node.{i}.Parent|Child.Name
+    //QoS.Node.{i}.Parent|Child.Name
     name = amxc_var_constcast(cstring_t, amxd_object_get_param_value(instance, "Name"));
     when_str_empty(name, exit);
 
@@ -472,11 +472,11 @@ static int qos_node_init_parent(qos_node_t* const node) {
 
     when_null(node, exit);
 
-    //QoS.X_PRPL_Node.{i}.Parent
+    //QoS.Node.{i}.Parent
     parent_object = amxd_object_get_child(qos_node_get_dm_object(node), "Parent");
     when_null_status(parent_object, exit, retval = 0);
 
-    //QoS.X_PRPL_Node.{i}.Parent.{j}
+    //QoS.Node.{i}.Parent.{j}
     amxd_object_for_each(instance, it, parent_object) {
         amxd_object_t* parent_instance = amxc_container_of(it, amxd_object_t, it);
         qos_node_t* node_parent = NULL;
@@ -507,11 +507,11 @@ static int qos_node_init_children(qos_node_t* const node) {
 
     when_null(node, exit);
 
-    //QoS.X_PRPL_Node.{i}.Child
+    //QoS.Node.{i}.Child
     child_object = amxd_object_get_child(qos_node_get_dm_object(node), "Child");
     when_null_status(child_object, exit, retval = 0);
 
-    //QoS.X_PRPL_Node.{i}.Child.{j}
+    //QoS.Node.{i}.Child.{j}
     amxd_object_for_each(instance, it, child_object) {
         amxd_object_t* child_instance = amxc_container_of(it, amxd_object_t, it);
         qos_node_t* node_child = NULL;

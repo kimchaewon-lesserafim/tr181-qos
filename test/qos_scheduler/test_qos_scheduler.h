@@ -60,8 +60,8 @@
 **
 ****************************************************************************/
 
-#ifndef __TEST_QOS_X_PRPL_SCHEDULER_H__
-#define __TEST_QOS_X_PRPL_SCHEDULER_H__
+#ifndef __TEST_QOS_SCHEDULER_H__
+#define __TEST_QOS_SCHEDULER_H__
 
 int test_qos_scheduler_setup(void** state);
 int test_qos_scheduler_teardown(void** state);
@@ -77,4 +77,4 @@ void test_qos_scheduler_dm_get_set_rates(void** state);
 void test_qos_scheduler_dm_get_alias(void** state);
 void test_qos_scheduler_dm_get_default_queue(void** state);
 
-#endif // __TEST_QOS_X_PRPL_SCHEDULER_H__
+#endif // __TEST_QOS_SCHEDULER_H__

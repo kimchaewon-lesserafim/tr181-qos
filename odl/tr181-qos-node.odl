@@ -1,5 +1,5 @@
 %define {
-    select QoS.X_PRPL_Node {
+    select QoS.Node {
         on action any call follow_reference "Reference";
         %persistent %unique %key string Alias {
             on action validate call check_maximum_length 64;

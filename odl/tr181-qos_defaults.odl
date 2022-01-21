@@ -115,14 +115,14 @@
             }
         }
 
-        object X_PRPL_Scheduler {
+        object Scheduler {
             instance add (0, "scheduler-eth0") {
                 parameter Enable = true;
                 parameter SchedulerAlgorithm = "SP_WRR";
             }
         }
 
-        object X_PRPL_Node {
+        object Node {
             instance add (0, "node-queue-eth0-0") {
                 parameter Reference = "QoS.Queue.queue-eth0-0";
                 object Parent {
@@ -196,7 +196,7 @@
                 }
             }
             instance add (0, "node-scheduler-eth0") {
-                parameter Reference = "QoS.X_PRPL_Scheduler.scheduler-eth0";
+                parameter Reference = "QoS.Scheduler.scheduler-eth0";
                 object Parent {
                     instance add() {
                         parameter Name = "node-shaper-eth0";

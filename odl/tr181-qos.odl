@@ -1,7 +1,6 @@
 %config {
     // main files
     name = "tr181-qos";
-    prefix_ = "X_PRPL_";
 
     iptables = {
         prerouting-target = "PREROUTING_class",
