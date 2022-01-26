@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.3 - 2022-01-26(15:51:33 +0000)
+
+### Changes
+
+- - [tr181-qos] move classificationkey to queuekey and add interface parameter to scheduler
+
 ## Release v1.1.2 - 2022-01-21(08:51:02 +0000)
 
 ### Changes
