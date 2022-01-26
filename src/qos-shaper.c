@@ -150,7 +150,7 @@ int qos_shaper_deactivate(const qos_shaper_t* const shaper) {
     retval = amxm_execute_function(shaper_ctrl, MOD_QOS_CTRL, "deactivate-shaper", data, &ret);
 
     if(retval == 0) {
-        qos_shaper_dm_set_status(shaper, QOS_STATUS_ENABLED);
+        qos_shaper_dm_set_status(shaper, QOS_STATUS_DISABLED);
     } else {
         if(retval == -1) {
             qos_shaper_dm_set_status(shaper, QOS_STATUS_ERROR);

@@ -30,9 +30,6 @@
         %persistent int32 IPVersion {
             default -1;
         }
-        %persistent uint32 ClassificationKey {
-            default 0;
-        }
         /**
          * Flags defines which kind of Classification is implemented
          * basic: all classification events based on iptables capabilities

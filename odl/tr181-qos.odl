@@ -23,6 +23,8 @@
     defaults_file = "${name}_defaults.odl";
     save_file = "${rw_data_path}/${name}/${name}.odl";
 
+    mark_mask = 31;
+
     sahtrace = {
         type = "syslog",
         level = 200

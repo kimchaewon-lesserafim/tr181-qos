@@ -16,6 +16,10 @@
             default "mod-qos-tc";
         }
 
+        %persistent string Interface {
+            on action validate call check_maximum_length 256;
+        }
+
         %persistent %unique %key string Alias {
             on action validate call check_maximum_length 64;
         }
@@ -23,7 +27,7 @@
         %persistent string SchedulerAlgorithm {
             default "SP";
             on action validate call check_enum
-                [ "SP", "WFQ", "WRR", "SP_WRR" ];
+                [ "SP", "WFQ", "WRR", "SP_WRR", "HTB" ];
         }
 
         %persistent int32 ShapingRate {

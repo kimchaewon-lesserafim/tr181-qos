@@ -68,6 +68,8 @@ extern "C"
 {
 #endif
 
+#include "tr181-qos.h"
+
 #define QOS_CONFIG_IPTABLES_PREROUTING_TARGET "prerouting-target"
 #define QOS_CONFIG_IPTABLES_FORWARD_TARGET "forward-target"
 #define QOS_CONFIG_IPTABLES_POSTROUTING_TARGET "postrouting-target"
@@ -80,6 +82,10 @@ extern "C"
 
 const char* qos_config_get_iptables_target(const char* param);
 const char* qos_config_get_ip6tables_target(const char* param);
+
+static inline uint32_t qos_config_get_mark_mask(void) {
+    return GETP_UINT32(qos_get_config(), "mark_mask");
+}
 
 #ifdef __cplusplus
 }

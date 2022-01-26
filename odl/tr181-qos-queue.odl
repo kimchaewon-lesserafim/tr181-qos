@@ -52,13 +52,19 @@
         %persistent string SchedulerAlgorithm{
             default "SP";
             on action validate call check_enum
-                [ "SP", "WFQ", "WRR" ];
+                [ "SP", "WFQ", "WRR", "HTB" ];
         }
         %persistent int32 ShapingRate {
             default -1;
         }
         %persistent uint32 ShapingBurstSize;
 
+    /**
+        The key of the queue which will be used to mark traffic (using the trafficclasses classification parameter) and to identify the queue. Has to be unique for each interface.
+    */
+        %persistent uint32 QueueKey {
+            default 0;
+        }
         /*
          * Propriatery parameter to indicate the parent queue
          */

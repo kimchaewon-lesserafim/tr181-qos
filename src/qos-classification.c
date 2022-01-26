@@ -567,7 +567,8 @@ static int qos_classification_activate_feature_mark(const qos_classification_t* 
                                                     fw_folder_t* folder) {
 
     int retval = -1;
-    uint32_t classification_key = 0;
+    uint32_t queue_key = 0;
+    uint32_t mask = qos_config_get_mark_mask();
     const char* traffic_classes = NULL;
     int32_t traffic_class = -1;
     char* tc = NULL;
@@ -578,30 +579,27 @@ static int qos_classification_activate_feature_mark(const qos_classification_t* 
 
     retval = 0;
 
-    classification_key = qos_classification_dm_get_classification_key(classification);
+    traffic_class = qos_classification_dm_get_traffic_class(classification);
+    if(traffic_class >= 0) {
+        amxd_object_t* queue_object = qos_get_object(QOS_TR181_DEVICE_QOS_QUEUE_PATH);
+        amxd_object_for_each(instance, it, queue_object) {
+            amxd_object_t* queue_instance = amxc_container_of(it, amxd_object_t, it);
+            qos_queue_t* queue = (qos_queue_t*) queue_instance->priv;
+            traffic_classes = qos_queue_dm_get_traffic_classes(queue);
+            queue_key = qos_queue_dm_get_queue_key(queue);
 
-    if(classification_key) {
-        traffic_class = qos_classification_dm_get_traffic_class(classification);
-        if(traffic_class >= 0) {
-            amxd_object_t* queue_object = qos_get_object(QOS_TR181_DEVICE_QOS_QUEUE_PATH);
-            amxd_object_for_each(instance, it, queue_object) {
-                amxd_object_t* queue_instance = amxc_container_of(it, amxd_object_t, it);
-                qos_queue_t* queue = (qos_queue_t*) queue_instance->priv;
-                traffic_classes = qos_queue_dm_get_traffic_classes(queue);
+            if(traffic_classes) {
+                tc = strtok((char*) traffic_classes, ",");
+                while(tc != NULL) {
+                    if(traffic_class == atoi(tc)) {
+                        retval |= fw_folder_set_feature(folder, FW_FEATURE_TARGET);
+                        rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_TARGET);
+                        retval |= fw_rule_set_target_mark(rule, queue_key, mask);
+                        retval |= fw_folder_push_rule(folder, rule);
 
-                if(traffic_classes) {
-                    tc = strtok((char*) traffic_classes, ",");
-                    while(tc != NULL) {
-                        if(traffic_class == atoi(tc)) {
-                            retval |= fw_folder_set_feature(folder, FW_FEATURE_TARGET);
-                            rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_TARGET);
-                            retval |= fw_rule_set_target_mark(rule, classification_key);
-                            retval |= fw_folder_push_rule(folder, rule);
-
-                            break;
-                        }
-                        tc = strtok(NULL, ",");
+                        break;
                     }
+                    tc = strtok(NULL, ",");
                 }
             }
         }

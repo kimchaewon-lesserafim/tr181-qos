@@ -47,7 +47,6 @@ include "../../odl/tr181-qos_definition.odl";
                 parameter DSCPMark = -2;
                 parameter ForwardingPolicy = 1;
                 parameter TrafficClass = "2";
-                parameter ClassificationKey = 1;
         }
             instance add(2, "test_classification_activate_deactivate"){
                 extend with mib class_basic;

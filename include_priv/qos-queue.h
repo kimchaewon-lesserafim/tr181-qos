@@ -150,6 +150,9 @@ static inline int32_t qos_queue_dm_get_shaping_rate(const qos_queue_t* const que
 static inline uint32_t qos_queue_dm_get_shaping_burst_size(const qos_queue_t* const queue) {
     return queue == NULL ? 0 : amxd_object_get_value(uint32_t, queue->dm_object, "ShapingBurstSize", NULL);
 }
+static inline uint32_t qos_queue_dm_get_queue_key(const qos_queue_t* const queue) {
+    return queue == NULL ? 0 : amxd_object_get_value(uint32_t, queue->dm_object, "QueueKey", NULL);
+}
 static inline const char* qos_queue_dm_get_queue_ctrl(const qos_queue_t* const queue) {
     return queue == NULL ? NULL : amxc_var_constcast(cstring_t, amxd_object_get_param_value(queue->dm_object, "Controller"));
 }

@@ -31,7 +31,6 @@
                 parameter DestMask = "255.255.255.0";
                 parameter TrafficClass = 3;
                 parameter IPVersion = 4;
-                parameter ClassificationKey = 2051; // = 0x803
             }
         }
         object QueueStats {
@@ -65,6 +64,7 @@
                 parameter Precedence = 2;
                 parameter Weight = 30;
                 parameter TrafficClasses = "3,4";
+                parameter QueueKey = 2051; // 0x803
             }
             instance add (0, "queue-eth0-3") {
                 parameter Interface = "eth0";
@@ -118,7 +118,8 @@
         object Scheduler {
             instance add (0, "scheduler-eth0") {
                 parameter Enable = true;
-                parameter SchedulerAlgorithm = "SP_WRR";
+                parameter SchedulerAlgorithm = "HTB";
+                parameter Interface = "eth0";
             }
         }
 
