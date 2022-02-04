@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.4 - 2022-02-04(10:07:00 +0000)
+
+### Changes
+
+- - [prpl][qos] Startup order does not work
+
 ## Release v1.1.3 - 2022-01-26(15:51:33 +0000)
 
 ### Changes
