@@ -81,10 +81,12 @@ extern "C"
 
 struct _qos_node;
 
+//! [architecture queue-stats struct]
 typedef struct _qos_queue_stats {
     amxd_object_t* dm_object; /**< The data model object */
     struct _qos_node* node;   /**< A pointer to the node object */
 } qos_queue_stats_t;
+//! [architecture queue-stats struct]
 
 amxd_object_t* qos_queue_stats_get_dm_object(const qos_queue_stats_t* const queue_stats);
 

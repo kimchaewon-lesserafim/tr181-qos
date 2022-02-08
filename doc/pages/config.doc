@@ -1,0 +1,85 @@
+/*!
+
+@page config Configuration
+@brief
+Provides information on how to configure tr181-qos using ODL files.
+
+@details
+This page contains information on how to configure the tr181-qos component.
+
+@section config_file Configuration file
+
+@b Files:
+- @ref tr181-qos.odl
+
+The configuration file can be used to alter global component settings, which
+reside in an ODL file. Some predefined configuration options are available.
+Check the <a
+href="https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxo/-/blob/main/doc/odl.md#predefined-configuration-options"
+target="_blank">libamxo</a> documentation for these parameters. The remainder
+of this section is about the specific tr181-qos settings.
+
+- @b name: the name of this component. This is @c tr181-qos and must not be
+  altered.
+- @b iptables: the IPv4 names for the chains that are created in the mangle
+  table.
+    - @b prerouting-target: the name of the chain the PREROUTING chain in the
+      mangle table jumps to.
+    - @b forward-target: the name of the chain the FORWARD chain in the mangle
+      table jumps to.
+    - @b postrouting-target: the name of the chain the POSTROUTING chain in the
+      mangle table jumps to.
+    - @b output-target: the name of the chain the OUTPUT chain in the mangle
+      table jumps to.
+- @b ip6tables: the IPv6 names for the chains that are created in the mangle
+  table.
+    - @b prerouting6-target: the name of the chain the PREROUTING chain in the
+      mangle table jumps to.
+    - @b forward6-target: the name of the chain the FORWARD chain in the mangle
+      table jumps to.
+    - @b postrouting6-target: the name of the chain the POSTROUTING chain in
+      the mangle table jumps to.
+    - @b output6-target: the name of the chain the OUTPUT chain in the mangle
+      table jumps to.
+- @b rw_data_path: the location on the file system the QoS configuration is
+  written to.
+- @b definition_file: the definition of the data model that must be loaded at
+  startup, prefixed with the @b name of the component.
+- @b defaults_file: a predefined QoS configuration loaded at startup. See @link
+  defaults_file defaults file@endlink section.
+- @b save_file: file path the QoS configuration is written to when saved.
+- @b mark_mask: bitmask in decimal format, used to mask the
+  Device.QoS.Queue.{i}.QueueKey value when a network packet is marked.
+- @b sahtrace, @b trace-zone: settings for the <a
+  href="https://gitlab.com/prpl-foundation/components/core/modules/mod-sahtrace"
+  target="_blank">mod-sahtrace</a> Ambiorix module.
+
+The current configuration is shown in the snippet below.
+
+@include odl/tr181-qos.odl
+
+@section defaults_file Defaults file
+
+@b Files:
+- @ref tr181-qos_defaults.odl
+
+On startup, the tr181-qos component must load a data model. In the
+configuration file, the data model is chosen by the following line.
+
+@snippet odl/tr181-qos.odl snippet defaults
+
+The @b include parameter first checks the @b save_file parameter, which tells
+the component if a configuration was already saved on the file system. If that
+file exists, it is loaded. If not, the @b defaults_file is checked. This file
+is the default QoS configuration, which is loaded the first time, for example
+after a factory reset.
+
+In the defaults file, several QoS objects, like queues, shapers, scheduler,
+etc, can be defined. Check the @link examples example@endlink page for more
+info on how to define QoS objects.
+
+The current default configuration is shown below.
+
+@include odl/tr181-qos_defaults.odl
+
+*/

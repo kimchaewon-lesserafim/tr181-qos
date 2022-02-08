@@ -1,43 +1,193 @@
 %define {
+    /*
+        TR-181 Device.QoS.Classification object definition.
+
+        Classification table.
+
+        For enabled table entries, if Interface is not a valid reference and
+        AllInterfaces is false, then the table entry is inoperable and the CPE MUST set
+        Status to Error_Misconfigured.
+
+        Several of this object's parameters specify DHCP option values. Some cases are
+        version neutral (the parameter can apply to both DHCPv4 and DHCPv6), but in
+        other cases the representation of the option is different for DHCPv4 and
+        DHCPv6, so it is necessary to define separate DHCPv4-specific and
+        DHCPv6-specific parameters. Therefore, an instance of this object that uses
+        DHCP option values as classification criteria will be associated with either
+        DHCPv4 or DHCPv6, as indicated by the DHCPType parameter.
+
+        At most one entry in this table can exist with a given value for Alias. On
+        creation of a new table entry, the Agent MUST choose an initial value for Alias
+        such that the new entry does not conflict with any existing entries. The
+        non-functional key parameter Alias is immutable and therefore MUST NOT change
+        once it's been assigned.
+    */
+
     select QoS.Classification {
         on action destroy call dm_qos_classification_action_on_destroy;
         on action add-inst call add_ordered_instance;
         on action destroy call remove_ordered_instance;
 
+        /**
+            Enables or disables this classifier.
+            @version 2.12
+        */
         %persistent bool Enable {
             default false;
         }
+
+        /**
+          The status of this classifier. Enumeration of:
+          - Disabled
+          - Enabled
+          - Error_Misconfigured
+          - Error
+            @version 2.12
+        */
         %read-only string Status {
             default "Disabled";
             on action validate call check_enum
                 ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
         }
+
+        /**
+            Position of the Classification entry in the order of precedence. A
+            value of 1 indicates the first entry considered (highest
+            precedence). For each packet, the highest ordered entry that
+            matches the classification criteria is applied. All lower order
+            entries are ignored.
+
+            When this value is modified, if the value matches that of an
+            existing entry, the Order value for the existing entry and all
+            lower Order entries is incremented (lowered in precedence) to
+            ensure uniqueness of this value. A deletion causes Order values to
+            be compacted. When a value is changed, incrementing occurs before
+            compaction.
+
+            The value of Order on creation of a Classification table entry MUST
+            be one greater than the largest current value (initially assigned
+            the lowest precedence).
+            @version 2.12
+        */
         uint32 Order {
             on action validate call check_order_range;
         }
+
+        /**
+            A non-volatile unique key used to reference this instance. Alias
+            provides a mechanism for a Controller to label this instance for
+            future reference.
+
+            The following mandatory constraints MUST be enforced:
+
+            The value MUST NOT be empty.  The value MUST start with a letter.
+            If the value is not assigned by the Controller at creation time,
+            the Agent MUST assign a value with an "cpe-" prefix.
+
+            If the value isn't assigned by the Controller on creation, the
+            Agent MUST choose an initial value that doesn't conflict with any
+            existing entries.
+
+            This is a non-functional key and its value MUST NOT change once
+            it's been assigned by the Controller or set internally by the
+            Agent.
+            @version 2.12
+        */
         %persistent %unique %key string Alias {
             on action validate call check_maximum_length 64;
         }
+
+        /**
+            The DHCP protocol associated with the Classification instance.
+            Affects only parameters that specify DHCP option values as
+            classification criteria. Enumeration of:
+
+            - DHCPv4
+            - DHCPv6
+
+            If DHCPType is DHCPv4, then Classification parameters that are
+            DHCPv6-specific are ignored. If DHCPType is DHCPv6, then
+            Classification parameters that are DHCPv4-specific are ignored.
+            @version 2.12
+        */
         %persistent string DHCPType {
             default "DHCPv4";
         }
+
+        /**
+            Classification criterion.
+
+            The value MUST be the Path Name of a table row. If the referenced
+            object is deleted, the parameter value MUST be set to an empty
+            string.
+
+            This specifies the ingress interface associated with the entry. It
+            MAY be a layer 1, 2 or 3 interface, however, the types of
+            interfaces for which Classifications can be instantiated is a local
+            matter to the CPE.
+
+            Note that this parameter is permitted to reference Tunnel instances
+            in order to classify upstream packets that have just been
+            encapsulated (such packets are conceptually similar to
+            locally-generated traffic). For example, this parameter might
+            reference a GRE.Tunnel or a MAP.Domain instance.
+            @version 2.12
+        */
         %persistent string Interface {
             on action validate call check_maximum_length 256;
         }
+
+        /**
+            Classification criterion.
+
+            This specifies that all ingress interfaces are associated with the
+            entry. If true, the value of Interface is ignored since all ingress
+            interfaces are indicated.
+            @version 2.12
+        */
         %persistent bool AllInterfaces {
             default false;
         }
+
+        /**
+            Classification criterion.
+
+            This specified the IP version that is associated with entry. 6 for
+            IPv6, otherwise IPv4.
+            @version custom
+        */
         %persistent int32 IPVersion {
             default -1;
         }
+
         /**
-         * Flags defines which kind of Classification is implemented
-         * basic: all classification events based on iptables capabilities
-         * device: all classificaton events based on device (gmap) capabilities
-         */
+            Classification result.
+
+            Identifier of the traffic class associated with traffic that falls
+            in this classification. If specified, at least one Queue table
+            entry MUST include this traffic class in its
+            Queue.{i}.TrafficClasses parameter (which is a comma-separated
+            list).
+
+            A value of -1 indicates a null traffic class.
+
+            TrafficClass and App are mutually exclusive and one of the two MUST
+            be specified. If TrafficClass is -1, App MUST be specified, and
+            vice versa.
+            @version 2.12
+        */
+        %persistent int32 TrafficClass;
+
+        /**
+            Flags defines which kind of classification is implemented.
+            Enumeration of:
+            - mib class_basic: all classification events based on a packet's
+              layer 2 or 3 header.
+            - mib class_device: all classificaton events based on a device.
+            @version custom
+        */
         %persistent %protected string Flags;
 
-        %persistent int32 TrafficClass;
     }
 }
 %populate {

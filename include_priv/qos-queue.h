@@ -84,10 +84,12 @@ extern "C"
 
 struct _qos_node;
 
+//! [architecture queue struct]
 typedef struct _qos_queue {
     amxd_object_t* dm_object; /**< The data model object */
     struct _qos_node* node;   /**< A pointer to the node object */
 } qos_queue_t;
+//! [architecture queue struct]
 
 typedef enum _qos_queue_drop_algorithm {
     QOS_QUEUE_DROP_ALGORITHM_RED,

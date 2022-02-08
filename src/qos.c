@@ -182,6 +182,7 @@ exit:
     return retval;
 }
 
+//! [qos queues]
 static int qos_create_queues(const qos_t* const qos) {
     int retval = -1;
     amxd_object_t* queue_object = NULL;
@@ -214,6 +215,7 @@ static int qos_create_queues(const qos_t* const qos) {
 exit:
     return retval;
 }
+//! [qos queues]
 
 static int qos_cleanup_queues(const qos_t* const qos) {
     int retval = -1;

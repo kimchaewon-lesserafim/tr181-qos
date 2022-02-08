@@ -1,7 +1,6 @@
 %populate {
     object QoS {
         object Classification {
-            // All egress icmp traffic must have a DSCP of CS6 (48).
             instance add (0, "icmp_dscp_cs6") {
                 extend with mib class_basic;
                 parameter Enable = true;
@@ -11,7 +10,6 @@
                 parameter Protocol = 1;
                 parameter IPVersion = 4;
             }
-            // All egress icmp6 traffic must have a DSCP of CS6 (48).
             instance add (0, "icmp6_dscp_cs6") {
                 extend with mib class_basic;
                 parameter Enable = false;
@@ -21,7 +19,6 @@
                 parameter Protocol = 58;
                 parameter IPVersion = 6;
             }
-            // All LAN traffic to subnet 192.168.25.0/24 must go through queue 3.
             instance add (0, "lansubnet1") {
                 extend with mib class_basic;
                 parameter Enable = true;

@@ -82,11 +82,13 @@ extern "C"
 #define QOS_TR181_DEVICE_QOS_CLASSIFICATION_INSTANCE "QoS.Classification."
 #define QOS_TR181_DEVICE_QOS_CLASSIFICATION_OBJECT_NAME "Classification"
 
+//! [architecture classification struct]
 typedef struct _qos_classification {
     amxd_object_t* dm_object; /**< The data model object */
     fw_folder_t* folder4;
     fw_folder_t* folder6;
 } qos_classification_t;
+//! [architecture classification struct]
 
 fw_folder_t* qos_classification_get_folder(const qos_classification_t* const classification);
 amxd_object_t* qos_classification_get_dm_object(const qos_classification_t* const classification);

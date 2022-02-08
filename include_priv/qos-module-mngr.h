@@ -76,6 +76,12 @@ extern "C"
 #include <tr181-qos.h>
 #include "qos.h"
 
+/**
+   @defgroup qos_module_mngr
+   @brief
+   QoS Module Manager
+ */
+
 #define MOD_QOS_CTRL "qos-ctrl"
 
 int qos_module_mngr_init(void);
@@ -108,6 +114,7 @@ amxc_var_t* qos_module_build_named_variant(const char* name, amxd_object_t* obje
    The returned variant must be freed using amxc_var_delete.
 
    Example:
+   @code{.c}
    amxc_var_t* data = NULL;
    amxd_object_t* object = get_some_object();
    amxd_object_t* another_object = get_another_object();
@@ -115,6 +122,7 @@ amxc_var_t* qos_module_build_named_variant(const char* name, amxd_object_t* obje
    data = qos_module_build_named_variant_append("example_2", another_object, data);
    // Do something with the variant.
    amxc_var_delete(&data);
+   @endcode
 
    @param name the name to be used a a key for that variant's hashtable.
    @param object the data model instance.

@@ -75,6 +75,7 @@
 
 #include <stdio.h>
 
+//! [snippet events queue impl]
 void _dm_qos_queue_evt_instance_added(const char* const event_name UNUSED,
                                       const amxc_var_t* const data,
                                       void* const priv UNUSED) {
@@ -104,7 +105,9 @@ void _dm_qos_queue_evt_instance_changed(const char* const event_name UNUSED,
 exit:
     return;
 }
+//! [snippet events queue impl]
 
+//! [snippet actions queue impl]
 amxd_status_t _dm_qos_queue_action_on_delete(amxd_object_t* const queue_object,
                                              amxd_param_t* const param,
                                              amxd_action_t reason,
@@ -149,3 +152,4 @@ amxd_status_t _dm_qos_queue_action_on_destroy(amxd_object_t* const queue_instanc
 exit:
     return status;
 }
+//! [snippet actions queue impl]

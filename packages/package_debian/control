@@ -1,0 +1,9 @@
+Source: tr181-qos
+Section: devel
+Priority: optional
+Maintainer: jimmy.gysens <jimmy.gysens@softathome.com>
+
+Package: tr181-qos
+Architecture: amd64
+Depends: ${shlibs:Depends}
+Description: TR-181 compatible QoS manager

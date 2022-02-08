@@ -1,22 +1,138 @@
 %define {
+    /**
+      Node table. Each entry is associated with another QoS.Queue.{i},
+      QoS.Shaper.{i}, QoS.QueueStats.{i}, QoS.Scheduler.{i} instance object. A
+      node can be used to build a hierarchy, linking several QoS objects
+      together.
+
+      At most one entry in this table can exist with a given value for Alias.
+     */
     select QoS.Node {
         on action any call follow_reference "Reference";
+
+        /**
+            A non-volatile unique key used to reference this instance. Alias
+            provides a mechanism for a Controller to label this instance for
+            future reference.
+
+            The following mandatory constraints MUST be enforced:
+
+            The value MUST NOT be empty.  The value MUST start with a letter.
+            If the value is not assigned by the Controller at creation time,
+            the Agent MUST assign a value with an "cpe-" prefix.
+
+            If the value isn't assigned by the Controller on creation, the
+            Agent MUST choose an initial value that doesn't conflict with any
+            existing entries.
+
+            This is a non-functional key and its value MUST NOT change once
+            it's been assigned by the Controller or set internally by the
+            Agent.
+            @version custom
+        */
         %persistent %unique %key string Alias {
             on action validate call check_maximum_length 64;
         }
 
+        /**
+            The value MUST be the Path Name of a table row. If the referenced
+            object is deleted, the parameter value MUST be set to an empty
+            string. The value MUST be the Path Name for one of the following
+            instance objects: QoS.Queue.{i}, QoS.Shaper.{i},
+            QoS.QueueStats.{i}, QoS.Scheduler.{i}
+            @version custom
+        */
         %persistent string Reference {
             on action validate call check_maximum_length 256;
         }
 
+        /**
+            Children table, which can be used to link additional child object
+            nodes.
+            @version custom
+        */
         %persistent object Child[] {
+
+            /**
+                The value MUST be the Path Name of a table row. If the
+                referenced object is deleted, the parameter value MUST be set
+                to an empty string. The value MUST be the Path Name to another
+                Node.{i} instance.
+                @version custom
+            */
             %persistent string Name {
+                on action validate call check_maximum_length 64;
+            }
+
+            /**
+                A non-volatile unique key used to reference this instance.
+                Alias provides a mechanism for a Controller to label this
+                instance for future reference.
+
+                The following mandatory constraints MUST be enforced:
+
+                - The value MUST NOT be empty.
+                - The value MUST start with a letter.
+                - If the value is not assigned by the Controller at creation
+                  time, the Agent MUST assign a value with an "cpe-" prefix.
+
+                If the value isn't assigned by the Controller on creation, the
+                Agent MUST choose an initial value that doesn't conflict with
+                any existing entries.
+
+                This is a non-functional key and its value MUST NOT change once
+                it's been assigned by the Controller or set internally by the
+                Agent.
+                @version custom
+            */
+            %persistent %unique %key string Alias {
                 on action validate call check_maximum_length 64;
             }
         }
 
+        /**
+            Parent table, which can be used to link additional parent object
+            nodes.
+
+            At most one entry in this table can exist with a given value for
+            Alias.
+            @version custom
+        */
         %persistent object Parent[] {
+
+            /**
+                The value MUST be the Path Name of a table row. If the
+                referenced object is deleted, the parameter value MUST be set
+                to an empty string. The value MUST be the Path Name to another
+                Node.{i} instance.
+                @version custom
+            */
             %persistent string Name {
+                on action validate call check_maximum_length 64;
+            }
+
+            /**
+                A non-volatile unique key used to reference this instance.
+                Alias provides a mechanism for a Controller to label this
+                instance for future reference.
+
+                The following mandatory constraints MUST be enforced:
+
+                - The value MUST NOT be empty.
+                - The value MUST start with a letter.
+                - If the value is not assigned by the Controller at creation
+                  time, the Agent MUST assign a value with an "cpe-" prefix.
+
+                If the value isn't assigned by the Controller on creation, the
+                Agent MUST choose an initial value that doesn't conflict with
+                any existing entries.
+
+                This is a non-functional key and its value MUST NOT change once
+                it's been assigned by the Controller or set internally by the
+                Agent.
+                @version custom
+            */
+            %persistent %unique %key string Alias {
                 on action validate call check_maximum_length 64;
             }
         }

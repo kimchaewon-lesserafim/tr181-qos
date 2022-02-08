@@ -373,6 +373,7 @@ exit:
     return retval;
 }
 
+//! [architecture controller]
 int qos_controller_dm_classification_changed(amxd_object_t* classification_instance) {
     int retval = -1;
     qos_classification_t* classification = NULL;
@@ -395,6 +396,7 @@ int qos_controller_dm_classification_changed(amxd_object_t* classification_insta
 exit:
     return retval;
 }
+//! [architecture controller]
 
 int qos_controller_dm_classification_removed(amxd_object_t* classification_instance) {
     int retval = -1;

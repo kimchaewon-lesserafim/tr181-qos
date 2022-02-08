@@ -1,0 +1,12 @@
+%populate {
+    object QoS {
+        object Scheduler {
+            instance add (0, "scheduler-sp") {
+                parameter Enable = true;
+                parameter SchedulerAlgorithm = "SP";
+                parameter ShapingRate = 25000000;
+                parameter AssuredRate = 12000000;
+            }
+        }
+    }
+}

@@ -93,6 +93,7 @@ exit:
     return retval;
 }
 
+//! [snippet trans shaper]
 static amxc_var_t* qos_build_shaper_data_struct(const qos_shaper_t* const shaper) {
     amxc_var_t* var = NULL;
 
@@ -102,6 +103,7 @@ static amxc_var_t* qos_build_shaper_data_struct(const qos_shaper_t* const shaper
 exit:
     return var;
 }
+//! [snippet trans shaper]
 
 int qos_shaper_activate(const qos_shaper_t* const shaper) {
     int retval = -1;

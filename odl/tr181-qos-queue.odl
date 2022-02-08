@@ -1,87 +1,306 @@
 %define {
+    /**
+        Queue table. Each entry is associated with a set of traffic classes,
+        which are specified via the TrafficClasses parameter, and is configured
+        with weight, precedence, drop algorithm, scheduler algorithm etc as
+        appropriate for the traffic classes. An entry can be associated either
+        with all egress interfaces (in which case an actual queue will be
+        instantiated on each egress interface on which traffic of that traffic
+        class can be generated) or else with a single specified egress
+        interface.
+
+        For enabled table entries, if Interface is not a valid reference and
+        AllInterfaces is false, then the table entry is inoperable and the CPE
+        MUST set Status to Error_Misconfigured.
+
+        At most one entry in this table can exist with a given value for Alias.
+    */
+
+//! [snippet actions queue]
     select QoS.Queue {
         on action del-inst call dm_qos_queue_action_on_delete;
         on action destroy call dm_qos_queue_action_on_destroy;
+//! [snippet actions queue]
 
+        /**
+            Enables or disables this queue.
+            @version 2.12
+        */
         %persistent bool Enable {
             default false;
         }
+
+        /**
+            The status of this queue. Enumeration of:
+
+            - Disabled
+            - Enabled
+            - Error_Misconfigured
+            - Error
+
+            The Error_Misconfigured value indicates that a necessary
+            configuration value is undefined or invalid.
+
+            The Error value MAY be used by the CPE to indicate a locally
+            defined error condition.
+            @version 2.12
+        */
         %read-only string Status {
             default "Disabled";
             on action validate call check_enum
                 ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
         }
+
+        /**
+            The value defines the vendor specific module this queue must use to
+            configure it.
+            @version custom
+        */
         %persistent string Controller {
             default "mod-qos-tc";
         }
 
+        /**
+            A non-volatile unique key used to reference this instance. Alias
+            provides a mechanism for a Controller to label this instance for
+            future reference.
+
+            The following mandatory constraints MUST be enforced:
+
+            The value MUST NOT be empty.  The value MUST start with a letter.
+            If the value is not assigned by the Controller at creation time,
+            the Agent MUST assign a value with an "cpe-" prefix.
+
+            If the value isn't assigned by the Controller on creation, the
+            Agent MUST choose an initial value that doesn't conflict with any
+            existing entries.
+
+            This is a non-functional key and its value MUST NOT change once
+            it's been assigned by the Controller or set internally by the
+            Agent.
+            @version 2.12
+        */
         %persistent %unique %key string Alias {
             on action validate call check_maximum_length 64;
         }
 
+        /**
+            Comma-separated list (maximum number of characters 256) of unsigned
+            integers. Each list item identifies the set of traffic classes
+            associated with this queue.
+
+            Traffic is sent to this queue if a Classification, App or Flow
+            table entry specifies a traffic class, e.g. via the
+            Classification.{i}.TrafficClass parameter.
+
+            If more than one queue on a given egress interface is associated
+            with a given traffic class, the implementation will choose which
+            queue to send traffic of this class to.
+            @version 2.12
+        */
         %persistent csv_string TrafficClasses {
             on action validate call check_maximum_length 256;
         }
+
+        /**
+            The value MUST be the Path Name of a table row. If the referenced
+            object is deleted, the parameter value MUST be set to an empty
+            string. Specifies the egress interface for which the specified
+            queue MUST exist.
+
+            This MAY be a layer 1, 2 or 3 interface, however, the types of
+            interfaces for which Queues can be instantiated is a local matter
+            to the CPE.
+            @version 2.12
+        */
         %persistent string Interface {
             on action validate call check_maximum_length 256;
         }
+
+        /**
+            Indicates that the specified queue MUST exist for all egress
+            interfaces (i.e. this queue entry is to apply to all egress
+            interfaces). If true, the value of Interface is ignored since all
+            egress interfaces are indicated.
+            @version 2.12
+        */
         %persistent bool AllInterfaces {
             default false;
         }
+
+        /**
+            Indicates whether all the queues corresponding to this table entry
+            are hardware assisted. If any of the queues corresponding to this
+            table entry are not hardware assisted, the parameter value MUST be
+            false.
+            @version 2.12
+        */
         %read-only bool HardwareAssisted {
             default false;
         }
+
+        /**
+            Number of bytes in the buffer.
+
+            Queue buffer size for all egress interfaces for which this queue
+            exists. If the buffer size is not the same for all such egress
+            interfaces, this parameter MUST be 0.
+            @version 2.12
+        */
         %persistent uint32 BufferLength;
+
+        /**
+            Weight of this queue in case of WFQ or WRR, but only used for
+            queues of equal precedence.
+            @version 2.12
+        */
         %persistent uint32 Weight {
             default 0;
         }
+
+        /**
+            Precedence of this queue relative to others. Lower numbers imply
+            greater precedence.
+            @version 2.12
+        */
         %persistent uint32 Precedence {
             default 1;
         }
+
+        /**
+            Random Early Detection threshold, used only when DropAlgorithm is
+            RED.
+
+            This is the minimum threshold (min_th) and is measured as a
+            percentage of the queue size. If the value is set to zero, the CPE
+            MUST choose a sensible value, e.g. 5 (but the value MUST still read
+            back as zero).
+
+            In this version of the data model, there is no way to set the
+            maximum threshold (max_th). The CPE MUST choose a sensible value,
+            e.g. three times the minimum threshold.
+
+            In this version of the data model, there is no way to set the RED
+            weight (w_q). The CPE MUST choose a sensible value, e.g. 0.002.
+            @version 2.12
+        */
         %persistent uint32 REDThreshold {
             default 0;
         }
+
+        /**
+            Random Early Detection percentage, used only when DropAlgorithm is
+            RED.
+
+            This is the maximum value of the packet marking probability
+            (max_p). If the value is set to zero, the CPE MUST choose a
+            sensible value, e.g. 10 (but the value MUST still read back as
+            zero).
+
+            In this version of the data model, there is no way to set the RED
+            weight (w_q). The CPE MUST choose a sensible value, e.g. 0.002.  0
+            @version 2.12
+        */
         %persistent uint32 REDPercentage {
             default 0;
         }
+
+        /**
+            Dropping algorithm used for this queue if congested. Enumeration
+            of:
+
+            - RED (Random Early Detection)
+            - DT (Drop Tail)
+            - WRED (Weighted RED)
+            - BLUE (A New Class of Active Queue Management Algorithms)
+            @version 2.12
+        */
         %persistent string DropAlgorithm {
             default "DT";
             on action validate call check_enum
                 [ "RED", "DT", "WRED", "BLUE" ];
         }
+
+        /**
+            Scheduling Algorithm used by scheduler. Enumeration of:
+
+            - WFQ (Weighted Fair Queueing)
+            - WRR (Weighted Round Robin)
+            - SP (Strict Priority)
+            @version 2.12
+        */
         %persistent string SchedulerAlgorithm{
             default "SP";
             on action validate call check_enum
                 [ "SP", "WFQ", "WRR", "HTB" ];
         }
+
+        /**
+            Rate to shape this queue's traffic to. For leaky bucket (constant
+            rate shaping), this is the constant rate. For token bucket
+            (variable rate shaping), this is the average rate.
+
+            If <= 100, in percent of the rate of the highest rate-constrained
+            layer over which the packet will travel on egress.
+
+            If > 100, in bits per second.
+
+            A value of -1 indicates no shaping.
+
+            For example, for packets destined for a WAN DSL interface, if the
+            egress will be on a PPP or IP link with a specified ShapingRate,
+            the percentage is calculated relative to this rate. Otherwise, if
+            the ATM layer is rate-constrained, then the rate is calculated
+            relative to this rate. Otherwise, the rate is calculated relative
+            to the physical-layer DSL rate.
+            @version 2.12
+        */
         %persistent int32 ShapingRate {
             default -1;
         }
-        %persistent uint32 ShapingBurstSize;
 
-    /**
-        The key of the queue which will be used to mark traffic (using the trafficclasses classification parameter) and to identify the queue. Has to be unique for each interface.
-    */
+        /**
+            The key of the queue, used to mark network packets when a
+            Classification instance TrafficClass parameter matches with one of
+            the queue's TrafficClasses parameter value.
+            @version custom
+        */
         %persistent uint32 QueueKey {
             default 0;
         }
-        /*
-         * Propriatery parameter to indicate the parent queue
-         */
-        %persistent %protected object ULQueue[] {
-            %persistent %protected string Name;
+
+        /**
+            If the Queue is active, the CurrentShapingRate must reflect the
+            actual configured ShapingRate, in bits per second per second. -1
+            means no rate due to do Queue not active.
+            @version 2.16
+        */
+        %persistent int32 CurrentShapingRate {
+            default -1;
         }
 
-        /*
-         * Propriatery parameter to indicate the list of child queues
-         */
-        %persistent %protected object LLQueue[] {
-            %persistent %protected string Name;
+        /**
+            If the Queue is active, the CurrentAssuredRate must reflect the
+            actual configured AssuredRate, in bits per second. -1 means no rate
+            due to do Queue not active.
+            @version 2.16
+        */
+        %persistent int32 CurrentAssuredRate {
+            default -1;
         }
 
+
+        /**
+            Burst size in bytes. For both leaky bucket (constant rate shaping)
+            and token bucket (variable rate shaping) this is the bucket size
+            and is therefore the maximum burst size.
+            @version 2.12
+        */
+        %persistent uint32 ShapingBurstSize;
     }
 }
 
+//! [snippet events queue]
 %populate {
     on event "dm:instance-added" call dm_qos_queue_evt_instance_added
         filter 'object == "QoS.Queue."';
@@ -90,3 +309,4 @@
         filter 'path matches "QoS\.Queue\.[0-9]+\."';
 
 }
+//! [snippet events queue]

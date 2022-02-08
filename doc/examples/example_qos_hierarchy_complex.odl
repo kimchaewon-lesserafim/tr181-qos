@@ -1,0 +1,665 @@
+%populate {
+    object QoS {
+        object Queue {
+            //Queues vap0
+            instance add(0, "queue-vap0-be") {
+                parameter Interface = "vap0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 1;
+                parameter Weight = 0;
+            }
+            instance add(0, "queue-vap0-bk") {
+                parameter Interface = "vap0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 2;
+                parameter Weight = 0;
+            }
+            instance add(0, "queue-vap0-vo") {
+                parameter Interface = "vap0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 3;
+                parameter Weight = 0;
+            }
+            instance add(0, "queue-vap0-vi") {
+                parameter Interface = "vap0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 4;
+                parameter Weight = 0;
+            }
+            //Queues vap1
+            instance add(0, "queue-vap1-be") {
+                parameter Interface = "vap1";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 1;
+                parameter Weight = 0;
+            }
+            instance add(0, "queue-vap1-bk") {
+                parameter Interface = "vap1";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 2;
+                parameter Weight = 0;
+            }
+            instance add(0, "queue-vap1-vo") {
+                parameter Interface = "vap1";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 3;
+                parameter Weight = 0;
+            }
+            instance add(0, "queue-vap1-vi") {
+                parameter Interface = "vap1";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 4;
+                parameter Weight = 0;
+            }
+            //Queues vap2
+            instance add(0, "queue-vap2-be") {
+                parameter Interface = "vap2";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 1;
+                parameter Weight = 0;
+            }
+            //Queues vap3
+            instance add(0, "queue-vap3-be") {
+                parameter Interface = "vap3";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 1;
+                parameter Weight = 0;
+            }
+            //Queues vap4
+            instance add(0, "queue-vap4-be") {
+                parameter Interface = "vap4";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 1;
+                parameter Weight = 0;
+            }
+            instance add(0, "queue-vap4-bk") {
+                parameter Interface = "vap4";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 2;
+                parameter Weight = 0;
+            }
+            instance add(0, "queue-vap4-vo") {
+                parameter Interface = "vap4";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 3;
+                parameter Weight = 0;
+            }
+            instance add(0, "queue-vap4-vi") {
+                parameter Interface = "vap4";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 4;
+                parameter Weight = 0;
+            }
+            //Queues vap5
+            instance add(0, "queue-vap5-be") {
+                parameter Interface = "vap5";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 1;
+                parameter Weight = 0;
+            }
+            instance add(0, "queue-vap5-bk") {
+                parameter Interface = "vap5";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 2;
+                parameter Weight = 0;
+            }
+            instance add(0, "queue-vap5-vo") {
+                parameter Interface = "vap5";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 3;
+                parameter Weight = 0;
+            }
+            instance add(0, "queue-vap5-vi") {
+                parameter Interface = "vap5";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 4;
+                parameter Weight = 0;
+            }
+            //Queues vap6
+            instance add(0, "queue-vap6-be") {
+                parameter Interface = "vap6";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 1;
+                parameter Weight = 0;
+            }
+            //Queues vap7
+            instance add(0, "queue-vap7-be") {
+                parameter Interface = "vap7";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 1;
+                parameter Weight = 0;
+            }
+            //Queues default
+            instance add(0, "queue-default") {
+                parameter Interface = "eth0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WSP";
+                parameter Precedence = 1;
+                parameter Weight = 0;
+            }
+        }
+
+        object Shaper {
+            instance add (0, "shaper-vap0") {
+                parameter Interface = "vap0";
+                parameter ShapingRate = 150000;
+                parameter Enable = true;
+            }
+            instance add (0, "shaper-vap1") {
+                parameter Interface = "vap1";
+                parameter ShapingRate = 250000;
+                parameter Enable = true;
+            }
+            instance add (0, "shaper-vap4") {
+                parameter Interface = "vap2";
+                parameter ShapingRate = 150000;
+                parameter Enable = true;
+            }
+            instance add (0, "shaper-vap5") {
+                parameter Interface = "vap3";
+                parameter ShapingRate = 150000;
+                parameter Enable = true;
+            }
+        }
+
+        object Scheduler {
+            //2.4 and 5 GHz
+            instance add (0, "scheduler-bridge") {
+                parameter Enable = true;
+                parameter SchedulerAlgorithm = "WRR";
+            }
+            //2.4 GHz group
+            instance add (0, "scheduler-radio1") {
+                parameter Enable = true;
+                parameter SchedulerAlgorithm = "WRR";
+            }
+            instance add (0, "scheduler-vap0") {
+                parameter Enable = true;
+                parameter SchedulerAlgorithm = "WSP";
+            }
+            instance add (0, "scheduler-vap1") {
+                parameter Enable = true;
+                parameter SchedulerAlgorithm = "WSP";
+            }
+            //5 GHz group
+            instance add (0, "scheduler-radio2") {
+                parameter Enable = true;
+                parameter SchedulerAlgorithm = "WRR";
+            }
+            instance add (0, "scheduler-vap4") {
+                parameter Enable = true;
+                parameter SchedulerAlgorithm = "WSP";
+            }
+            instance add (0, "scheduler-vap5") {
+                parameter Enable = true;
+                parameter SchedulerAlgorithm = "WSP";
+            }
+        }
+
+        object Node {
+            instance add (0, "node-scheduler-bridge") {
+                parameter Reference = "QoS.Scheduler.scheduler-bridge";
+
+                object Child {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-radio1";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-radio2";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap3-be";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap7-be";
+                    }
+                }
+            }
+
+            instance add(0, "node-scheduler-radio1") {
+                parameter Reference = "QoS.Scheduler.scheduler-radio1";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-bridge";
+                    }
+                }
+                object Child {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-shaper-vap0";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-shaper-vap1";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap2-be";
+                    }
+                }
+            }
+
+            instance add(0, "node-scheduler-radio2") {
+                parameter Reference = "QoS.Scheduler.scheduler-radio2";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-bridge";
+                    }
+                }
+                object Child {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-shaper-vap4";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-shaper-vap5";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap6-be";
+                    }
+                }
+            }
+
+            instance add(0, "node-shaper-vap0") {
+                parameter Reference = "QoS.Shaper.shaper-vap0";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-radio1";
+                    }
+                }
+                object Child {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap0";
+                    }
+                }
+            }
+
+            instance add(0, "node-shaper-vap1") {
+                parameter Reference = "QoS.Shaper.shaper-vap1";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-radio1";
+                    }
+                }
+                object Child {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap1";
+                    }
+                }
+            }
+
+            instance add(0, "node-shaper-vap4") {
+                parameter Reference = "QoS.Shaper.shaper-vap4";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-radio2";
+                    }
+                }
+                object Child {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap4";
+                    }
+                }
+            }
+
+            instance add(0, "node-shaper-vap5") {
+                parameter Reference = "QoS.Shaper.shaper-vap5";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-radio2";
+                    }
+                }
+                object Child {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap5";
+                    }
+                }
+            }
+
+            instance add(0, "node-scheduler-vap0") {
+                parameter Reference = "QoS.Scheduler.scheduler-vap0";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-shaper-vap0";
+                    }
+                }
+                object Child {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap0-be";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap0-bk";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap0-vo";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap0-vi";
+                    }
+                }
+            }
+
+            instance add(0, "node-scheduler-vap1") {
+                parameter Reference = "QoS.Scheduler.scheduler-vap1";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-shaper-vap1";
+                    }
+                }
+                object Child {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap1-be";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap1-bk";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap1-vo";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap1-vi";
+                    }
+                }
+            }
+
+            instance add(0, "node-scheduler-vap4") {
+                parameter Reference = "QoS.Scheduler.scheduler-vap4";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-shaper-vap4";
+                    }
+                }
+                object Child {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap4-be";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap4-bk";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap4-vo";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap4-vi";
+                    }
+                }
+            }
+
+            instance add(0, "node-scheduler-vap5") {
+                parameter Reference = "QoS.Scheduler.scheduler-vap5";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-shaper-vap5";
+                    }
+                }
+                object Child {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap5-be";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap5-bk";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap5-vo";
+                    }
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-queue-vap5-vi";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap0-be") {
+                parameter Reference = "QoS.Queue.queue-vap0-be";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap0";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap0-bk") {
+                parameter Reference = "QoS.Queue.queue-vap0-bk";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap0";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap0-vo") {
+                parameter Reference = "QoS.Queue.queue-vap0-vo";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap0";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap0-vi") {
+                parameter Reference = "QoS.Queue.queue-vap0-vi";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap0";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap1-be") {
+                parameter Reference = "QoS.Queue.queue-vap1-be";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap1";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap1-bk") {
+                parameter Reference = "QoS.Queue.queue-vap1-bk";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap1";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap1-vo") {
+                parameter Reference = "QoS.Queue.queue-vap1-vo";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap1";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap1-vi") {
+                parameter Reference = "QoS.Queue.queue-vap1-vi";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap1";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap2-be") {
+                parameter Reference = "QoS.Queue.queue-vap2-be";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-radio1";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap3-be") {
+                parameter Reference = "QoS.Queue.queue-vap3-be";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-bridge";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap4-be") {
+                parameter Reference = "QoS.Queue.queue-vap4-be";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap4";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap4-bk") {
+                parameter Reference = "QoS.Queue.queue-vap4-bk";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap4";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap4-vo") {
+                parameter Reference = "QoS.Queue.queue-vap4-vo";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap4";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap4-vi") {
+                parameter Reference = "QoS.Queue.queue-vap4-vi";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap4";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap5-be") {
+                parameter Reference = "QoS.Queue.queue-vap5-be";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap5";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap5-bk") {
+                parameter Reference = "QoS.Queue.queue-vap5-bk";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap5";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap5-vo") {
+                parameter Reference = "QoS.Queue.queue-vap5-vo";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap5";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap5-vi") {
+                parameter Reference = "QoS.Queue.queue-vap5-vi";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-vap5";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap6-be") {
+                parameter Reference = "QoS.Queue.queue-vap6-be";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-radio2";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-vap7-be") {
+                parameter Reference = "QoS.Queue.queue-vap7-be";
+
+                object Parent {
+                    instance add() {
+                        parameter Reference = "QoS.Node.node-scheduler-bridge";
+                    }
+                }
+            }
+
+            instance add(0, "node-queue-default") {
+                parameter Reference = "QoS.Queue.queue-default";
+            }
+
+        }
+    }
+}
+

@@ -1,0 +1,247 @@
+/*!
+
+@page examples Examples
+@brief
+Examples on how to create Device.QoS objects.
+
+@details
+This page provides different examples on how to configure a QoS object in an
+Object Definition Language (ODL) file. First, each object is handled
+separately. Later, some hierarchical QoS configurations are shown.
+
+@section example_classification Classifications
+
+A Classification object is used to identify different kinds of network packets
+by inspecting the packet's layer 2 or 3 header. Two groups of parameters are
+available. The parameters used to inspect the packet form the  @c
+classification @c criteria. When a packet matches the criteria, its layer 2 or
+3 header can be altered, depending on the parameter values, forming the @a
+classification @a result.
+
+A packet can also be marked, by setting the `TrafficClass` parameter to a value
+that matches with one of the Queue's `TrafficClasses` value. The queue's
+`QueueKey` value is used to mark the packet.
+
+Classifying packets can also be done device based.
+
+The next examples show some classification instances, which must be extended
+with a MIB (Management Information Base). Two MIBs are defined:
+
+- class_basic: to identify and alter a packet's layer 2 or 3 header.
+- class_device: device based identification.
+
+@attention
+The MIB class_device is currently not supported.
+
+In the first example, the criteria to match packets are:
+- The `Procotol` must be ICMP (1).
+- The IP version must be IPv4 (4).
+
+The DSCP value (`DSCPMark`) for a matched packet is altered to 48. Further, the
+packets are sent to the queue, which has a `TrafficClasses` parameter that
+matches with `TrafficClass` parameter value 2.
+
+The second example redirects network packets from a LAN subnet to a particular
+queue. The criteria are:
+- The destination address (`DestIP`) is 192.168.25.0, with netmask (`DestMask`)
+  255.255.255.0. So all packets for subnet 192.168.25.0/24.
+- The IP version must be IPv4 (4).
+
+All matching packets are sent to the queue, which matches with `TrafficClass`
+value 3.
+
+@include examples/example_qos_classification.odl
+
+@section example_queue Queues
+
+A Queue contains a number of network packets waiting to be processed. Network
+packets are sent to different queues, depending on the priority. E.g., when
+having a phone call over VoIP and doing a HTTP download at the same time, the
+phone call packets are assigned a higher priority in order not to lose any
+packets and to avoid latencies.
+
+For the above example, two queues can be defined:
+- high priority queue for VoIP.
+- low priority queue for the HTTP data (or any other traffic).
+
+Queues can have a scheduling algorithm or can inherit it from a Scheduler
+object. The priority is defined by the `Precedence` parameter. A lower value
+indicates a higher priority. The `Interface` parameter refers to the egress
+interface this queue belongs to.
+
+The `TrafficClasses` parameter is used to assign one or more specific traffic
+classes to the queue. The interpretation can be chosen freely. In this case,
+traffic class `1` is used for high priority traffic, while traffic class `2` is
+used for low priority traffic. This parameter is compared with a
+Classification's `TrafficClass` parameter and defines to which queue a packet
+is sent when it matches the classification criteria. The packet is marked then
+by the queue's `QueueKey` value.
+
+@include examples/example_qos_queue.odl
+
+@section example_queuestat Queue statistics
+
+Queue statistics, as the name implies, track the number of packets that go
+through a specific queue. A QueueStats object is linked with a queue by the
+`Queue` parameter. The `Interface` parameter refers to the interface the
+QueueStats object belongs to, which has the same value as the Queue's
+interface.
+
+The following example defines two QueueStats instances, referring to the
+queues defined in the section above.
+
+@include examples/example_qos_queuestats.odl
+
+@section example_scheduler Schedulers
+
+A Scheduler determines which packet is selected for transmission. The packets
+are chosen from different queues or shapers, connected to the scheduler. They
+way in which the next packet is selected, depends on the scheduling algorithm.
+Possible algorithms are Strict Priority (SP), Weighted Fair Queueing (WFQ),
+etc.
+
+The next example defines a scheduler, with alias `scheduler-sp`, using Strict
+Priority as scheduling algorithm. It is possible to add shaping parameters to a
+scheduler. This scheduler is limited at 25 Mbps and guarantees a minimal rate
+of 12 Mbps.
+
+@include examples/example_qos_scheduler.odl
+
+@section example_shaper Shapers
+
+A Shaper is used to limit traffic on a particular network egress interface.
+Three shapers are defined in this example.
+
+- shaper-eth0: having a shaping rate of 125 Mbps.
+- shaper-eth1: limiting the rate to 40% of the interface's maximum rate.
+- shaper-ptm0: having a shaping rate of 50 Mbps and a burst size of 1024 bytes.
+
+@include examples/example_qos_shaper.odl
+
+@section example_node Nodes
+
+A Node is used to link different Nodes together, forming a hierarchy. A Node is
+an abstraction above a QoS object, like a `Queue`, `Scheduler`, `Shaper` or
+`QueueStats`. To set up a node properly, the `Alias` and `Reference` parameter
+must be set first. For the alias, it's recommended to add @a node- as prefix,
+followed by the QoS object's name. Afterwards, start adding `Parent` and/or
+`Child` instances.
+
+For example, a scheduler `QoS.Scheduler.scheduler-main` exists. This scheduler
+has two queues connected to it. These are the children and are named
+`QoS.Queue.queue-one` and `QoS.Queue.queue-two` respectively. A shaper
+`QoS.Shaper.shaper-main` is attached on top of the scheduler.
+
+A Node object must be created for each QoS object. That gives four Node objects
+in total.
+
+| Node by Alias        | Parent               | Children                       |
+| -------------------- | -------------------- | ------------------------------ |
+| node-shaper-main     | None                 | node-scheduler-main            |
+| node-scheduler-main  | node-shaper-main     | node-queue-one, node-queue-two |
+| node-queue-one       | node-scheduler-main  | None                           |
+| node-queue-two       | node-scheduler-main  | None                           |
+
+@include examples/example_qos_node.odl
+
+@section example_hierarchy Hierarchies
+
+Node objects allow to build a QoS hierarchy. In the next sections, two examples
+are provided. Let's start with a simple example, followed by a complex one.
+
+@subsection example_hierarchy_easy Simple hierarchy
+
+The next image shows an example of a simple configuration. Two networks are
+defined here, home and guest. For the home network, different kinds of traffic
+are prioritized using different queues, while the guest network only has one
+queue for all traffic.
+
+- Home network, traffic is divided in:
+    - Regular internet data (queue-home-data).
+    - Voice over IP (queue-home-voip)
+    - IPTV (queue-home-voip)
+
+- Guest network
+    - All traffic goes through the same low priority queue.
+
+The home network queues first go through another queue, before arriving at the
+scheduler. The scheduler has a second input, the queue from the guest network.
+A shaper, belonging to interface eth0, is connected to the scheduler
+
+@image html examples/example_qos_hierarchy_simple.svg "Simple QoS configuration"
+
+All blocks above are objects of Device.Qos.{Queue, QueueStats, Scheduler,
+Shaper}, except for the Interface.
+
+This configuration can be converted to Nodes, described above, forming a
+hierarchy. This hierarchy can be seen in the image above from right to left.
+In the next image, the hierarchy is made more visible.  The block's colors from
+image above map with the ones seen in the image below.
+
+For each object, a Node instance is created. I.e. for shaper shaper-eth0, a
+Node node-shaper-eth0 is created, referring to shaper-eth0. Each node can have
+multiple parent and child objects, forming the actual linkage between them.
+The shaper is connected to the scheduler, so the scheduler is a child of
+node-shaper-eth0. Obviously, this means that scheduler node-scheduler-eth0 has
+parent node-shaper-eth0.
+
+@image html examples/example_qos_hierarchy_nodes_simple.svg "Simple QoS hierarchy using Nodes"
+
+To write this configuration down to a file, it is recommended to start from the
+first image. Create the instances from left to right. Then, you can start with
+the nodes. For the nodes, the best approach is to start from top to bottom. The
+object's parameters in this example are chosen randomly.
+
+@include examples/example_qos_hierarchy_simple.odl
+
+@subsection example_hierarchy_comple Complex hierarchy
+
+This example is more complicated and shows a Wi-Fi QoS configuration. In
+general, we have two sections, one for QoS on band 2.4 GHz, the other one on
+the 5 GHz band.
+
+For each band, multiple virtual access points (VAP) are created, providing
+several LAN networks. There are four VAPs for each band:
+
+- 2.4 GHz
+    - vap0, vap1: can be seen as the home network.
+    - vap2, vap3: guest network.
+- 5 GHz
+    - vap4, vap5: home network.
+    - vap6, vap7: guest network.
+
+Traffic in the home network is prioritized using four (WMM) queues for each
+network. The guest networks only have one queue each.
+
+- vap0, vap1, vap4, vap5: 4 WMM queues each (Background, Best Effort, Video and Voice).
+- vap2, vap3, vap6, vap7: one queue each. No prioritization.
+
+All traffic that does not belong the those Wi-Fi network, go via the default
+queue.
+
+The WMM queues have their own scheduler and shaper, before going to the radio
+scheduler, which also handles traffic from one guest queue. Finally, all
+traffic from both bands are handled by the big bridge scheduler, before going
+out on WAN interface eth0.
+
+@image html examples/example_qos_hierarchy_complex.svg "Complex QoS configuration"
+
+This configuration can be converted to a hierarchy, using Nodes.  Since this
+configuration is quite big, the hierarchy in the next image should be read from
+right to left.  The principle is the same like the simple example, described in
+the previous section. Each object in the above image is now converted to a Node
+object. The Reference parameter is used to refer to the underlying object
+(Queue, Shaper, Scheduler). The actual linkage is shown using the arrows and
+define the parent-child relation between the nodes.
+
+@image html examples/example_qos_hierarchy_nodes_complex.svg "Complex QoS hierarchy using Nodes"
+
+It's a bit harder to write down this configuration to a file, since more
+objects need to be added. The method is the same as before. Start from the
+first image and define the objects encountered from left to right.  Afterwards,
+look at the image presenting the hierarchy. Create the nodes and start from
+right to left.
+
+@include examples/example_qos_hierarchy_complex.odl
+
+*/

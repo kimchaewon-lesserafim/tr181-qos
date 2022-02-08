@@ -80,10 +80,12 @@ extern "C"
 
 struct _qos_node;
 
+//! [architecture scheduler struct]
 typedef struct _qos_scheduler {
     amxd_object_t* dm_object; /**< The data model object */
     struct _qos_node* node;   /**< A pointer to the node object */
 } qos_scheduler_t;
+//! [architecture scheduler struct]
 
 amxd_object_t* qos_scheduler_get_dm_object(const qos_scheduler_t* const scheduler);
 static inline const char* qos_scheduler_dm_get_alias(const qos_scheduler_t* const scheduler) {

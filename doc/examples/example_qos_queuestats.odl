@@ -1,0 +1,19 @@
+%populate {
+    object QoS {
+        object QueueStats {
+
+            instance add(0, "stats-queue-high-priority") {
+                parameter Enable = true;
+                parameter Interface = "IP.Interface.eth0";
+                parameter Queue = "QoS.Queue.queue-high-priority";
+            }
+
+            instance add(0, "stats-queue-low-priority") {
+                parameter Enable = true;
+                parameter Interface = "IP.Interface.eth0";
+                parameter Queue = "QoS.Queue.queue-low-priority";
+            }
+
+        }
+    }
+}

@@ -79,10 +79,12 @@ extern "C"
 
 struct _qos_node;
 
+//! [architecture shaper struct]
 typedef struct _qos_shaper {
     amxd_object_t* dm_object; /**< The data model object */
     struct _qos_node* node;   /**< A pointer to the node object */
 } qos_shaper_t;
+//! [architecture shaper struct]
 
 amxd_object_t* qos_shaper_get_dm_object(const qos_shaper_t* const shaper);
 

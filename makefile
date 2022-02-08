@@ -58,14 +58,15 @@ changelog:
 	$(call create_changelog)
 
 doc:
-	$(eval ODLFILES += odl/tr181-qos.odl)
+	mkdir -p output/doc
+	VERSION=$(VERSION) doxygen doc/tr181-qos.doxy
+
 	$(eval ODLFILES += odl/tr181-qos-classification.odl)
 	$(eval ODLFILES += odl/tr181-qos-classification-mibs.odl)
 	$(eval ODLFILES += odl/tr181-qos-queue.odl)
 	$(eval ODLFILES += odl/tr181-qos-queuestats.odl)
 	$(eval ODLFILES += odl/tr181-qos-shaper.odl)
 	$(eval ODLFILES += odl/tr181-qos_definition.odl)
-	$(eval ODLFILES += odl/tr181-qos_defaults.odl)
 	$(eval ODLFILES += odl/tr181-qos-scheduler.odl)
 	$(eval ODLFILES += odl/tr181-qos-node.odl)
 

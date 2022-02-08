@@ -1,0 +1,554 @@
+/*!
+
+@page architecture Architecture
+@brief Detailed description about the tr181-qos component.
+
+@details
+This page provides detailed information about the tr181-qos structure.
+
+@image html architecture.svg "Architecture"
+
+@section arch_data_model_layer Data model layer
+
+The data model layer defines a subset of the TR-181 Device.QoS data model
+specification as described on the BroadBand Forum. The data model is
+implemented using the <a
+href="https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxo/-/blob/main/doc/odl.md"
+target="_blank">Object Definition Language</a> (ODL). In general, one ODL file
+exists for each object. E.g., Device.QoS.Classification, Device.QoS.Queue, etc.
+
+The specification is implemented in Object Definition Language (ODL) files. In
+this component, these files are grouped in the `odl` directory. The mapping is:
+
+| Object                            | ODL file                                                        |
+| --------------------------------- | --------------------------------------------------------------- |
+| Device.QoS.                       | @ref tr181-qos_definition.odl                                   |
+| Device.QoS.Classification.{i}.    | @ref tr181-qos-classification.odl, <br />@ref tr181-qos-classification-mibs.odl |
+| Device.QoS.App.{i}.               | NA                                                              |
+| Device.QoS.Flow.{i}.              | NA                                                              |
+| Device.QoS.Policer.{i}.           | NA                                                              |
+| Device.QoS.Queue.{i}.             | @ref tr181-qos-queue.odl                                        |
+| Device.QoS.QueueStats.{i}.        | @ref tr181-qos-queuestats.odl                                   |
+| Device.QoS.Shaper.{i}.            | @ref tr181-qos-shaper.odl                                       |
+| Device.QoS.Scheduler.{i}.         | @ref tr181-qos-scheduler.odl                                    |
+| Device.QoS.Node.{i}.              | @ref tr181-qos-node.odl                                         |
+
+`tr181-qos.odl` contains the settings for this component to run, which can be
+changed if needed. More information about these settings can be found at the
+@link config configuration @endlink page.
+
+@section arch_ambiorix Ambiorix framework
+
+This component is built on top of the `Ambiorix (amx) framework`. Ambiorix
+consists of several libraries, providing data collections, data model parsers
+and the ability to connect to different bus systems. A good comprehension of
+amx is required to leverage all of its features.
+
+@b Libraries
+
+The tr181-qos component uses the following libraries extensively:
+- <a
+  href="https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxb#bus-agnostic-c-api"
+  target="_blank">libamxb</a>: the bus agnostic API.
+- <a
+  href="https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxc#c-generic-data-containers"
+  target="_blank">libamxc</a>: C generic data containers.
+- <a
+  href="https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxd#data-model-manager"
+  target="_blank">libamxd</a>: data model manager.
+- <a
+  href="https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxm#generic-modularity-api"
+  target="_blank">libamxm</a>: generic modularity API.
+
+Consult the <a
+href="https://gitlab.com/prpl-foundation/components/ambiorix/tutorials/getting-started#getting-started"
+target="_blank">Ambiorix getting started guide</a> for more info or dive deep
+into the libraries via the links in the list above.
+
+@b Runtime
+
+Ambiorix provides a base application, called `Ambiorix Runtime (amxrt)`, used
+to launch the tr181-qos component. Amxrt launches the @link config
+configuration @endlink ODL file and loads the data model. Afterwards, the entry
+point of this component is invoked and the application starts.
+
+Check the <a
+href="https://gitlab.com/prpl-foundation/components/ambiorix/applications/amxrt#ambiorix-runtime"
+target="_blank">Ambiorix runtime</a> documentation for more info.
+
+@note
+The installed component is a symlink to amxrt.
+
+    USER@<CID>:~ ls -la /usr/bin/tr181-qos
+    lrwxrwxrwx 1 root root 5 Jan 1 09:00 /usr/bin/tr181-qos -> amxrt
+
+@section arch_core Core
+
+The core refers to tr181-qos, the component described in this documentation and
+is discussed in the next subsections. Source and header files for this
+component can be found in the `src` and `include_priv` directories.
+
+@subsection arch_core_entry_point Entry point
+
+@b Files:
+- @ref tr181-qos.odl
+- @ref tr181-qos.h
+- @ref tr181-qos_main.c
+
+Amxrt starts the component after loading the data model by invoking the entry
+point function. This function is defined in the @link config configuration
+@endlink ODL file using the `entry-point` parameter.
+
+@snippet odl/tr181-qos.odl odl entry point
+
+In the snippet, the entry point is defined as `tr181-qos.qos_main`. This means
+a function @b _qos_main must exist in the source, which is invoked to start the
+component. Note that the function starts with an underscore. This is required
+by amxrt.
+
+@snippet src/tr181-qos_main.c entry point
+
+`_qos_main` essentially has two tasks: to start and stop the component
+properly. Further, the data model and parser are saved internally and the
+component is handed over to the controller.
+
+@subsection arch_core_controller Controller
+
+@b Files:
+- @ref qos-controller.h
+- @ref qos-controller.c
+
+The controller, as the name implies, controls the component by delegating tasks
+to other entities, like classifications, queues, shapers, etc. It's main tasks
+are:
+
+- Initialize the full @link arch_core_qos Device.QoS @endlink data model on startup.
+- Initialize the @link arch_core_firewall firewall@endlink.
+- Implement event handling functions when a data model instance is added,
+  removed or changed. Retrieve the private data from an instance and invoke the
+  appropriate object functions, which depend on the instance.
+- Activate the low level qos objects, like shapers, schedulers, queues, etc.
+
+The controller gets initialized from the @link arch_core_entry_point entry
+point @endlink and is further accessed by the Ambiorix framework when the data
+model's @link arch_core_event_handling event handling@endlink functions are
+invoked.
+
+When receiving an event from the TR-181 data model, an `amxd_object_t` instance
+is passed as an argument to the controller. The instance has a private data
+structure, which the controller retrieves and passes to the lower layer for
+further processing. So a conversion happens from `amxd_object_t` to a
+`qos_{queue,shaper,queue_stats,scheduler,classification}_t` structure.
+
+The next image shows how the conversion is done for a classifcation object.
+
+@image html architecture_controller.svg "Private data from a data model instance"
+
+The next snippet shows the actual conversion in code.
+
+@snippet src/qos-controller.c architecture controller
+
+@note
+All functions are prefixed with `qos_controller_`
+
+All event handling functions must have to following prototype:
+
+@code{.c}
+int qos_controller_dm_<object>_<event>(amxd_object_t* <object>_instance);
+@endcode
+
+The @c _dm_ stands for data model. Some examples:
+
+@code{.c}
+int qos_controller_dm_classification_added(amxd_object_t* classification_instance);
+int qos_controller_dm_shaper_changed(amxd_object_t* shaper_instance);
+int qos_controller_dm_scheduler_removed(amxd_object_t* scheduler_instance);
+@endcode
+
+@subsection arch_core_firewall Firewall
+
+@b Files:
+- @ref qos-firewall.h
+- @ref qos-firewall.c
+
+The firewall block is used to initialize the system's firewall at startup.
+Currently, the tr181-qos component only supports <a
+href="https://www.netfilter.org" target="_blank">netfilter</a>.
+
+Dedicated chains are created in netfilter's @c mangle table in order to group
+all QoS firewall rules together and to not interfere with other firewall
+components on the system. The chains are created for IPv4 and IPv6 @c mangle tables.
+
+The names of the chains can be altered in the @link config configuration
+@endlink ODL file. A snippet is shown below.
+
+@snippet odl/tr181-qos.odl firewall chains
+
+For each chain (PREROUTING, FORWARD, OUTPUT, POSTROUTING) in the mangle table,
+a jump rule is added. E.g., the PREROUTING chain in the mangle table looks
+like:
+
+    USER@CID:~$ sudo iptables-legacy -nv -t mangle -L PREROUTING
+    Chain PREROUTING (policy ACCEPT 2 packets, 390 bytes)
+     pkts bytes target     prot opt in     out     source               destination
+      599 1655K PREROUTING_class  all  --  *      *       0.0.0.0/0            0.0.0.0/0
+
+@note
+- All functions are prefixed with `qos_firewall_`
+- The firewall chains are created using libraries <a
+  href="https://gitlab.com/prpl-foundation/components/core/libraries/libfwrules#libfwrules"
+  target="_blank">libfwrules</a> and <a
+  href="https://gitlab.com/prpl-foundation/components/core/libraries/libfwinterface#libfwinterface"
+  target="_blank">libfwinterface</a>.
+
+@subsection arch_core_event_handling Event handling - actions
+
+@b Files:
+- @ref dm-qos-classification.c
+- @ref dm-qos-queue.c
+- @ref dm-qos-queue-stats.c
+- @ref dm-qos-shaper.c
+- @ref dm-qos-scheduler.c
+
+When the data model changes, e.g., an instance is added, removed or altered, an
+event is triggered by the Ambiorix framework. Ambiorix uses an alternative name
+for events. They are called @b actions.
+
+Actions can be added to any object or parameter in an ODL file by providing an
+action name and a callback function. The callback function is called upon a
+specific action. The tr181-qos component uses the following actions:
+
+- @c del-inst: action used when a data model instance is going to be deleted. The
+  instance is not deleted yet.
+- @c destroy: action used when a data model instance is destroyed. The instance is
+  already deleted.
+
+The next snippet shows how actions are defined for the Device.QoS.Queue object.
+
+@snippet odl/tr181-qos-queue.odl snippet actions queue
+
+The callback functions @c dm_qos_queue_action_on_delete and  @c dm_qos_queue_action_on_destroy are implemented in @ref src/dm-qos-queue.c. In C code, the functions must be @b prefixed with an @b underscore.
+
+@note
+For each object, the callback functions are implemented in a separate file,
+located in @c src/dm-qos-@<object>.c
+
+The next snippet shows the implementation for a Queue object.
+
+@snippet src/dm-qos-queue.c snippet actions queue impl
+
+Besides actions, Ambiorix also supports @b events. Underneath, events and
+actions are the same. The difference is how they are assigned to the data
+model. Actions are set for specific objects or parameters, while events can be
+used for the full data model and have more options, like filtering on
+particular objects. For more info about actions and events, consult the libamxo
+documentation where <a
+href="https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxo/-/blob/main/doc/odl.md#define-actions"
+target="_blank">actions</a> and <a
+href="https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxo/-/blob/main/doc/odl.md#define-events"
+target="_blank">events</a> are explained.
+
+An event's name is often self-explanatory. For each object, two events are
+defined:
+- @c dm:instance-added: event used when a data model instance is added.
+- @c dm:object-changed: event used when a data model instance is changed.
+
+In the ODL file, events are defined in the @c @%populate section.
+
+@snippet odl/tr181-qos-queue.odl snippet events queue
+
+The callback functions @c dm_qos_queue_evt_instance_added and @c
+dm_qos_queue_evt_instance_changed are similar to the ones defined for actions.
+Both functions are implemented in @ref src/dm-qos-queue.c. In C code, the
+functions must also be @b prefixed with an @b underscore. Take note that the
+prototype of these event handlers is different than action handlers.
+
+Notice that a filter is added to both events. This is a property where events
+differentiate from actions.
+
+@note
+Event handlers have a different prototype than action handlers.
+
+@snippet src/dm-qos-queue.c snippet events queue impl
+
+The purpose of event and action handlers is to get the altered instance from
+the data model and pass it to the controller. The controller processes this
+instance further and delegates tasks to the lower level implementation.
+
+The next drawing shows the event or action flow. Note that libamxo is used, since
+that library implements the events and actions, but actually a combination of
+several Ambiorix libraries is used. Compared to the @link arch_core_controller
+controller@endlink, the event handling comes in between the data model
+and the controller.
+
+@image html architecture_events.svg "Event handling in tr181-qos"
+
+@subsection arch_core_qos QoS
+
+@b Files:
+- @ref qos.h
+- @ref qos.c
+
+The QoS block initializes the full data model at startup. For each Device.QoS
+instance, a private data structure is created and assigned to the instance.
+
+Functions to (de)initialize the data model have prototypes:
+
+@code{.c}
+static int qos_create_<objects>(const qos_t* const qos);
+static int qos_cleanup_<objects>(const qos_t* const qos);
+@endcode
+
+As an example, the function to create the queues is shown in the next snippet.
+The function argument @c qos represents the Device.QoS object. From that
+object, the multi-instance queue object Device.QoS.Queue is retrieved. For each
+queue instance (Device.QoS.Queue.{i}), the private data is checked. If a
+private data structure is not present, it is created by invoking @c
+qos_queue_new, which also links the private data and the queue instance with
+each other.
+
+@snippet src/qos.c qos queues
+
+The implementation is similar for other objects like schedulers, shapers, etc.
+Further, getters and setters are present to query or set data model parameters.
+These functions are recognized by the following prototypes:
+
+@code{.c}
+<return_type> qos_dm_get_<parameter>(const qos_t* const qos);
+int qos_dm_set_<parameter>(const qos_t* const qos, <data>);
+@endcode
+
+The @c _dm_ stands for data model. For example:
+
+@code{.c}
+uint32_t qos_dm_get_max_classification_entries(const qos_t* const qos);
+@endcode
+
+
+@note
+- All functions are prefixed with `qos_`
+- It is possible not all getters or setters are implemented.
+
+@note
+All functions have format `_dm_qos_<object>_evt_instance_{added,changed,on_destroy}`
+
+@subsection arch_core_objects Device.QoS objects
+
+Device.QoS objects in this section refer to the Classification, Queue, Shaper,
+Scheduler and QueueStats blocks in the architecture image at the top of the
+page. These objects share common properties.
+
+Each object has:
+
+- A private data structure, which is linked to a data model instance of type
+  `amxd_object_t`.
+- Getters and setters to get and set data model parameters.
+- A function to convert data model parameters to a format suitable to be
+  processed by the low-level @link module modules@endlink.
+- Functions leveraging the low-level API, for example, to activate a particular object.
+
+A private data structure has the following basic format:
+
+@code{.c}
+typedef struct _qos_<object> {
+    amxd_object_t* dm_object;
+    ...
+} qos_<object>_t;
+@endcode
+
+Where @<object> is one of these values:
+- classification
+- queue
+- shaper
+- scheduler
+- queue_stats
+
+@c dm_object refers to the data model instance. E.g., a Device.QoS.Queue.{i} instance.
+
+Getters and setters have these prototypes:
+
+@code{.c}
+<return_type> qos_<object>_dm_get_<parameter>(const qos_<object>_t* const <object>);
+int qos_<object>_dm_set_<parameter>(const qos_<object>_t* const <object>, <data>);
+@endcode
+
+Where @<object> is one of these values:
+- classification
+- queue
+- shaper
+- scheduler
+- queue_stats
+
+@<parameter> is often the parameter of a data model instance, in snake case format.
+
+E.g., a getter and setter for Device.QoS.Queue.{i}.DropAlgorithm looks like:
+
+@code{.c}
+qos_queue_drop_algorithm_t qos_queue_dm_get_drop_algorithm(const qos_queue_t* const queue);
+int qos_queue_dm_set_drop_algorithm(const qos_queue_t* const queue, const qos_queue_drop_algorithm_t algorithm);
+@endcode
+
+The usage of the low-level API is explained on the @link module module @endlink
+page. The next paragraphs show the Device.QoS objects, with their file names
+and private data structures.
+
+@b Classification
+
+@b Files:
+- @ref tr181-qos-classification.odl
+- @ref tr181-qos-classification-mibs.odl
+- @ref qos-classification.h
+- @ref qos-classification.c
+
+@b Private @b structure
+@snippet include_priv/qos-classification.h architecture classification struct
+
+The classification block performs the translation from a
+Device.QoS.Classification.{i} instance to lower level firewall parameters,
+which is used to update firewall rules. To achieve this, two additional
+libraries, <a
+href="https://gitlab.com/prpl-foundation/components/core/libraries/libfwrules#libfwrules"
+target="_blank">libfwrules</a> and <a
+href="https://gitlab.com/prpl-foundation/components/core/libraries/libfwinterface#libfwinterface"
+target="_blank">libfwinterface</a> are used.
+
+Firewall rules are stored in two folders, one for IPv4 rules (@c folder4), the
+other one for IPv6 rules (@c folder6).
+
+@note
+All functions are prefixed with `qos_classifcation_`
+
+@b Queue
+
+@b Files:
+- @ref tr181-qos-queue.odl
+- @ref qos-queue.h
+- @ref qos-queue.c
+
+@b Private @b structure
+@snippet include_priv/qos-queue.h architecture queue struct
+
+@note
+All functions are prefixed with `qos_queue_`
+
+@p Shaper
+
+@b Files:
+- @ref tr181-qos-shaper.odl
+- @ref qos-shaper.h
+- @ref qos-shaper.c
+
+@b Private @b structure
+@snippet include_priv/qos-shaper.h architecture shaper struct
+
+@note
+All functions are prefixed with `qos_shaper_`
+
+@b Scheduler
+
+@b Files:
+- @ref tr181-qos-scheduler.odl
+- @ref qos-scheduler.h
+- @ref qos-scheduler.c
+
+@b Private @b structure
+@snippet include_priv/qos-scheduler.h architecture scheduler struct
+
+@note
+All functions are prefixed with `qos_scheduler_`
+
+@b QueueStats
+
+@b Files:
+- @ref tr181-qos-queuestats.odl
+- @ref qos-queue-stats.h
+- @ref qos-queue-stats.c
+
+@b Private @b structure
+@snippet include_priv/qos-queue-stats.h architecture queue-stats struct
+
+@note
+All functions are prefixed with `qos_queue_stats_`
+
+@section arch_translation Translation layer and modules
+
+@b Files:
+- @ref include_priv/qos-module-mngr.h
+- @ref src/qos-module-mngr.c
+
+The translation layer is a big block on the diagram. In fact, it is a small,
+but important part the tr181-qos. This layer implements the <a
+href="https://en.wikipedia.org/wiki/Separation_of_concerns"
+target="_blank">Separation of Concerns</a> (SoC) principle, where the tr181-qos
+component is split in a higher and lower layer component.
+
+The higher layer is represented by the processing of all TR-181 Device.QoS
+objects, until the point that a particular object, like a queue or scheduler,
+must be applied to the system. In essence, the tr181-qos component is the
+higher layer.
+
+A QoS configuration can be applied to different hardware platforms from
+different vendors. Each vendor can use a specific API to apply a configuration.
+Consequently, APIs and their parameters differ between vendors. This is called
+the lower layer or vendor specific layer. Such a layer can be implemented by
+using @b modules. Check the @link module module API @endlink page for more
+information about this API.
+
+The imaginary line between these two layers is where the translation layer
+comes into place. To implement the SoC principle, there must be a clear
+distinction between the data from both layers. The higher layer only supports a
+particular data model, like TR-181. The lower layer has its own data format.
+That way, multiple high-level data formats can be attached to the lower layer.
+
+To achieve SoC, the higher layer must be converted or translated into the other
+layer's format. An @c amxd_object_t object represents a TR-181 Device.QoS
+instance. Internally, the object's parameters are stored in a variant of type
+@c amxc_var_t. This variant is duplicated and encapsulated in another variant.
+Afterwards, the variant is sent to the lower layer, using the module API.
+
+For all objects, a function @c qos_build_@<object>_data_struct can be found to
+build the lower layer's variant. E.g., for a shaper, the function looks like:
+
+@snippet src/qos-shaper.c snippet trans shaper
+
+In the snippet above, a Device.QoS.Shaper.{i} instance is duplicated to a new
+variant. The variant looks like:
+
+@verbatim
+{
+    shaper = {
+        index = 1,
+        parameters = {
+            Alias = "shaper-eth0",
+            Controller = "mod-qos-tc",
+            Enable = true,
+            Interface = "eth0",
+            ShapingBurstSize = 0
+            ShapingRate = 500000,
+            Status = "Disabled",
+        }
+    }
+}
+@endverbatim
+
+The @c parameters key includes the values from the Device.QoS.Shaper.{i}
+instance. The instance's index is also added. This variant can be added to
+another variant or it can be sent directly to the lower layer.
+
+@subsection arch_modules_libqosmod Library libqosmod
+
+The @link arch_translation translation@endlink layer section above pointed out
+that a TR-181 instance is converted to a variant, which is sent to the lower
+layer. A different lower layer or module can exist for each vendor, but all
+modules use the same data format (the converted variant). Libqosmod is a helper
+library to read parameters from that variant. Basically, the library is a small
+API, used to retrieve values from the variant. Consult libqosmod's <a href=""
+target="_blank">documentation</a> for more info.
+
+@section Libraries
+
+The grey blocks represent the libraries, provided by the open source community
+or the hardware vendor and are used to interface with the operating system and
+the underlying hardware.
+
+*/

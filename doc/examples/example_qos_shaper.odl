@@ -1,0 +1,26 @@
+%populate {
+    object QoS {
+        object Shaper {
+
+            instance add (0, "shaper-eth0") {
+                parameter Interface = "IP.Interface.eth0";
+                parameter ShapingRate = 125000000;
+                parameter Enable = true;
+            }
+
+            instance add (0, "shaper-eth1") {
+                parameter Interface = "IP.Interface.eth1";
+                parameter ShapingRate = 40;
+                parameter Enable = true;
+            }
+
+            instance add (0, "shaper-ptm0") {
+                parameter Interface = "IP.Interface.ptm0";
+                parameter ShapingRate = 50000000;
+                parameter ShapingBurstSize = 1024;
+                parameter Enable = true;
+            }
+        }
+
+    }
+}

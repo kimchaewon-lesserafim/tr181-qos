@@ -373,6 +373,12 @@ void test_qos_queue_stats_dm_get_set_status(UNUSED void** state) {
     assert_int_equal(status, QOS_STATUS_DISABLED);
 
     while(valid_status < QOS_STATUS_LAST) {
+
+        if(QOS_STATUS_ERROR_MISCONFIGURED == valid_status) {
+            valid_status++;
+            continue; //Not a valid status for a queuestats object.
+        }
+
         retval = qos_queue_stats_dm_set_status(queue_stats, valid_status);
         status = qos_queue_stats_dm_get_status(queue_stats);
         assert_int_equal(retval, 0);

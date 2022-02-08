@@ -105,6 +105,7 @@ exit:
     return object;
 }
 
+//! [entry point]
 int _qos_main(int reason,
               amxd_dm_t* dm,
               amxo_parser_t* parser) {
@@ -135,3 +136,5 @@ int _qos_main(int reason,
 
     return retval;
 }
+//! [entry point]
+
