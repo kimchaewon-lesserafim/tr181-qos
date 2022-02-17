@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.6 - 2022-02-17(15:17:17 +0000)
+
+### Changes
+
+- - [tr181-qos] Rework variants for tc module
+
 ## Release v1.1.5 - 2022-02-08(11:18:22 +0000)
 
 ### Other
