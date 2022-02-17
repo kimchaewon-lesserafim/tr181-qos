@@ -29,85 +29,88 @@
                 parameter TrafficClass = 3;
                 parameter IPVersion = 4;
             }
+            instance add (0, "icmp_to_voip_queue") {
+                extend with mib class_basic;
+                parameter Enable = true;
+                parameter Protocol = 1;
+                parameter Interface = "Prerouting";
+                parameter IPVersion = 4;
+                parameter TrafficClass = 5;
+            }
         }
         object QueueStats {
-            instance add(0, "stats_queue-eth0-0") {
+            instance add(0, "stats_queue-guest") {
                 parameter Enable = true;
-                parameter Queue = "QoS.Queue.queue-eth0-0";
+                parameter Queue = "QoS.Queue.queue-guest";
+            }
+            instance add(0, "stats_queue-data") {
+                parameter Enable = true;
+                parameter Queue = "QoS.Queue.queue-data";
+            }
+            instance add(0, "stats_queue-voip") {
+                parameter Enable = true;
+                parameter Queue = "QoS.Queue.queue-voip";
+            }
+            instance add(0, "stats_queue-iptv") {
+                parameter Enable = true;
+                parameter Queue = "QoS.Queue.queue-iptv";
             }
         }
         object Queue {
-            instance add(0, "queue-eth0-0") {
+            instance add(0, "queue-guest") {
                 parameter Interface = "eth0";
                 parameter Enable = true;
                 parameter HardwareAssisted = true;
-                parameter SchedulerAlgorithm = "WRR";
-                parameter Precedence = 0;
-                parameter Weight = 10;
-            }
-            instance add(0, "queue-eth0-1") {
-                parameter Interface = "eth0";
-                parameter Enable = true;
-                parameter HardwareAssisted = true;
-                parameter SchedulerAlgorithm = "WRR";
-                parameter Precedence = 1;
-                parameter Weight = 20;
-            }
-            instance add (0, "queue-eth0-2") {
-                parameter Interface = "eth0";
-                parameter Enable = true;
-                parameter HardwareAssisted = true;
-                parameter SchedulerAlgorithm = "WRR";
-                parameter Precedence = 2;
-                parameter Weight = 30;
-                parameter TrafficClasses = "3,4";
-                parameter QueueKey = 2051; // 0x803
-            }
-            instance add (0, "queue-eth0-3") {
-                parameter Interface = "eth0";
-                parameter Enable = true;
-                parameter HardwareAssisted = true;
-                parameter SchedulerAlgorithm = "WRR";
-                parameter Precedence = 3;
-                parameter Weight = 40;
-                parameter TrafficClasses = "5";
-            }
-            instance add (0, "queue-eth0-4") {
-                parameter Interface = "eth0";
-                parameter Enable = true;
-                parameter HardwareAssisted = true;
-                parameter SchedulerAlgorithm = "SP";
-                parameter Precedence = 4;
-            }
-            instance add (0, "queue-eth0-5") {
-                parameter Interface = "eth0";
-                parameter Enable = true;
-                parameter HardwareAssisted = true;
-                parameter SchedulerAlgorithm = "SP";
+                parameter SchedulerAlgorithm = "HTB";
                 parameter Precedence = 5;
+                parameter ShapingRate = 100000;
+                parameter TrafficClasses = "1";
+                parameter QueueKey = 1;
             }
-            instance add (0, "queue-eth0-6") {
+            instance add(0, "queue-home") {
                 parameter Interface = "eth0";
                 parameter Enable = true;
                 parameter HardwareAssisted = true;
-                parameter SchedulerAlgorithm = "SP";
-                parameter Precedence = 6;
-                parameter ShapingRate = 50000;
+                parameter SchedulerAlgorithm = "HTB";
+                parameter Precedence = 4;
+                parameter ShapingRate = 700000;
+                //No QueueKey, parent of data, voip and iptv queues. (See Nodes).
             }
-            instance add (0, "queue-eth0-7") {
+            instance add (0, "queue-data") {
                 parameter Interface = "eth0";
                 parameter Enable = true;
                 parameter HardwareAssisted = true;
-                parameter SchedulerAlgorithm = "SP";
-                parameter Precedence = 7;
-                parameter ShapingRate = 80000;
+                parameter SchedulerAlgorithm = "HTB";
+                parameter Precedence = 3;
+                parameter ShapingRate = 400000;
+                //No QueueKey, default queue set by scheduler.
+            }
+            instance add (0, "queue-voip") {
+                parameter Interface = "eth0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "HTB";
+                parameter Precedence = 1;
+                parameter TrafficClasses = "5, 6, 7";
+                parameter QueueKey = 4;
+                parameter ShapingRate = 100000;
+            }
+            instance add (0, "queue-iptv") {
+                parameter Interface = "eth0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "HTB";
+                parameter Precedence = 2;
+                parameter ShapingRate = 200000;
+                parameter TrafficClasses = "3";
+                parameter QueueKey = 5;
             }
         }
 
         object Shaper {
             instance add (0, "shaper-eth0") {
                 parameter Interface = "eth0";
-                parameter ShapingRate = 500000;
+                parameter ShapingRate = 10000000;
                 parameter Enable = true;
             }
         }
@@ -117,71 +120,48 @@
                 parameter Enable = true;
                 parameter SchedulerAlgorithm = "HTB";
                 parameter Interface = "eth0";
+                parameter DefaultQueue="QoS.Queue.queue-data.";
             }
         }
 
         object Node {
-            instance add (0, "node-queue-eth0-0") {
-                parameter Reference = "QoS.Queue.queue-eth0-0";
+            instance add (0, "node-queue-guest") {
+                parameter Reference = "QoS.Queue.queue-guest";
                 object Parent {
                     instance add() {
                         parameter Name = "node-scheduler-eth0";
                     }
                 }
             }
-            instance add (0, "node-queue-eth0-1") {
-                parameter Reference = "QoS.Queue.queue-eth0-1";
+            instance add (0, "node-queue-home") {
+                parameter Reference = "QoS.Queue.queue-home";
                 object Parent {
                     instance add() {
                         parameter Name = "node-scheduler-eth0";
                     }
                 }
             }
-            instance add (0, "node-queue-eth0-2") {
-                parameter Reference = "QoS.Queue.queue-eth0-2";
+            instance add (0, "node-queue-data") {
+                parameter Reference = "QoS.Queue.queue-data";
                 object Parent {
                     instance add() {
-                        parameter Name = "node-scheduler-eth0";
+                        parameter Name = "node-queue-home";
                     }
                 }
             }
-            instance add (0, "node-queue-eth0-3") {
-                parameter Reference = "QoS.Queue.queue-eth0-3";
+            instance add (0, "node-queue-voip") {
+                parameter Reference = "QoS.Queue.queue-voip";
                 object Parent {
                     instance add() {
-                        parameter Name = "node-scheduler-eth0";
+                        parameter Name = "node-queue-home";
                     }
                 }
             }
-            instance add (0, "node-queue-eth0-4") {
-                parameter Reference = "QoS.Queue.queue-eth0-4";
+            instance add (0, "node-queue-iptv") {
+                parameter Reference = "QoS.Queue.queue-iptv";
                 object Parent {
                     instance add() {
-                        parameter Name = "node-scheduler-eth0";
-                    }
-                }
-            }
-            instance add (0, "node-queue-eth0-5") {
-                parameter Reference = "QoS.Queue.queue-eth0-5";
-                object Parent {
-                    instance add() {
-                        parameter Name = "node-scheduler-eth0";
-                    }
-                }
-            }
-            instance add (0, "node-queue-eth0-6") {
-                parameter Reference = "QoS.Queue.queue-eth0-6";
-                object Parent {
-                    instance add() {
-                        parameter Name = "node-scheduler-eth0";
-                    }
-                }
-            }
-            instance add (0, "node-queue-eth0-7") {
-                parameter Reference = "QoS.Queue.queue-eth0-7";
-                object Parent {
-                    instance add() {
-                        parameter Name = "node-scheduler-eth0";
+                        parameter Name = "node-queue-home";
                     }
                 }
             }
@@ -202,28 +182,10 @@
                 }
                 object Child {
                     instance add() {
-                        parameter Name = "node-queue-eth0-0";
+                        parameter Name = "node-queue-guest";
                     }
                     instance add() {
-                        parameter Name = "node-queue-eth0-1";
-                    }
-                    instance add() {
-                        parameter Name = "node-queue-eth0-2";
-                    }
-                    instance add() {
-                        parameter Name = "node-queue-eth0-3";
-                    }
-                    instance add() {
-                        parameter Name = "node-queue-eth0-4";
-                    }
-                    instance add() {
-                        parameter Name = "node-queue-eth0-5";
-                    }
-                    instance add() {
-                        parameter Name = "node-queue-eth0-6";
-                    }
-                    instance add() {
-                        parameter Name = "node-queue-eth0-7";
+                        parameter Name = "node-queue-home";
                     }
                 }
             }

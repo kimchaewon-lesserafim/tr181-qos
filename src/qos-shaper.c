@@ -68,6 +68,7 @@
 #include "qos-shaper.h"
 #include "qos-assert.h"
 #include "qos-module-mngr.h"
+#include "qos-node.h"
 
 #define ME "shaper"
 
@@ -96,9 +97,19 @@ exit:
 //! [snippet trans shaper]
 static amxc_var_t* qos_build_shaper_data_struct(const qos_shaper_t* const shaper) {
     amxc_var_t* var = NULL;
+    qos_node_t* node = NULL;
 
     when_null(shaper, exit);
     var = qos_module_build_named_variant("shaper", shaper->dm_object);
+
+    //only one scheduler can be child or parent from a shaper
+    node = qos_node_find_parent_by_type(shaper->node, QOS_NODE_TYPE_SCHEDULER);
+    if(!node) {
+        node = qos_node_find_child_by_type(shaper->node, QOS_NODE_TYPE_SCHEDULER);
+    }
+
+    when_null(node, exit);
+    var = qos_module_build_named_variant_append("scheduler", node->data.scheduler->dm_object, var);
 
 exit:
     return var;

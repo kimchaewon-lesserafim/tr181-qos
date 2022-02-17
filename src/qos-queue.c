@@ -193,6 +193,11 @@ static amxc_var_t* qos_build_queue_data_struct(const qos_queue_t* const queue) {
         data = qos_module_build_named_variant_append("scheduler", node->data.scheduler->dm_object, data);
     }
 
+    node = qos_node_find_parent_by_type(queue->node, QOS_NODE_TYPE_QUEUE);
+    if(node) {
+        data = qos_module_build_named_variant_append("queue_parent", node->data.queue->dm_object, data);
+    }
+
 exit:
     return data;
 }
