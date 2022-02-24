@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.7 - 2022-02-24(09:22:01 +0000)
+
+### Fixes
+
+- - [prpl][qos] QueueKey must be used as queue identifier
+
 ## Release v1.1.6 - 2022-02-17(15:17:17 +0000)
 
 ### Changes
