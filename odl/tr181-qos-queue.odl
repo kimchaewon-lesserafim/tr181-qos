@@ -263,6 +263,8 @@
             The key of the queue, used to mark network packets when a
             Classification instance TrafficClass parameter matches with one of
             the queue's TrafficClasses parameter value.
+            The queue's identifier can be retrieved from this value when it is
+            masked with the mark_mask parameter from the config section.
             @version custom
         */
         %persistent uint32 QueueKey {
