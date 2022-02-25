@@ -39,21 +39,21 @@
             }
         }
         object QueueStats {
-            instance add(0, "stats_queue-guest") {
+            instance add(0, "stats-guest") {
                 parameter Enable = true;
                 parameter Queue = "QoS.Queue.queue-guest";
             }
-            instance add(0, "stats_queue-data") {
+            instance add(0, "stats-home-data") {
                 parameter Enable = true;
-                parameter Queue = "QoS.Queue.queue-data";
+                parameter Queue = "QoS.Queue.queue-home-data";
             }
-            instance add(0, "stats_queue-voip") {
+            instance add(0, "stats-home-voip") {
                 parameter Enable = true;
-                parameter Queue = "QoS.Queue.queue-voip";
+                parameter Queue = "QoS.Queue.queue-home-voip";
             }
-            instance add(0, "stats_queue-iptv") {
+            instance add(0, "stats-home-iptv") {
                 parameter Enable = true;
-                parameter Queue = "QoS.Queue.queue-iptv";
+                parameter Queue = "QoS.Queue.queue-home-iptv";
             }
         }
         object Queue {
@@ -76,7 +76,7 @@
                 parameter ShapingRate = 700000;
                 //No QueueKey, parent of data, voip and iptv queues. (See Nodes).
             }
-            instance add (0, "queue-data") {
+            instance add (0, "queue-home-data") {
                 parameter Interface = "eth0";
                 parameter Enable = true;
                 parameter HardwareAssisted = true;
@@ -85,7 +85,7 @@
                 parameter ShapingRate = 400000;
                 //No QueueKey, default queue set by scheduler.
             }
-            instance add (0, "queue-voip") {
+            instance add (0, "queue-home-voip") {
                 parameter Interface = "eth0";
                 parameter Enable = true;
                 parameter HardwareAssisted = true;
@@ -95,7 +95,7 @@
                 parameter QueueKey = 4;
                 parameter ShapingRate = 100000;
             }
-            instance add (0, "queue-iptv") {
+            instance add (0, "queue-home-iptv") {
                 parameter Interface = "eth0";
                 parameter Enable = true;
                 parameter HardwareAssisted = true;
@@ -120,16 +120,92 @@
                 parameter Enable = true;
                 parameter SchedulerAlgorithm = "HTB";
                 parameter Interface = "eth0";
-                parameter DefaultQueue="QoS.Queue.queue-data.";
+                parameter DefaultQueue="QoS.Queue.queue-home-data.";
             }
         }
 
         object Node {
+            instance add(0, "node-stats-guest") {
+                parameter Reference = "QoS.QueueStats.stats-guest";
+                object Parent {
+                    instance add() {
+                        parameter Name = "node-queue-guest";
+                    }
+                }
+            }
+            instance add(0, "node-stats-home-data") {
+                parameter Reference = "QoS.QueueStats.stats-home-data";
+                object Parent {
+                    instance add() {
+                        parameter Name = "node-queue-home-data";
+                    }
+                }
+            }
+            instance add(0, "node-stats-home-voip") {
+                parameter Reference = "QoS.QueueStats.stats-home-voip";
+                object Parent {
+                    instance add() {
+                        parameter Name = "node-queue-home-voip";
+                    }
+                }
+            }
+            instance add(0, "node-stats-home-iptv") {
+                parameter Reference = "QoS.QueueStats.stats-home-iptv";
+                object Parent {
+                    instance add() {
+                        parameter Name = "node-queue-home-iptv";
+                    }
+                }
+            }
             instance add (0, "node-queue-guest") {
                 parameter Reference = "QoS.Queue.queue-guest";
                 object Parent {
                     instance add() {
                         parameter Name = "node-scheduler-eth0";
+                    }
+                }
+                object Child {
+                    instance add() {
+                        parameter Name = "node-stats-guest";
+                    }
+                }
+            }
+            instance add (0, "node-queue-home-data") {
+                parameter Reference = "QoS.Queue.queue-home-data";
+                object Parent {
+                    instance add() {
+                        parameter Name = "node-queue-home";
+                    }
+                }
+                object Child {
+                    instance add() {
+                        parameter Name = "node-stats-home-data";
+                    }
+                }
+            }
+            instance add (0, "node-queue-home-voip") {
+                parameter Reference = "QoS.Queue.queue-home-voip";
+                object Parent {
+                    instance add() {
+                        parameter Name = "node-queue-home";
+                    }
+                }
+                object Child {
+                    instance add() {
+                        parameter Name = "node-stats-home-voip";
+                    }
+                }
+            }
+            instance add (0, "node-queue-home-iptv") {
+                parameter Reference = "QoS.Queue.queue-home-iptv";
+                object Parent {
+                    instance add() {
+                        parameter Name = "node-queue-home";
+                    }
+                }
+                object Child {
+                    instance add() {
+                        parameter Name = "node-stats-home-iptv";
                     }
                 }
             }
@@ -140,28 +216,15 @@
                         parameter Name = "node-scheduler-eth0";
                     }
                 }
-            }
-            instance add (0, "node-queue-data") {
-                parameter Reference = "QoS.Queue.queue-data";
-                object Parent {
+                object Child {
                     instance add() {
-                        parameter Name = "node-queue-home";
+                        parameter Name = "node-queue-home-data";
                     }
-                }
-            }
-            instance add (0, "node-queue-voip") {
-                parameter Reference = "QoS.Queue.queue-voip";
-                object Parent {
                     instance add() {
-                        parameter Name = "node-queue-home";
+                        parameter Name = "node-queue-home-voip";
                     }
-                }
-            }
-            instance add (0, "node-queue-iptv") {
-                parameter Reference = "QoS.Queue.queue-iptv";
-                object Parent {
                     instance add() {
-                        parameter Name = "node-queue-home";
+                        parameter Name = "node-queue-home-iptv";
                     }
                 }
             }

@@ -1,25 +1,26 @@
 %populate {
     object QoS {
+        object Queue {
 
-        instance add(0, "queue-high-priority") {
-            parameter Interface = "IP.Interface.eth0";
-            parameter Enable = true;
-            parameter HardwareAssisted = true;
-            parameter SchedulerAlgorithm = "WRR";
-            parameter Precedence = 1;
-            parameter TrafficClasses = "1";
-            parameter QueueKey = 80;
+            instance add(0, "queue-high-priority") {
+                parameter Interface = "IP.Interface.eth0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "WRR";
+                parameter Precedence = 1;
+                parameter TrafficClasses = "1";
+                parameter QueueKey = 80;
+            }
+
+            instance add(0, "queue-low-priority") {
+                parameter Interface = "IP.Interface.eth0";
+                parameter Enable = true;
+                parameter HardwareAssisted = true;
+                parameter SchedulerAlgorithm = "SP";
+                parameter Precedence = 2;
+                parameter TrafficClasses = "2";
+                parameter QueueKey = 85;
+            }
         }
-
-        instance add(0, "queue-low-priority") {
-            parameter Interface = "IP.Interface.eth0";
-            parameter Enable = true;
-            parameter HardwareAssisted = true;
-            parameter SchedulerAlgorithm = "SP";
-            parameter Precedence = 2;
-            parameter TrafficClasses = "2";
-            parameter QueueKey = 85;
-        }
-
     }
 }

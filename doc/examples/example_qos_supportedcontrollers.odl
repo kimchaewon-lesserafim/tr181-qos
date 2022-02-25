@@ -1,0 +1,5 @@
+%populate {
+    object QoS {
+        parameter SupportedControllers = "mod-qos-tc,mod-qos-vendor-x,mod-qos-vendor-y";
+    }
+}

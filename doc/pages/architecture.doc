@@ -11,11 +11,11 @@ This page provides detailed information about the tr181-qos structure.
 @section arch_data_model_layer Data model layer
 
 The data model layer defines a subset of the TR-181 Device.QoS data model
-specification as described on the BroadBand Forum. The data model is
+specification as described by the BroadBand Forum. The data model is
 implemented using the <a
 href="https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxo/-/blob/main/doc/odl.md"
 target="_blank">Object Definition Language</a> (ODL). In general, one ODL file
-exists for each object. E.g., Device.QoS.Classification, Device.QoS.Queue, etc.
+exists for each object. E.g. Device.QoS.Classification, Device.QoS.Queue, etc.
 
 The specification is implemented in Object Definition Language (ODL) files. In
 this component, these files are grouped in the `odl` directory. The mapping is:
@@ -68,19 +68,13 @@ into the libraries via the links in the list above.
 @b Runtime
 
 Ambiorix provides a base application, called `Ambiorix Runtime (amxrt)`, used
-to launch the tr181-qos component. Amxrt launches the @link config
-configuration @endlink ODL file and loads the data model. Afterwards, the entry
-point of this component is invoked and the application starts.
+to launch the tr181-qos component. Amxrt reads the @link config configuration
+@endlink ODL file and loads the data model. Afterwards, the entry point of this
+component is invoked and the application starts.
 
 Check the <a
 href="https://gitlab.com/prpl-foundation/components/ambiorix/applications/amxrt#ambiorix-runtime"
 target="_blank">Ambiorix runtime</a> documentation for more info.
-
-@note
-The installed component is a symlink to amxrt.
-
-    USER@<CID>:~ ls -la /usr/bin/tr181-qos
-    lrwxrwxrwx 1 root root 5 Jan 1 09:00 /usr/bin/tr181-qos -> amxrt
 
 @section arch_core Core
 
@@ -112,6 +106,17 @@ by amxrt.
 properly. Further, the data model and parser are saved internally and the
 component is handed over to the controller.
 
+@note
+To start this component, tr181-qos must be invoked. This is a symlink to amxrt.
+The component itself resides in a shared object file, tr181-qos.so.
+
+    USER@<CID>:~ ls -la /usr/bin/tr181-qos
+    lrwxrwxrwx 1 root root 5 Jan 1 09:00 /usr/bin/tr181-qos -> amxrt
+
+    USER@<CID>:~ find /usr/lib -name tr181-qos.so
+    -rw-r--r-- 1 root root 50436 Jan 1 09:00 /usr/lib/amx/tr181-qos/tr181-qos.so
+
+
 @subsection arch_core_controller Controller
 
 @b Files:
@@ -127,7 +132,7 @@ are:
 - Implement event handling functions when a data model instance is added,
   removed or changed. Retrieve the private data from an instance and invoke the
   appropriate object functions, which depend on the instance.
-- Activate the low level qos objects, like shapers, schedulers, queues, etc.
+- Activate the low-level QoS objects, like shapers, schedulers, queues, etc.
 
 The controller gets initialized from the @link arch_core_entry_point entry
 point @endlink and is further accessed by the Ambiorix framework when the data
@@ -157,7 +162,7 @@ All event handling functions must have to following prototype:
 int qos_controller_dm_<object>_<event>(amxd_object_t* <object>_instance);
 @endcode
 
-The @c _dm_ stands for data model. Some examples:
+The @c _dm_ in the function name stands for data model. Some examples:
 
 @code{.c}
 int qos_controller_dm_classification_added(amxd_object_t* classification_instance);
@@ -185,10 +190,9 @@ The names of the chains can be altered in the @link config configuration
 @snippet odl/tr181-qos.odl firewall chains
 
 For each chain (PREROUTING, FORWARD, OUTPUT, POSTROUTING) in the mangle table,
-a jump rule is added. E.g., the PREROUTING chain in the mangle table looks
-like:
+a jump rule is added. E.g. the PREROUTING chain in the mangle table looks like:
 
-    USER@CID:~$ sudo iptables-legacy -nv -t mangle -L PREROUTING
+    USER@<CID>:~$ sudo iptables-legacy -nv -t mangle -L PREROUTING
     Chain PREROUTING (policy ACCEPT 2 packets, 390 bytes)
      pkts bytes target     prot opt in     out     source               destination
       599 1655K PREROUTING_class  all  --  *      *       0.0.0.0/0            0.0.0.0/0
@@ -271,15 +275,15 @@ Event handlers have a different prototype than action handlers.
 
 @snippet src/dm-qos-queue.c snippet events queue impl
 
-The purpose of event and action handlers is to get the altered instance from
-the data model and pass it to the controller. The controller processes this
-instance further and delegates tasks to the lower level implementation.
+The purpose of event and action handlers is to retrieve the altered instance
+from the data model and pass it to the controller. The controller processes
+this instance further and delegates tasks to the low-level implementation.
 
-The next drawing shows the event or action flow. Note that libamxo is used, since
-that library implements the events and actions, but actually a combination of
-several Ambiorix libraries is used. Compared to the @link arch_core_controller
-controller@endlink, the event handling comes in between the data model
-and the controller.
+The next drawing shows an event or action flow through the component. Note that
+libamxo is used, since that library implements the events and actions, but
+actually a combination of several Ambiorix libraries is used. Compared to the
+@link arch_core_controller controller@endlink, the event handling comes in
+between the data model and the controller.
 
 @image html architecture_events.svg "Event handling in tr181-qos"
 
@@ -310,15 +314,15 @@ each other.
 @snippet src/qos.c qos queues
 
 The implementation is similar for other objects like schedulers, shapers, etc.
-Further, getters and setters are present to query or set data model parameters.
-These functions are recognized by the following prototypes:
+Further, getters and setters methods are present to query or set data model
+parameters.  These functions are recognized by the following prototypes:
 
 @code{.c}
 <return_type> qos_dm_get_<parameter>(const qos_t* const qos);
 int qos_dm_set_<parameter>(const qos_t* const qos, <data>);
 @endcode
 
-The @c _dm_ stands for data model. For example:
+The @c _dm_ in the function name stands for data model. For example:
 
 @code{.c}
 uint32_t qos_dm_get_max_classification_entries(const qos_t* const qos);
@@ -363,7 +367,8 @@ Where @<object> is one of these values:
 - scheduler
 - queue_stats
 
-@c dm_object refers to the data model instance. E.g., a Device.QoS.Queue.{i} instance.
+@c dm_object refers to the data model instance. E.g. a Device.QoS.Queue.{i}
+instance.
 
 Getters and setters have these prototypes:
 
@@ -381,7 +386,7 @@ Where @<object> is one of these values:
 
 @<parameter> is often the parameter of a data model instance, in snake case format.
 
-E.g., a getter and setter for Device.QoS.Queue.{i}.DropAlgorithm looks like:
+E.g. a getter and setter for Device.QoS.Queue.{i}.DropAlgorithm looks like:
 
 @code{.c}
 qos_queue_drop_algorithm_t qos_queue_dm_get_drop_algorithm(const qos_queue_t* const queue);
@@ -404,9 +409,8 @@ and private data structures.
 @snippet include_priv/qos-classification.h architecture classification struct
 
 The classification block performs the translation from a
-Device.QoS.Classification.{i} instance to lower level firewall parameters,
-which is used to update firewall rules. To achieve this, two additional
-libraries, <a
+Device.QoS.Classification.{i} instance to low-level firewall parameters, which
+is used to update firewall rules. To achieve this, two additional libraries, <a
 href="https://gitlab.com/prpl-foundation/components/core/libraries/libfwrules#libfwrules"
 target="_blank">libfwrules</a> and <a
 href="https://gitlab.com/prpl-foundation/components/core/libraries/libfwinterface#libfwinterface"
@@ -488,17 +492,18 @@ must be applied to the system. In essence, the tr181-qos component is the
 higher layer.
 
 A QoS configuration can be applied to different hardware platforms from
-different vendors. Each vendor can use a specific API to apply a configuration.
-Consequently, APIs and their parameters differ between vendors. This is called
-the lower layer or vendor specific layer. Such a layer can be implemented by
-using @b modules. Check the @link module module API @endlink page for more
-information about this API.
+different vendors. Each vendor can use an open source or a proprietary API to
+apply a QoS configuration. Consequently, APIs and their parameters can differ
+between vendors or platforms. This is called the lower layer or vendor/platform
+specific layer. Such a layer can be implemented by using @b modules. Check the
+@link module module API @endlink page for more information about this API.
 
 The imaginary line between these two layers is where the translation layer
 comes into place. To implement the SoC principle, there must be a clear
 distinction between the data from both layers. The higher layer only supports a
 particular data model, like TR-181. The lower layer has its own data format.
-That way, multiple high-level data formats can be attached to the lower layer.
+That way, multiple high-level data model formats can be attached to the lower
+layer.
 
 To achieve SoC, the higher layer must be converted or translated into the other
 layer's format. An @c amxd_object_t object represents a TR-181 Device.QoS
@@ -507,7 +512,7 @@ instance. Internally, the object's parameters are stored in a variant of type
 Afterwards, the variant is sent to the lower layer, using the module API.
 
 For all objects, a function @c qos_build_@<object>_data_struct can be found to
-build the lower layer's variant. E.g., for a shaper, the function looks like:
+build the lower layer's variant. E.g. for a shaper, the function looks like:
 
 @snippet src/qos-shaper.c snippet trans shaper
 
@@ -543,7 +548,7 @@ layer. A different lower layer or module can exist for each vendor, but all
 modules use the same data format (the converted variant). Libqosmod is a helper
 library to read parameters from that variant. Basically, the library is a small
 API, used to retrieve values from the variant. Consult libqosmod's <a href=""
-target="_blank">documentation</a> for more info.
+target="_blank">documentation (todo)</a> for more info.
 
 @section Libraries
 

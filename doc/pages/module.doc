@@ -5,9 +5,8 @@
 Vendor specific low-level module API
 
 @details
-This page provides guidelines on how to write a vendor specific QoS module,
-which can be used to actually apply QoS objects, like queues or shapers, to
-the system.
+This page provides guidelines on how to write a vendor or platorm specific QoS
+module, used to apply QoS objects to the system.
 
 @section module_high_vs_low_level_api High-level vs low-level API
 
@@ -23,7 +22,7 @@ interface is called the @b controller, while the low-level API (module) calls
 this interface the @b data @b model @b manager interface.
 
 A module can be written for a specific platform or vendor. A module is a shared
-object (so) file that can be loaded in the tr181-qos component.
+object (.so) file that is loaded in the tr181-qos component at startup.
 
 Both interfaces depend on the following Ambiorix libraries:
 - <a
@@ -41,8 +40,8 @@ interfaces is available in **TODO: open source amxlab documentation**
 
 The remainder of this page describes the interface defined between the
 tr181-qos component and the low-level modules. Further, a basic implementation
-is shown, giving a head start when writing a new module. A Linux TC module is
-also available, which supports the HTB scheduling algorithm.
+is shown, giving a head start when writing a new module. A Linux Traffic
+Control (TC) module is also available.
 
 @section modules_interface Interface
 
@@ -407,11 +406,13 @@ the @c COMPONENT variable in makefile.inc.
 COMPONENT = mod-qos-example
 @endverbatim
 
+@subsection modules_tr181_qos_permanent Add a permanent module
+
 In tr181-qos, there is an ODL @link tr181-qos_definition.odl definition@endlink
 file, defining the TR-181 Device.QoS root object. An extra parameter @c
 SupportedControllers is added. This is a comma-separated values (CSV) list of
 all low-level modules the component supports. Currently, one module @c
-mod-qos-tc is supported as shown in the snippet below.
+mod-qos-tc is supported by default, as shown in the snippet below.
 
 @snippet odl/tr181-qos_definition.odl snippet supportedcontrollers
 
@@ -421,8 +422,40 @@ Add @c mod-qos-example to the CSV list.
 %persistent csv_string SupportedControllers = "mod-qos-tc,mod-qos-example";
 @endcode
 
+The module `mod-qos-example` is now permanent and is always loaded at startup.
+
+@subsection modules_tr181_qos_temporary Add a non-permanent module
+
+In case the module should not be added to the component's default module list,
+the `SupportedControllers` parameter can be overridden in populate section of a
+custom QoS configuration.
+
+Suppose having two QoS configurations. The first one must only support the
+example module, while the second must support the Linux TC and the example
+module.
+
+Configuration 1:
+
+@code{.odl}
+%populate {
+    object QoS {
+        parameter SupportedControllers = "mod-qos-example";
+    }
+}
+@endcode
+
+Configuration 2:
+
+@code{.odl}
+%populate {
+    object QoS {
+        parameter SupportedControllers = "mod-qos-tc,mod-qos-example";
+    }
+}
+@endcode
+
 @attention
-Do not insert any spaces in the CSV.
+Do not insert any spaces in the comma-separated `SupportedControllers` list.
 
 Each TR-181 Device.QoS object (Queue, Shaper, Scheduler, QueueStats) has a
 custom @c Controller parameter to define which low-level interface must be used

@@ -20,7 +20,12 @@ classification @a result.
 
 A packet can also be marked, by setting the `TrafficClass` parameter to a value
 that matches with one of the Queue's `TrafficClasses` value. The queue's
-`QueueKey` value is used to mark the packet.
+`QueueKey` value is used to mark the packet. The global `mark_mask` parameter
+is used to mask the packet's mark value.
+
+@note
+The mark is applied to the network packet's internal kernel socket buffer
+(skb->mark).
 
 Classifying packets can also be done device based.
 
@@ -55,7 +60,7 @@ value 3.
 @section example_queue Queues
 
 A Queue contains a number of network packets waiting to be processed. Network
-packets are sent to different queues, depending on the priority. E.g., when
+packets are sent to different queues, depending on the priority. E.g. when
 having a phone call over VoIP and doing a HTTP download at the same time, the
 phone call packets are assigned a higher priority in order not to lose any
 packets and to avoid latencies.
@@ -76,6 +81,9 @@ used for low priority traffic. This parameter is compared with a
 Classification's `TrafficClass` parameter and defines to which queue a packet
 is sent when it matches the classification criteria. The packet is marked then
 by the queue's `QueueKey` value.
+
+@note
+The mark is masked by the global `mark_mask` parameter.
 
 @include examples/example_qos_queue.odl
 
@@ -144,29 +152,76 @@ in total.
 
 @include examples/example_qos_node.odl
 
-@section example_hierarchy Hierarchies
+@section example_controllers Controllers
 
-Node objects allow to build a QoS hierarchy. In the next sections, two examples
-are provided. Let's start with a simple example, followed by a complex one.
+Controllers refers to the modules which implement the low-level API used to
+apply QoS to the system. Multiple modules can be loaded in tr181-qos at
+startup. To define which modules must be loaded, the `SupportedControllers`
+parameter can be used. This is a comma-separated list, containing the module
+file names without file extension (.so).
 
-@subsection example_hierarchy_easy Simple hierarchy
+Suppose the following modules are available:
 
-The next image shows an example of a simple configuration. Two networks are
+- @b mod-qos-tc.so: Linux Traffic Control (TC) module.
+- @b mod-qos-vendor-x.so: vendor X module, implementing a proprietary API.
+- @b mod-qod-vendor-y.so: vendor Y module, implementing another proprietary
+  API.
+
+Modules reside in @c /usr/lib/amx/tr181-qos/modules/ on the file system.
+
+@note
+The Linux Traffic Control module (mod-qos-tc) is loaded by default when the
+`SupportedControllers` parameter is not overridden.
+
+These modules can be defined in the configuration:
+
+@include examples/example_qos_supportedcontrollers.odl
+
+@attention
+The comma-separated list must not contain any spaces.
+
+Each QoS object instance can use a different module. By default, the Linux
+Traffic Control module is used. This can be overridden by defining a
+`Controller` parameter for that particular object.
+
+Let's build further on the previous example. The queue and shaper objects of
+the examples above are added to the configuration. The following controllers are defined:
+
+- queue-high-priority: no controller defined, defaults to mod-qos-tc.
+- queue-low-priority: mod-qos-vendor-x is used.
+- shaper-eth0: no controller defined, defaults to mod-qos-tc.
+- shaper-eth1: mod-qos-vendor-x is used.
+- shaper-ptm0: mod-qos-vendor-y is used.
+
+@include examples/example_qos_controllers.odl
+
+@section example_configurations Full QoS configuration
+
+In the next sections, two example configurations are provided. Let's start with
+a simple example, followed by a complex one.
+
+@note
+Node objects allow to build a QoS hierarchy.
+
+@subsection example_configurations_simple Simple configuration
+
+The next image shows an example of a simple Linux TC configuration. Two networks are
 defined here, home and guest. For the home network, different kinds of traffic
 are prioritized using different queues, while the guest network only has one
 queue for all traffic.
 
 - Home network, traffic is divided in:
-    - Regular internet data (queue-home-data).
-    - Voice over IP (queue-home-voip)
-    - IPTV (queue-home-voip)
+    - Regular internet data (queue-data).
+    - Voice over IP (queue-voip).
+    - IPTV (queue-iptv).
 
 - Guest network
-    - All traffic goes through the same low priority queue.
+    - All traffic goes through the same low priority queue (queue-guest).
 
-The home network queues first go through another queue, before arriving at the
-scheduler. The scheduler has a second input, the queue from the guest network.
-A shaper, belonging to interface eth0, is connected to the scheduler
+The home network queues first go through another queue (queue-home), before
+arriving at the scheduler. The scheduler has a second input, the queue from the
+guest network. A shaper, belonging to interface eth0, is connected to the
+scheduler
 
 @image html examples/example_qos_hierarchy_simple.svg "Simple QoS configuration"
 
@@ -189,12 +244,31 @@ parent node-shaper-eth0.
 
 To write this configuration down to a file, it is recommended to start from the
 first image. Create the instances from left to right. Then, you can start with
-the nodes. For the nodes, the best approach is to start from top to bottom. The
-object's parameters in this example are chosen randomly.
+the nodes. For the nodes, the best approach is to start from top to bottom.
+
+The configuration is written for the Linux Traffic Control module and uses the
+HTB scheduling algorithm.
 
 @include examples/example_qos_hierarchy_simple.odl
 
-@subsection example_hierarchy_comple Complex hierarchy
+Using the Linux Traffic Control `tc` command, the configuration can be
+verified.
+
+@verbatim
+USER@<CID>:~$ tc qdisc show dev eth0
+qdisc htb 1: root refcnt 2 r2q 10 default 0x10003 direct_packets_stat 0 direct_qlen 1000   <-- scheduler-eth0
+
+USER@<CID>:~$ tc class show dev eth0
+class htb 1:32 root rate 34359Mbit ceil 80Mbit burst 808424472b cburst 1490b               <-- shaper-eth0
+class htb 1:1 parent 1:32 prio 5 rate 800Kbit ceil 800Kbit burst 1500b cburst 1500b        <-- queue-guest
+class htb 1:2 parent 1:32 rate 5600Kbit ceil 5600Kbit burst 1498b cburst 1498b             <-- queue-home
+class htb 1:3 parent 1:2 prio 3 rate 3200Kbit ceil 3200Kbit burst 1499b cburst 1499b       <-- queue-home-data
+class htb 1:4 parent 1:2 prio 1 rate 800Kbit ceil 800Kbit burst 1500b cburst 1500b         <-- queue-home-voip
+class htb 1:5 parent 1:2 prio 2 rate 1600Kbit ceil 1600Kbit burst 1499b cburst 1499b       <-- queue-home-iptv
+
+@endverbatim
+
+@subsection example_configurations_complex Complex configuration
 
 This example is more complicated and shows a Wi-Fi QoS configuration. In
 general, we have two sections, one for QoS on band 2.4 GHz, the other one on
@@ -241,6 +315,9 @@ objects need to be added. The method is the same as before. Start from the
 first image and define the objects encountered from left to right.  Afterwards,
 look at the image presenting the hierarchy. Create the nodes and start from
 right to left.
+
+@note
+The parameters in this example are chosen randomly.
 
 @include examples/example_qos_hierarchy_complex.odl
 

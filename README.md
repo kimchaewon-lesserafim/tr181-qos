@@ -11,9 +11,9 @@ is supported by protocols like
 [CWMP](https://cwmp-data-models.broadband-forum.org/) or
 [USP](https://usp-data-models.broadband-forum.org/).
 
-TR-181 Device.QoS defines objects and parameters to describe several Quality of
-Service (QoS) configurations on the CPE. These objects and parameters form a
-subset of the *Device:2* root data model and can be consulted:
+TR-181 Device.QoS defines objects and parameters to describe Quality of Service
+(QoS) configurations on the CPE. These objects and parameters form a subset of
+the *Device:2* root data model and can be consulted:
 - [Root data model for
   CWMP](https://cwmp-data-models.broadband-forum.org/#Device:2)
 - [Root data model for
@@ -62,7 +62,7 @@ The layers are explained briefly below the image. For more details, check the
 
 ## Data model layer
 
-A subset of the TR-181 Device.QoS data model specification as described on the
+A subset of the TR-181 Device.QoS data model specification as described by the
 BroadBand Forum. The data model is defined by the Object Definition Language
 (ODL). In general, one ODL file exists for each object. E.g.
 Device.QoS.Classification, Device.QoS.Queue, etc.
@@ -95,36 +95,41 @@ The core can be split in several parts:
   Device.QoS.Classification.{i} instance to lower level firewall parameters,
   which is used to update firewall rules. To achieve this, two additional
   libraries, `libfwrules` and `libfwinterface` are used. Both libraries are not
-  drawn in the image, but they have their own documentation.
+  drawn in the image, but can be found at the [architecture](@ref architecture)
+  page.
 
-- **Queue/Shaper/Scheduler/QueueStats**: this block is actually split in
-  multiple blocks, but in essence, the same tasks are shared:
-    - Convert the data model parameters of a Device.QoS.Queue,
-      Device.QoS.Shaper, Device.QoS.Scheduler or Device.QoS.QueueStats
-      instance, to a format, suitable to be processed by the lower layer
-      modules.
-    - Dispatch tasks to the lower layer modules. E.g., queue activation, shaper
-      reconfiguration or query queue statistics.
-    - Notify the QoS manager about the result to update the data model
-      accordingly.
+- **Queue/Shaper/Scheduler/QueueStats**: this block can be split in
+  multiple blocks, but in essence, they share the same tasks:
+    - Convert the data model instance parameters to a format, suitable to be
+      processed by the lower layer modules.
+    - Dispatch tasks to the lower layer modules, for example, to activate a
+      queue, reconfigure a shaper or query queue statistics.
+    - Notify the QoS manager about the status of an object to update the data
+      model accordingly.
 
 ## Modules
 
-The modules are standalone plugins (shared object files), loadable in the QoS
-manager at runtime. By defining a `Controller` parameter in the data model, the
-appropriate module can be chosen to be loaded at startup.
+Modules are standalone plugins (shared object files) and are loaded at startup.
+A module implements the low-level API, used to apply QoS to the system. A
+default module for Linux Traffic Control is available. Other modules can be
+developed as well, which can, for example, implement a proprietary interface
+for QoS. Multiple modules can run next to each other. There are no limitations.
 
-Modules implement the vendor specific QoS parts to set up a queue, shaper,
-scheduler, etc. For each vendor, a separate module has to be implemented. To
-achieve this, a low-level API is defined in the modules.  The core uses this
-low-level module API, which is described further in the [module](@ref module)
-page.
+The list of modules to load at startup can be set by the comma-separated
+`SupportedControllers` parameter, found in the configuration ODL defaults file.
+
+Each data model instance uses the Linux Traffic Control module by default, but
+this can be overwritten by defining a `Controller` parameter for that instance.
+The `Controller` parameter value must be present in the `SupportedControllers`
+parameter list.
+
+More info can be found at the [module](@ref module) page.
 
 ## Libraries
 
 The grey blocks represent the libraries, provided by the open source community
-or the hardware vendor and are used to interface with the operating system and
-the underlying hardware.
+or the hardware vendor. The modules leverage these libraries to interface with
+the operating system and the underlying hardware.
 
 # Building, installing and testing
 

@@ -1,35 +1,36 @@
 %populate {
     object QoS {
+        object Classification {
 
-        instance add (0, "class-icmp-dscp-cs6") {
-            extend with mib class_basic;
-            parameter Flags = "class_basic";
-            parameter Enable = true;
-            parameter Interface = "IP.Interface.eth0";
+            instance add (0, "class-icmp-dscp-cs6") {
+                extend with mib class_basic;
+                parameter Flags = "class_basic";
+                parameter Enable = true;
+                parameter Interface = "IP.Interface.eth0";
 
-            //Criteria
-            parameter Protocol = 1;
-            parameter IPVersion = 4;
+                //Criteria
+                parameter Protocol = 1;
+                parameter IPVersion = 4;
 
-            //Result
-            parameter DSCPMark = 48;
-            parameter TrafficClass = 2;
+                //Result
+                parameter DSCPMark = 48;
+                parameter TrafficClass = 2;
+            }
+
+            instance add (0, "class-lansubnet1") {
+                extend with mib class_basic;
+                parameter Flags = "class_basic";
+                parameter Enable = true;
+                parameter Interface = "IP.Interface.bridge";
+
+                //Criteria
+                parameter DestIP = "192.168.25.0";
+                parameter DestMask = "255.255.255.0";
+                parameter IPVersion = 4;
+
+                //Result
+                parameter TrafficClass = 3;
+            }
         }
-
-        instance add (0, "class-lansubnet1") {
-            extend with mib class_basic;
-            parameter Flags = "class_basic";
-            parameter Enable = true;
-            parameter Interface = "IP.Interface.bridge";
-
-            //Criteria
-            parameter DestIP = "192.168.25.0";
-            parameter DestMask = "255.255.255.0";
-            parameter IPVersion = 4;
-
-            //Result
-            parameter TrafficClass = 3;
-        }
-
     }
 }

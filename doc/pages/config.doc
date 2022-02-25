@@ -48,8 +48,14 @@ of this section is about the specific tr181-qos settings.
 - @b defaults_file: a predefined QoS configuration loaded at startup. See @link
   defaults_file defaults file@endlink section.
 - @b save_file: file path the QoS configuration is written to when saved.
-- @b mark_mask: bitmask in decimal format, used to mask the
-  Device.QoS.Queue.{i}.QueueKey value when a network packet is marked.
+- @b mark_mask: bitmask in decimal format, defaults to 31 (0x1f) and is used to:
+    - Mask the custom Device.QoS.Queue.{i}.QueueKey value to retrieve the Queue identifier.
+    - Mask the custom Device.QoS.Queue.{i}.QueueKey value when a network packet is marked.@n@n
+    @note
+    The queue identifier is the bitwise AND operation of the QueueKey and the mark_mask value.@n
+    @verbatim Queue ID = QoS.Queue.{i}.QueueKey & mark_mask@endverbatim
+    Packet marking is done in netfilter.
+    @verbatim Mark = (QoS.Queue.{i}.QueueKey & ~mark_mask) ^ QoS.Queue.{i}.QueueKey@endverbatim
 - @b sahtrace, @b trace-zone: settings for the <a
   href="https://gitlab.com/prpl-foundation/components/core/modules/mod-sahtrace"
   target="_blank">mod-sahtrace</a> Ambiorix module.
