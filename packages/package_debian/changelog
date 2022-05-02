@@ -1,3 +1,9 @@
+tr181-qos (1.1.10) unstable; urgency=medium
+
+  * - [tr181-qos] Set realistic shaping rates for the default configuration
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 02 May 2022 09:32:55 +0000
+
 tr181-qos (1.1.9) unstable; urgency=medium
 
   * [GetDebugInformation] Add data model debuginfo in component services

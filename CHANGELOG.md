@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.10 - 2022-05-02(09:32:55 +0000)
+
+### Fixes
+
+- - [tr181-qos] Set realistic shaping rates for the default configuration
+
 ## Release v1.1.9 - 2022-03-24(09:27:55 +0000)
 
 ### Changes
