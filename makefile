@@ -5,24 +5,6 @@ NOW = $(shell date +"%Y-%m-%d(%H:%M:%S %z)")
 # Extra destination directories
 PKGDIR = ./output/$(MACHINE)/pkg/
 
-# helper functions - used in multiple targets
-define install_to
-	$(INSTALL) -D -p -m 0644 odl/tr181-qos.odl $(1)/etc/amx/tr181-qos/tr181-qos.odl
-	$(INSTALL) -D -p -m 0644 odl/tr181-qos-classification.odl $(1)/etc/amx/tr181-qos/tr181-qos-classification.odl
-	$(INSTALL) -D -p -m 0644 odl/tr181-qos-classification-mibs.odl $(1)/etc/amx/tr181-qos/tr181-qos-classification-mibs.odl
-	$(INSTALL) -D -p -m 0644 odl/tr181-qos-queue.odl $(1)/etc/amx/tr181-qos/tr181-qos-queue.odl
-	$(INSTALL) -D -p -m 0644 odl/tr181-qos-queuestats.odl $(1)/etc/amx/tr181-qos/tr181-qos-queuestats.odl
-	$(INSTALL) -D -p -m 0644 odl/tr181-qos-shaper.odl $(1)/etc/amx/tr181-qos/tr181-qos-shaper.odl
-	$(INSTALL) -D -p -m 0644 odl/tr181-qos_definition.odl $(1)/etc/amx/tr181-qos/tr181-qos_definition.odl
-	$(INSTALL) -D -p -m 0644 odl/tr181-qos_defaults.odl $(1)/etc/amx/tr181-qos/tr181-qos_defaults.odl
-	$(INSTALL) -D -p -m 0644 odl/tr181-qos-scheduler.odl $(1)/etc/amx/tr181-qos/tr181-qos-scheduler.odl
-	$(INSTALL) -D -p -m 0644 odl/tr181-qos-node.odl $(1)/etc/amx/tr181-qos/tr181-qos-node.odl
-	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(1)$(ACLDIR)/admin/$(COMPONENT).json
-	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/object/tr181-qos.so $(1)/usr/lib/amx/tr181-qos/tr181-qos.so
-	$(INSTALL) -d -m 0755 $(1)$(BINDIR)
-	$(INSTALL) -D -p -m 0755 scripts/tr181-qos.sh $(1)$(INITDIR)/$(COMPONENT)
-endef
-
 define create_changelog
 	@$(ECHO) "Update changelog"
 	mv CHANGELOG.md CHANGELOG.md.bak
@@ -45,11 +27,37 @@ clean:
 	$(MAKE) -C test clean
 
 install: all
-	$(call install_to,$(DEST))
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos.odl $(DEST)/etc/amx/tr181-qos/tr181-qos.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos-classification.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-classification.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos-classification-mibs.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-classification-mibs.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos-queue.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-queue.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos-queuestats.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-queuestats.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos-shaper.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-shaper.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos_definition.odl $(DEST)/etc/amx/tr181-qos/tr181-qos_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos_defaults.odl $(DEST)/etc/amx/tr181-qos/tr181-qos_defaults.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos-scheduler.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-scheduler.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos-node.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-node.odl
+	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(DEST)$(ACLDIR)/admin/$(COMPONENT).json
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/object/tr181-qos.so $(DEST)/usr/lib/amx/tr181-qos/tr181-qos.so
+	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
+	$(INSTALL) -D -p -m 0755 scripts/tr181-qos.sh $(DEST)$(INITDIR)/$(COMPONENT)
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/tr181-qos
 
 package: all
-	$(call install_to,$(PKGDIR))
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos-classification.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-classification.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos-classification-mibs.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-classification-mibs.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos-queue.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-queue.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos-queuestats.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-queuestats.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos-shaper.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-shaper.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos_definition.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos_defaults.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos_defaults.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos-scheduler.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-scheduler.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-qos-node.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-node.odl
+	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(PKGDIR)$(ACLDIR)/admin/$(COMPONENT).json
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/object/tr181-qos.so $(PKGDIR)/usr/lib/amx/tr181-qos/tr181-qos.so
+	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
+	$(INSTALL) -D -p -m 0755 scripts/tr181-qos.sh $(PKGDIR)$(INITDIR)/$(COMPONENT)
 	cd $(PKGDIR) && $(TAR) -czvf ../$(COMPONENT)-$(VERSION).tar.gz .
 	cp $(PKGDIR)../$(COMPONENT)-$(VERSION).tar.gz .
 	make -C packages

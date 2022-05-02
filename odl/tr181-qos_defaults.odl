@@ -63,7 +63,7 @@
                 parameter HardwareAssisted = true;
                 parameter SchedulerAlgorithm = "HTB";
                 parameter Precedence = 5;
-                parameter ShapingRate = 100000;
+                parameter ShapingRate = 25000000;
                 parameter TrafficClasses = "1";
                 parameter QueueKey = 1;
             }
@@ -73,7 +73,7 @@
                 parameter HardwareAssisted = true;
                 parameter SchedulerAlgorithm = "HTB";
                 parameter Precedence = 4;
-                parameter ShapingRate = 700000;
+                parameter ShapingRate = 300000000;
                 //No QueueKey, parent of data, voip and iptv queues. (See Nodes).
             }
             instance add (0, "queue-home-data") {
@@ -82,7 +82,7 @@
                 parameter HardwareAssisted = true;
                 parameter SchedulerAlgorithm = "HTB";
                 parameter Precedence = 3;
-                parameter ShapingRate = 400000;
+                parameter ShapingRate = 250000000;
                 //No QueueKey, default queue set by scheduler.
             }
             instance add (0, "queue-home-voip") {
@@ -93,7 +93,7 @@
                 parameter Precedence = 1;
                 parameter TrafficClasses = "5, 6, 7";
                 parameter QueueKey = 4;
-                parameter ShapingRate = 100000;
+                parameter ShapingRate = 10000000;
             }
             instance add (0, "queue-home-iptv") {
                 parameter Interface = "eth0";
@@ -101,7 +101,7 @@
                 parameter HardwareAssisted = true;
                 parameter SchedulerAlgorithm = "HTB";
                 parameter Precedence = 2;
-                parameter ShapingRate = 200000;
+                parameter ShapingRate = 40000000;
                 parameter TrafficClasses = "3";
                 parameter QueueKey = 5;
             }
@@ -110,7 +110,7 @@
         object Shaper {
             instance add (0, "shaper-eth0") {
                 parameter Interface = "eth0";
-                parameter ShapingRate = 10000000;
+                parameter ShapingRate = 325000000;
                 parameter Enable = true;
             }
         }

@@ -166,7 +166,7 @@ prepared for you as a docker container.
 
     Pull the image:
 
-        docker pull softathome/oss-dbg:latest
+        docker pull registry.gitlab.com/soft.at.home/docker/oss-dbg:latest
 
     Before launching the container, you should create a directory which will be
     shared between your local machine and the container.
@@ -186,7 +186,7 @@ prepared for you as a docker container.
             -e "UID=$(id -u)" \
             -e "GID=$(id -g)" \
             -v ~/amx:/home/$USER/amx \
-            softathome/oss-dbg:latest
+            registry.gitlab.com/soft.at.home/docker/oss-dbg:latest
 
     The `-v` option bind mounts the local directory for the amx project in
     the container, at the exact same place.
