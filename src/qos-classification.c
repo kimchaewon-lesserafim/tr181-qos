@@ -572,6 +572,7 @@ static int qos_classification_activate_feature_mark(const qos_classification_t* 
     const char* traffic_classes = NULL;
     int32_t traffic_class = -1;
     char* tc = NULL;
+    char* next_tc = NULL;
     fw_rule_t* rule = NULL;
 
     when_null(classification, exit);
@@ -589,9 +590,9 @@ static int qos_classification_activate_feature_mark(const qos_classification_t* 
             queue_key = qos_queue_dm_get_queue_key(queue);
 
             if(traffic_classes) {
-                tc = strtok((char*) traffic_classes, ",");
-                while(tc != NULL) {
-                    if(traffic_class == atoi(tc)) {
+                tc = (char*) traffic_classes;
+                while(tc) {
+                    if(traffic_class == (int32_t) strtol(tc, &next_tc, 10)) {
                         retval |= fw_folder_set_feature(folder, FW_FEATURE_TARGET);
                         rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_TARGET);
                         retval |= fw_rule_set_target_mark(rule, queue_key, mask);
@@ -599,7 +600,15 @@ static int qos_classification_activate_feature_mark(const qos_classification_t* 
 
                         break;
                     }
-                    tc = strtok(NULL, ",");
+
+                    if(next_tc) {
+                        if(*next_tc == ',') {
+                            next_tc++;
+                        } else {
+                            next_tc = NULL;
+                        }
+                    }
+                    tc = next_tc;
                 }
             }
         }

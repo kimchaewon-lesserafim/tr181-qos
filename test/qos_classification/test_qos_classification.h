@@ -87,4 +87,6 @@ void test_qos_classification_dm_get_source_mask(void** state);
 void test_qos_classification_dm_get_source_ip_exclude(void** state);
 void test_qos_classification_activate_deactivate(void** state);
 void test_qos_classification_dm_get_interface(void** state);
+void test_dm_qos_classification_activate_feature_mark_traffic_classes(void** state);
+
 #endif // __TEST_QOS_CLASSIFICATION_H__

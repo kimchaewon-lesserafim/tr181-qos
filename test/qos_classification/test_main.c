@@ -89,6 +89,7 @@ int main(void) {
         cmocka_unit_test(test_dm_qos_classification_evt_instance_added),
         //cmocka_unit_test(test_dm_qos_classification_evt_instance_changed),
         cmocka_unit_test(test_dm_qos_classification_action_on_destroy),
+        cmocka_unit_test(test_dm_qos_classification_activate_feature_mark_traffic_classes),
     };
     return cmocka_run_group_tests(tests, test_qos_classification_setup, test_qos_classification_teardown);
 }

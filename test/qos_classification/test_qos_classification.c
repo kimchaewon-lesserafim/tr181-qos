@@ -105,6 +105,19 @@ static amxd_object_t* get_classification_instance(uint32_t index) {
     return classification_instance;
 }
 
+static amxd_object_t* get_queue_instance(uint32_t index) {
+    amxd_object_t* queue_object = NULL;
+    amxd_object_t* queue_instance = NULL;
+
+    queue_object = amxd_dm_findf(qos_get_dm(), QOS_TR181_DEVICE_QOS_QUEUE_PATH);
+    assert_non_null(queue_object);
+
+    queue_instance = amxd_object_get_instance(queue_object, NULL, index);
+    assert_non_null(queue_instance);
+
+    return queue_instance;
+}
+
 int test_qos_classification_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
 
@@ -588,3 +601,41 @@ void test_qos_classification_dm_get_interface(UNUSED void** state) {
     assert_non_null(interface);
     assert_string_equal(interface, "eth0");
 }
+
+void test_dm_qos_classification_activate_feature_mark_traffic_classes(UNUSED void** state) {
+    int retval = -1;
+    amxd_object_t* classification_instance = NULL;
+    amxd_object_t* queue_instance = NULL;
+    qos_classification_t* classification = NULL;
+    qos_queue_t* queue = NULL;
+    const char* traffic_classes = NULL;
+    const char* expected_traffic_classes = "5400,125,92,847";
+
+    classification_instance = get_classification_instance(3);
+    queue_instance = get_queue_instance(3);
+
+    assert_non_null(classification_instance);
+    assert_non_null(queue_instance);
+
+    classification = (qos_classification_t*) classification_instance->priv;
+    assert_non_null(classification);
+    assert_false(qos_classification_dm_get_enable(classification));
+
+    queue = (qos_queue_t*) queue_instance->priv;
+    assert_non_null(queue);
+
+    traffic_classes = qos_queue_dm_get_traffic_classes(queue);
+    assert_non_null(queue);
+    assert_string_equal(traffic_classes, expected_traffic_classes);
+
+    qos_classification_dm_set_enable(classification, true);
+
+    retval = qos_classification_activate(classification);
+    assert_int_equal(retval, 0);
+
+    traffic_classes = qos_queue_dm_get_traffic_classes(queue);
+    assert_non_null(queue);
+    assert_string_equal(traffic_classes, expected_traffic_classes);
+}
+
+
