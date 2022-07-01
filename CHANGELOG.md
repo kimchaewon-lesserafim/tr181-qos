@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.11 - 2022-07-01(08:01:34 +0000)
+
+### Fixes
+
+- - [tr181-qos][Regression] Queue.TrafficClasses values unexpectedly overwritten
+
 ## Release v1.1.10 - 2022-05-02(09:32:55 +0000)
 
 ### Fixes
