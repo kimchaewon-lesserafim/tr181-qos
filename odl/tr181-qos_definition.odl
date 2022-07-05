@@ -27,7 +27,7 @@
 
         %persistent object '${prefix_}Scheduler'[];
 
-        %persistent object '${prefix_}Node'[];
+        object '${prefix_}Node'[];
 
         %persistent object Shaper[] {
             on action add-inst call verify_max_instances "QoS.MaxShaperEntries";

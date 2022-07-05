@@ -75,6 +75,7 @@
                 parameter Precedence = 4;
                 parameter ShapingRate = 300000000;
                 //No QueueKey, parent of data, voip and iptv queues. (See Nodes).
+                parameter Children = "QoS.Queue.queue-home-data";
             }
             instance add (0, "queue-home-data") {
                 parameter Interface = "eth0";
@@ -84,6 +85,7 @@
                 parameter Precedence = 3;
                 parameter ShapingRate = 250000000;
                 //No QueueKey, default queue set by scheduler.
+                parameter Children = "QoS.QueueStats.stats-home-data";
             }
             instance add (0, "queue-home-voip") {
                 parameter Interface = "eth0";
@@ -112,6 +114,7 @@
                 parameter Interface = "eth0";
                 parameter ShapingRate = 325000000;
                 parameter Enable = true;
+                parameter Children = "QoS.Scheduler.scheduler-eth0";
             }
         }
 
@@ -121,9 +124,12 @@
                 parameter SchedulerAlgorithm = "HTB";
                 parameter Interface = "eth0";
                 parameter DefaultQueue="QoS.Queue.queue-home-data.";
+                parameter Children = "QoS.Queue.queue-home";
             }
         }
-
+    }
+}
+/*
         object Node {
             instance add(0, "node-stats-guest") {
                 parameter Reference = "QoS.QueueStats.stats-guest";
@@ -253,6 +259,4 @@
                 }
             }
         }
-    }
-}
-
+        */

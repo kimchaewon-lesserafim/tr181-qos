@@ -54,6 +54,13 @@
         }
 
         /**
+            Each reference can be associated with another QoS.Queue.{i},
+            QoS.Shaper.{i}, QoS.Scheduler.{i} instance object.
+            The references in this parameter are used to build a hierarchy.
+        */
+        %persistent %read-only csv_string Children;
+
+        /**
             The value defines the vendor specific module this shaper must use to
             configure it.
             @version custom

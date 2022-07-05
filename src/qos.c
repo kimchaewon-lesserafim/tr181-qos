@@ -62,6 +62,12 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
+
+#include <amxc/amxc.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_action.h>
+#include <amxd/amxd_path.h>
 
 #include "tr181-qos.h"
 #include "qos.h"
@@ -72,6 +78,129 @@
 #include "qos-queue-stats.h"
 #include "qos-shaper.h"
 #include "qos-module-mngr.h"
+
+static int qos_add_node_to_list(amxc_var_t* params, amxd_object_t* list) {
+    amxc_var_t args, ret;
+    amxd_status_t status;
+    int retval = -1;
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+
+    amxc_var_add_key(amxc_htable_t, &args, "parameters", amxc_var_constcast(amxc_htable_t, params));
+
+    status = amxd_action_object_add_inst(list, NULL, action_object_add_inst, &args, &ret, NULL);
+    if (status == amxd_status_ok)
+        retval = 0;
+
+    amxc_var_clean(&ret);
+    amxc_var_clean(&args);
+
+    return retval;
+}
+
+static int qos_create_node_relation(const char* node_name, amxd_object_t* node, const char* relation) {
+    amxc_string_t list_path;
+    amxc_var_t params;
+    amxd_object_t* list;
+    int retval = -1;
+
+    amxc_string_init(&list_path, 0);
+    amxc_var_init(&params);
+    amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
+
+    amxc_var_add_key(cstring_t, &params, "Name", node_name);
+    amxc_string_setf(&list_path, "%s.%s", amxd_object_get_path(node, 0), relation);
+    list = qos_get_object(amxc_string_get(&list_path, 0));
+    when_null(list, exit);
+    retval = qos_add_node_to_list(&params, list);
+    when_failed(retval, exit);
+
+exit:
+    amxc_var_clean(&params);
+    amxc_string_clean(&list_path);
+    return retval;
+}
+
+static int qos_create_node_relations(amxd_object_t* node, const char* children) {
+    int retval = -1;
+    amxd_object_t* child, * node_child;
+    amxc_string_t child_alias, node_path;
+
+    amxc_string_init(&child_alias, 0);
+    amxc_string_init(&node_path, 0);
+
+    child = qos_get_object(children);
+    when_null(child, exit);
+
+    amxc_string_setf(&child_alias, "node-%s", GET_CHAR(amxd_object_get_param_value(child, "Alias"), NULL));
+    amxc_string_setf(&node_path, "QoS.Node.%s", amxc_string_get(&child_alias, 0));
+    node_child = qos_get_object(amxc_string_get(&node_path, 0));
+    when_null(node_child, exit);
+
+    retval = qos_create_node_relation(amxc_string_get(&child_alias, 0), node, "Child");
+    when_failed(retval, exit);
+    retval = qos_create_node_relation(GET_CHAR(amxd_object_get_param_value(node, "Alias"), NULL), node_child, "Parent");
+    when_failed(retval, exit);
+
+exit:
+    amxc_string_clean(&child_alias);
+    amxc_string_clean(&node_path);
+    return retval;
+}
+
+static int qos_create_nodes_relations(const qos_t* const qos) {
+    int retval = -1;
+    amxd_object_t* nodes;
+
+    when_null(qos, exit);
+
+    nodes = qos_get_object(QOS_TR181_DEVICE_QOS_NODE_PATH);
+    when_null_status(nodes, exit, retval = 0);
+
+    amxd_object_for_each(instance, it, nodes) {
+        amxd_object_t* node = amxc_container_of(it, amxd_object_t, it);
+        amxd_object_t* ref = qos_get_object(GET_CHAR(amxd_object_get_param_value(node, "Reference"), NULL));
+        const char* children;
+
+        when_null(ref, exit);
+        printf("Alias: %s\n", GET_CHAR(amxd_object_get_param_value(node, "Alias"), NULL));
+        children = GET_CHAR(amxd_object_get_param_value(ref, "Children"), NULL);
+        if (children && children[0]) {
+            printf("Children: %s\n", children);
+            retval = qos_create_node_relations(node, children);
+            when_failed(retval, exit);
+        }
+    }
+exit:
+    return retval;
+}
+
+static int qos_create_node_for(amxd_object_t* obj) {
+    amxd_object_t* nodes_object;
+    amxc_var_t params;
+    amxc_string_t alias;
+    int retval = -1;
+
+    nodes_object = qos_get_object(QOS_TR181_DEVICE_QOS_NODE_PATH);
+    when_null_status(nodes_object, exit, retval = 0);
+
+    amxc_var_init(&params);
+    amxc_string_init(&alias, 0);
+    amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
+
+    amxc_string_setf(&alias, "node-%s", GET_CHAR(amxd_object_get_param_value(obj, "Alias"), NULL));
+
+    amxc_var_add_key(cstring_t, &params, "Alias", amxc_string_get(&alias, 0));
+    amxc_var_add_key(cstring_t, &params, "Reference", amxd_object_get_path(obj, 0));
+
+    retval = qos_add_node_to_list(&params, nodes_object);
+
+    amxc_var_clean(&params);
+exit:
+    return retval;
+}
 
 static int qos_create_queue_stats(const qos_t* const qos) {
     int retval = -1;
@@ -91,6 +220,8 @@ static int qos_create_queue_stats(const qos_t* const qos) {
         }
 
         retval = qos_queue_stats_new(&queue_stats, queue_stats_instance);
+        when_failed(retval, exit);
+        retval = qos_create_node_for(queue_stats_instance);
         when_failed(retval, exit);
     }
 
@@ -146,6 +277,8 @@ static int qos_create_shapers(const qos_t* const qos) {
         }
 
         retval = qos_shaper_new(&shaper, shaper_instance);
+        when_failed(retval, exit);
+        retval = qos_create_node_for(shaper_instance);
         when_failed(retval, exit);
     }
 
@@ -207,6 +340,8 @@ static int qos_create_queues(const qos_t* const qos) {
         }
 
         retval = qos_queue_new(&queue, queue_instance);
+        when_failed(retval, exit);
+        retval = qos_create_node_for(queue_instance);
         when_failed(retval, exit);
     }
 
@@ -410,6 +545,8 @@ static int qos_create_schedulers(const qos_t* const qos) {
 
         retval = qos_scheduler_new(&scheduler, scheduler_instance);
         when_failed(retval, exit);
+        retval = qos_create_node_for(scheduler_instance);
+        when_failed(retval, exit);
     }
 
     retval = 0;
@@ -534,6 +671,9 @@ int qos_init(qos_t* const qos, amxd_object_t* const qos_instance) {
     when_failed(retval, failed);
 
     retval = qos_create_queue_stats(qos);
+    when_failed(retval, failed);
+
+    retval = qos_create_nodes_relations(qos);
     when_failed(retval, failed);
 
     retval = qos_create_nodes(qos);
