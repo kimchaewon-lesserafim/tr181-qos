@@ -91,8 +91,9 @@ static int qos_add_node_to_list(amxc_var_t* params, amxd_object_t* list) {
     amxc_var_add_key(amxc_htable_t, &args, "parameters", amxc_var_constcast(amxc_htable_t, params));
 
     status = amxd_action_object_add_inst(list, NULL, action_object_add_inst, &args, &ret, NULL);
-    if (status == amxd_status_ok)
+    if(status == amxd_status_ok) {
         retval = 0;
+    }
 
     amxc_var_clean(&ret);
     amxc_var_clean(&args);
@@ -167,7 +168,7 @@ static int qos_create_nodes_relations(const qos_t* const qos) {
         when_null(ref, exit);
         printf("Alias: %s\n", GET_CHAR(amxd_object_get_param_value(node, "Alias"), NULL));
         children = GET_CHAR(amxd_object_get_param_value(ref, "Children"), NULL);
-        if (children && children[0]) {
+        if(children && children[0]) {
             printf("Children: %s\n", children);
             retval = qos_create_node_relations(node, children);
             when_failed(retval, exit);
