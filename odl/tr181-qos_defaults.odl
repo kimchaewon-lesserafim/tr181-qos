@@ -66,6 +66,7 @@
                 parameter ShapingRate = 25000000;
                 parameter TrafficClasses = "1";
                 parameter QueueKey = 1;
+                parameter Children = "QoS.QueueStats.stats-guest";
             }
             instance add(0, "queue-home") {
                 parameter Interface = "eth0";
@@ -75,7 +76,7 @@
                 parameter Precedence = 4;
                 parameter ShapingRate = 300000000;
                 //No QueueKey, parent of data, voip and iptv queues. (See Nodes).
-                parameter Children = "QoS.Queue.queue-home-data";
+                parameter Children = "QoS.Queue.queue-home-data,QoS.Queue.queue-home-voip,QoS.Queue.queue-home-iptv";
             }
             instance add (0, "queue-home-data") {
                 parameter Interface = "eth0";
@@ -96,6 +97,7 @@
                 parameter TrafficClasses = "5, 6, 7";
                 parameter QueueKey = 4;
                 parameter ShapingRate = 10000000;
+                parameter Children = "QoS.QueueStats.stats-home-voip";
             }
             instance add (0, "queue-home-iptv") {
                 parameter Interface = "eth0";
@@ -106,6 +108,7 @@
                 parameter ShapingRate = 40000000;
                 parameter TrafficClasses = "3";
                 parameter QueueKey = 5;
+                parameter Children = "QoS.QueueStats.stats-home-iptv";
             }
         }
 
@@ -124,139 +127,8 @@
                 parameter SchedulerAlgorithm = "HTB";
                 parameter Interface = "eth0";
                 parameter DefaultQueue="QoS.Queue.queue-home-data.";
-                parameter Children = "QoS.Queue.queue-home";
+                parameter Children = "QoS.Queue.queue-home,QoS.Queue.queue-guest";
             }
         }
     }
 }
-/*
-        object Node {
-            instance add(0, "node-stats-guest") {
-                parameter Reference = "QoS.QueueStats.stats-guest";
-                object Parent {
-                    instance add() {
-                        parameter Name = "node-queue-guest";
-                    }
-                }
-            }
-            instance add(0, "node-stats-home-data") {
-                parameter Reference = "QoS.QueueStats.stats-home-data";
-                object Parent {
-                    instance add() {
-                        parameter Name = "node-queue-home-data";
-                    }
-                }
-            }
-            instance add(0, "node-stats-home-voip") {
-                parameter Reference = "QoS.QueueStats.stats-home-voip";
-                object Parent {
-                    instance add() {
-                        parameter Name = "node-queue-home-voip";
-                    }
-                }
-            }
-            instance add(0, "node-stats-home-iptv") {
-                parameter Reference = "QoS.QueueStats.stats-home-iptv";
-                object Parent {
-                    instance add() {
-                        parameter Name = "node-queue-home-iptv";
-                    }
-                }
-            }
-            instance add (0, "node-queue-guest") {
-                parameter Reference = "QoS.Queue.queue-guest";
-                object Parent {
-                    instance add() {
-                        parameter Name = "node-scheduler-eth0";
-                    }
-                }
-                object Child {
-                    instance add() {
-                        parameter Name = "node-stats-guest";
-                    }
-                }
-            }
-            instance add (0, "node-queue-home-data") {
-                parameter Reference = "QoS.Queue.queue-home-data";
-                object Parent {
-                    instance add() {
-                        parameter Name = "node-queue-home";
-                    }
-                }
-                object Child {
-                    instance add() {
-                        parameter Name = "node-stats-home-data";
-                    }
-                }
-            }
-            instance add (0, "node-queue-home-voip") {
-                parameter Reference = "QoS.Queue.queue-home-voip";
-                object Parent {
-                    instance add() {
-                        parameter Name = "node-queue-home";
-                    }
-                }
-                object Child {
-                    instance add() {
-                        parameter Name = "node-stats-home-voip";
-                    }
-                }
-            }
-            instance add (0, "node-queue-home-iptv") {
-                parameter Reference = "QoS.Queue.queue-home-iptv";
-                object Parent {
-                    instance add() {
-                        parameter Name = "node-queue-home";
-                    }
-                }
-                object Child {
-                    instance add() {
-                        parameter Name = "node-stats-home-iptv";
-                    }
-                }
-            }
-            instance add (0, "node-queue-home") {
-                parameter Reference = "QoS.Queue.queue-home";
-                object Parent {
-                    instance add() {
-                        parameter Name = "node-scheduler-eth0";
-                    }
-                }
-                object Child {
-                    instance add() {
-                        parameter Name = "node-queue-home-data";
-                    }
-                    instance add() {
-                        parameter Name = "node-queue-home-voip";
-                    }
-                    instance add() {
-                        parameter Name = "node-queue-home-iptv";
-                    }
-                }
-            }
-            instance add (0, "node-shaper-eth0") {
-                parameter Reference = "QoS.Shaper.shaper-eth0";
-                object Child {
-                    instance add() {
-                        parameter Name = "node-scheduler-eth0";
-                    }
-                }
-            }
-            instance add (0, "node-scheduler-eth0") {
-                parameter Reference = "QoS.Scheduler.scheduler-eth0";
-                object Parent {
-                    instance add() {
-                        parameter Name = "node-shaper-eth0";
-                    }
-                }
-                object Child {
-                    instance add() {
-                        parameter Name = "node-queue-guest";
-                    }
-                    instance add() {
-                        parameter Name = "node-queue-home";
-                    }
-                }
-            }
-        }
-        */

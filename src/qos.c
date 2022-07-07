@@ -163,16 +163,20 @@ static int qos_create_nodes_relations(const qos_t* const qos) {
     amxd_object_for_each(instance, it, nodes) {
         amxd_object_t* node = amxc_container_of(it, amxd_object_t, it);
         amxd_object_t* ref = qos_get_object(GET_CHAR(amxd_object_get_param_value(node, "Reference"), NULL));
-        const char* children;
+        amxc_string_t children;
+        amxc_var_t child_list;
 
         when_null(ref, exit);
-        printf("Alias: %s\n", GET_CHAR(amxd_object_get_param_value(node, "Alias"), NULL));
-        children = GET_CHAR(amxd_object_get_param_value(ref, "Children"), NULL);
-        if(children && children[0]) {
-            printf("Children: %s\n", children);
-            retval = qos_create_node_relations(node, children);
+        amxc_string_init(&children, 0);
+        amxc_string_set(&children, GET_CHAR(amxd_object_get_param_value(ref, "Children"), NULL));
+        retval = amxc_string_csv_to_var(&children, &child_list, NULL);
+        when_failed(retval, exit);
+        amxc_var_for_each(child, &child_list) {
+            retval = qos_create_node_relations(node, amxc_var_constcast(cstring_t, child));
             when_failed(retval, exit);
         }
+        amxc_string_clean(&children);
+        amxc_var_clean(&child_list);
     }
 exit:
     return retval;
@@ -199,6 +203,7 @@ static int qos_create_node_for(amxd_object_t* obj) {
     retval = qos_add_node_to_list(&params, nodes_object);
 
     amxc_var_clean(&params);
+    amxc_string_clean(&alias);
 exit:
     return retval;
 }
