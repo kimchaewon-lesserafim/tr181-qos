@@ -66,6 +66,7 @@
 #include "qos-queue-stats.h"
 #include "qos-assert.h"
 #include "qos-module-mngr.h"
+#include "qos-node.h"
 
 int qos_queue_stats_activate(const qos_queue_stats_t* const queue_stats) {
     int retval = -1;
@@ -139,6 +140,10 @@ int qos_queue_stats_deinit(qos_queue_stats_t* const queue_stats) {
     when_null(queue_stats, exit);
 
     if(queue_stats->dm_object) {
+        qos_node_t* node = (qos_node_t*) queue_stats->node;
+        if(node && node->dm_object) {
+            node->data.queue_stats = NULL;
+        }
         queue_stats->dm_object->priv = NULL;
         queue_stats->dm_object = NULL;
     }

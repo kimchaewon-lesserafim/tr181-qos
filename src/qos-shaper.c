@@ -207,6 +207,10 @@ int qos_shaper_deinit(qos_shaper_t* const shaper) {
     when_null(shaper, exit);
 
     if(shaper->dm_object) {
+        qos_node_t* node = (qos_node_t*) shaper->node;
+        if(node && node->dm_object) {
+            node->data.shaper = NULL;
+        }
         shaper->dm_object->priv = NULL;
         shaper->dm_object = NULL;
     }

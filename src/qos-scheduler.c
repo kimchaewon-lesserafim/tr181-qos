@@ -69,6 +69,7 @@
 #include <qos-scheduler.h>
 #include <qos-assert.h>
 #include "qos-module-mngr.h"
+#include "qos-node.h"
 
 #define ME "scheduler"
 
@@ -254,6 +255,10 @@ int qos_scheduler_deinit(qos_scheduler_t* const scheduler) {
     when_null(scheduler, exit);
 
     if(scheduler->dm_object) {
+        qos_node_t* node = (qos_node_t*) scheduler->node;
+        if(node && node->dm_object) {
+            node->data.scheduler = NULL;
+        }
         scheduler->dm_object->priv = NULL;
         scheduler->dm_object = NULL;
     }
