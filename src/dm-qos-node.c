@@ -72,7 +72,7 @@
 #include "qos-assert.h"
 #include "qos-controller.h"
 #include "dm-qos-node.h"
-#include "qos-node.h"
+#include <qosnode/qos-node.h>
 
 #include <stdio.h>
 

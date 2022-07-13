@@ -64,34 +64,17 @@
 #include <string.h>
 #include <debug/sahtrace.h>
 
-#include <qos.h>
-#include "qos-shaper.h"
+#include "qos.h"
+#include <qosnode/qos-shaper.h>
 #include "qos-assert.h"
 #include "qos-module-mngr.h"
-#include "qos-node.h"
-
-#define ME "shaper"
+#include <qosnode/qos-node.h>
 
 static inline const char* qos_get_shaper_ctrl(const qos_shaper_t* const shaper) {
     if(!shaper) {
         return NULL;
     }
     return amxc_var_constcast(cstring_t, amxd_object_get_param_value(shaper->dm_object, CONTROLLER));
-}
-
-int qos_shaper_init(qos_shaper_t* const shaper, amxd_object_t* const shaper_instance) {
-    int retval = -1;
-
-    when_null(shaper, exit);
-    when_null(shaper_instance, exit);
-    memset(shaper, 0, sizeof(qos_shaper_t));
-    shaper_instance->priv = (void*) shaper;
-    shaper->dm_object = shaper_instance;
-
-    retval = 0;
-
-exit:
-    return retval;
 }
 
 //! [snippet trans shaper]
@@ -174,114 +157,6 @@ int qos_shaper_deactivate(const qos_shaper_t* const shaper) {
 
     amxc_var_clean(&ret);
     amxc_var_delete(&data);
-    retval = 0;
-
-exit:
-    return retval;
-}
-
-int qos_shaper_new(qos_shaper_t** shaper, amxd_object_t* shaper_instance) {
-    int retval = -1;
-    when_null(shaper, exit);
-    when_null(shaper_instance, exit);
-    when_not_null(*shaper, exit);
-    when_not_null((qos_shaper_t*) shaper_instance->priv, exit);
-
-    *shaper = (qos_shaper_t*) calloc(1, sizeof(qos_shaper_t));
-    when_null(*shaper, exit);
-
-    retval = qos_shaper_init(*shaper, shaper_instance);
-    when_failed(retval, failed);
-
-exit:
-    return retval;
-
-failed:
-    qos_shaper_delete(shaper);
-    return retval;
-}
-
-int qos_shaper_deinit(qos_shaper_t* const shaper) {
-    int retval = -1;
-
-    when_null(shaper, exit);
-
-    if(shaper->dm_object) {
-        qos_node_t* node = (qos_node_t*) shaper->node;
-        if(node && node->dm_object) {
-            node->data.shaper = NULL;
-        }
-        shaper->dm_object->priv = NULL;
-        shaper->dm_object = NULL;
-    }
-
-    retval = 0;
-
-exit:
-    return retval;
-}
-
-int qos_shaper_delete(qos_shaper_t** shaper) {
-    int retval = -1;
-
-    when_null(shaper, exit);
-    when_null(*shaper, exit);
-
-    qos_shaper_deinit(*shaper);
-
-    free(*shaper);
-    *shaper = NULL;
-    retval = 0;
-
-exit:
-    return retval;
-}
-
-amxd_object_t* qos_shaper_get_dm_object(const qos_shaper_t* const shaper) {
-    amxd_object_t* object = NULL;
-
-    when_null(shaper, exit);
-    object = shaper->dm_object;
-
-exit:
-    return object;
-}
-
-qos_status_t qos_shaper_dm_get_status(const qos_shaper_t* const shaper) {
-    qos_status_t status = QOS_STATUS_DISABLED;
-    char* str_status = NULL;
-
-    when_null(shaper, exit);
-
-    str_status = amxd_object_get_value(cstring_t, shaper->dm_object, "Status", NULL);
-    when_str_empty(str_status, exit);
-
-    status = qos_status_from_string(str_status);
-    free(str_status);
-
-exit:
-    return status;
-}
-
-int qos_shaper_dm_set_status(const qos_shaper_t* const shaper, const qos_status_t status) {
-    int retval = -1;
-    const char* str_status = NULL;
-    amxd_object_t* object = NULL;
-    const char* param = "Status";
-    amxd_status_t amx_status = amxd_status_ok;
-
-    if(QOS_STATUS_LAST <= status) {
-        goto exit;
-    }
-
-    when_null(shaper, exit);
-    object = qos_shaper_get_dm_object(shaper);
-    when_null(object, exit);
-
-    str_status = qos_status_to_string(status);
-    amx_status = amxd_object_set_value(cstring_t, object, param, str_status);
-    when_failed(amx_status, exit);
-
     retval = 0;
 
 exit:

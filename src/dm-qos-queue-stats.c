@@ -72,7 +72,7 @@
 #include "dm-qos-queue-stats.h"
 #include "qos-assert.h"
 #include "qos-controller.h"
-#include "qos-queue-stats.h"
+#include <qosnode/qos-queue-stats.h>
 
 #include <stdio.h>
 

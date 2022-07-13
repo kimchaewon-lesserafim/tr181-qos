@@ -63,6 +63,7 @@
 #include "tr181-qos.h"
 #include "dm_tr181-qos.h"
 #include "qos-controller.h"
+#include <qosnode/qos-node-api.h>
 
 #include <debug/sahtrace.h>
 
@@ -117,6 +118,7 @@ int _qos_main(int reason,
         SAH_TRACEZ_WARNING(ME, "Starting TR-181 QoS Manager");
         qos.dm = dm;
         qos.parser = parser;
+        qos_node_api_init(qos.dm);
         retval = qos_controller_init();
         break;
     case 1:     // STOP

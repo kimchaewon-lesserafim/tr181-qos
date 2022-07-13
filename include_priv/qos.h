@@ -75,11 +75,12 @@ extern "C"
 #include <amxd/amxd_object.h>
 #include <amxm/amxm.h>
 
-#include <qos-queue.h>
-#include <qos-scheduler.h>
-#include <qos-shaper.h>
-#include <qos-classification.h>
-#include <qos-queue-stats.h>
+#include <qosnode/qos-queue.h>
+#include <qosnode/qos-scheduler.h>
+#include <qosnode/qos-shaper.h>
+#include <qosnode/qos-queue-stats.h>
+#include <qosnode/qos-node-api.h>
+#include "qos-classification.h"
 
 #define QOS_TR181_DEVICE_QOS_PATH "QoS"
 #define CONTROLLER "Controller"
@@ -98,27 +99,9 @@ typedef enum _qos_status {
     QOS_STATUS_LAST
 } qos_status_t;
 
-typedef enum __qos_scheduler_algorithm {
-    QOS_SCHEDULER_ALGORITHM_WFQ,
-    QOS_SCHEDULER_ALGORITHM_WRR,
-    QOS_SCHEDULER_ALGORITHM_SP,
-    QOS_SCHEDULER_ALGORITHM_LAST
-} qos_scheduler_algorithm_t;
-
-//include all status getters and setters
-int qos_queue_dm_set_status(const qos_queue_t* const queue, const qos_status_t status);
-qos_status_t qos_queue_dm_get_status(const qos_queue_t* const queue);
 int qos_classification_dm_set_status(const qos_classification_t* const classification, const qos_status_t status);
 qos_status_t qos_classification_dm_get_status(const qos_classification_t* const classification);
-int qos_scheduler_dm_set_status(const qos_scheduler_t* const scheduler, const qos_status_t status);
-qos_status_t qos_scheduler_dm_get_status(const qos_scheduler_t* const scheduler);
-int qos_shaper_dm_set_status(const qos_shaper_t* const shaper, const qos_status_t status);
-qos_status_t qos_shaper_dm_get_status(const qos_shaper_t* const shaper);
-int qos_queue_stats_dm_set_status(const qos_queue_stats_t* const queue_stats, const qos_status_t status);
-qos_status_t qos_queue_stats_dm_get_status(const qos_queue_stats_t* const queue_stats);
 
-qos_scheduler_algorithm_t qos_scheduler_dm_get_scheduler_algorithm(const qos_scheduler_t* const scheduler);
-qos_scheduler_algorithm_t qos_queue_dm_get_scheduler_algorithm(const qos_queue_t* const queue);
 
 int qos_new(qos_t** qos, amxd_object_t* const qos_instance);
 int qos_delete(qos_t** qos);
@@ -134,8 +117,13 @@ uint32_t qos_dm_get_max_queue_entries(const qos_t* const qos);
 
 const char* qos_status_to_string(const qos_status_t status);
 qos_status_t qos_status_from_string(const char* status);
-const char* qos_scheduler_algorithm_to_string(const qos_scheduler_algorithm_t algorithm);
-qos_scheduler_algorithm_t qos_scheduler_algorithm_from_string(const char* algorithm);
+
+int qos_queue_activate(const qos_queue_t* const queue);
+int qos_queue_deactivate(const qos_queue_t* const queue);
+int qos_shaper_activate(const qos_shaper_t* const shaper);
+int qos_shaper_deactivate(const qos_shaper_t* const shaper);
+int qos_scheduler_activate(const qos_scheduler_t* const scheduler);
+int qos_scheduler_deactivate(const qos_scheduler_t* const scheduler);
 
 #ifdef __cplusplus
 }
