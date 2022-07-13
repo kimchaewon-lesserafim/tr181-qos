@@ -127,12 +127,12 @@ int qos_scheduler_activate(const qos_scheduler_t* const scheduler) {
     retval = amxm_execute_function(scheduler_ctrl, MOD_QOS_CTRL, "activate-scheduler", data, &ret);
 
     if(retval == 0) {
-        qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ENABLED);
+        qos_scheduler_dm_set_status(scheduler, QOS_NODE_STATUS_ENABLED);
     } else {
         if(retval == -1) {
-            qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ERROR);
+            qos_scheduler_dm_set_status(scheduler, QOS_NODE_STATUS_ERROR);
         } else {
-            qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ERROR_MISCONFIGURED);
+            qos_scheduler_dm_set_status(scheduler, QOS_NODE_STATUS_ERROR_MISCONFIGURED);
         }
     }
 
@@ -159,12 +159,12 @@ int qos_scheduler_deactivate(const qos_scheduler_t* const scheduler) {
     retval = amxm_execute_function(scheduler_ctrl, MOD_QOS_CTRL, "deactivate-scheduler", data, &ret);
 
     if(retval == 0) {
-        qos_scheduler_dm_set_status(scheduler, QOS_STATUS_DISABLED);
+        qos_scheduler_dm_set_status(scheduler, QOS_NODE_STATUS_DISABLED);
     } else {
         if(retval == -1) {
-            qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ERROR);
+            qos_scheduler_dm_set_status(scheduler, QOS_NODE_STATUS_ERROR);
         } else {
-            qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ERROR_MISCONFIGURED);
+            qos_scheduler_dm_set_status(scheduler, QOS_NODE_STATUS_ERROR_MISCONFIGURED);
         }
     }
 
