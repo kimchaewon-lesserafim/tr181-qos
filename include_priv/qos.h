@@ -75,10 +75,11 @@ extern "C"
 #include <amxd/amxd_object.h>
 #include <amxm/amxm.h>
 
-#include <qosnode/qos-queue.h>
-#include <qosnode/qos-scheduler.h>
-#include <qosnode/qos-shaper.h>
-#include <qosnode/qos-queue-stats.h>
+#include <qoscommon/qos-queue.h>
+#include <qoscommon/qos-scheduler.h>
+#include <qoscommon/qos-shaper.h>
+#include <qoscommon/qos-queue-stats.h>
+#include <qoscommon/qos-type.h>
 #include <qosnode/qos-node-api.h>
 #include "qos-classification.h"
 
@@ -90,14 +91,6 @@ extern "C"
 typedef struct _qos {
     amxd_object_t* dm_object; /**< The data model object */
 } qos_t;
-
-typedef enum _qos_status {
-    QOS_STATUS_DISABLED,
-    QOS_STATUS_ENABLED,
-    QOS_STATUS_ERROR_MISCONFIGURED,
-    QOS_STATUS_ERROR,
-    QOS_STATUS_LAST
-} qos_status_t;
 
 int qos_classification_dm_set_status(const qos_classification_t* const classification, const qos_status_t status);
 qos_status_t qos_classification_dm_get_status(const qos_classification_t* const classification);
@@ -115,15 +108,14 @@ amxd_object_t* qos_get_dm_object(const qos_t* const qos);
 uint32_t qos_dm_get_max_classification_entries(const qos_t* const qos);
 uint32_t qos_dm_get_max_queue_entries(const qos_t* const qos);
 
-const char* qos_status_to_string(const qos_status_t status);
-qos_status_t qos_status_from_string(const char* status);
-
 int qos_queue_activate(const qos_queue_t* const queue);
 int qos_queue_deactivate(const qos_queue_t* const queue);
 int qos_shaper_activate(const qos_shaper_t* const shaper);
 int qos_shaper_deactivate(const qos_shaper_t* const shaper);
 int qos_scheduler_activate(const qos_scheduler_t* const scheduler);
 int qos_scheduler_deactivate(const qos_scheduler_t* const scheduler);
+int qos_queue_stats_activate(const qos_queue_stats_t* const queue_stats);
+int qos_queue_stats_deactivate(const qos_queue_stats_t* const queue_stats);
 
 #ifdef __cplusplus
 }

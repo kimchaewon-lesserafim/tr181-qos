@@ -63,10 +63,42 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <qosnode/qos-queue-stats.h>
+#include <qoscommon/qos-queue-stats.h>
+#include <qosnode/qos-node.h>
+
 #include "qos-assert.h"
 #include "qos-module-mngr.h"
-#include <qosnode/qos-node.h>
+
+int qos_queue_stats_activate(const qos_queue_stats_t* const queue_stats) {
+    int retval = -1;
+    qos_queue_t* queue;
+    amxd_object_t* queue_object;
+    const char* queue_path = NULL;
+
+    when_null(queue_stats, exit);
+    queue_path = qos_queue_stats_dm_get_queue(queue_stats);
+
+    when_null(queue_path, failed);
+    queue_object = qos_get_object(queue_path);
+    when_null(queue_object, failed);
+    queue = queue_object->priv;
+    when_null(queue, failed);
+
+    retval = qos_queue_stats_dm_set_status(queue_stats, QOS_STATUS_ENABLED);
+
+exit:
+    return retval;
+
+failed:
+    retval = qos_queue_stats_dm_set_status(queue_stats, QOS_STATUS_ERROR);
+    return retval;
+}
+
+int qos_queue_stats_deactivate(const qos_queue_stats_t* const queue_stats) {
+    int retval = -1;
+    retval = qos_queue_stats_dm_set_status(queue_stats, QOS_STATUS_DISABLED);
+    return retval;
+}
 
 amxd_object_t* qos_queue_stats_asked(amxd_object_t* object) {
     const bool enable = GET_BOOL(amxd_object_get_param_value(object, "Enable"), NULL);

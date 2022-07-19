@@ -64,11 +64,12 @@
 #include <string.h>
 #include <debug/sahtrace.h>
 
+#include <qoscommon/qos-shaper.h>
+#include <qosnode/qos-node.h>
+
 #include "qos.h"
-#include <qosnode/qos-shaper.h>
 #include "qos-assert.h"
 #include "qos-module-mngr.h"
-#include <qosnode/qos-node.h>
 
 static inline const char* qos_get_shaper_ctrl(const qos_shaper_t* const shaper) {
     if(!shaper) {
@@ -114,12 +115,12 @@ int qos_shaper_activate(const qos_shaper_t* const shaper) {
     retval = amxm_execute_function(shaper_ctrl, MOD_QOS_CTRL, "activate-shaper", data, &ret);
 
     if(retval == 0) {
-        qos_shaper_dm_set_status(shaper, QOS_NODE_STATUS_ENABLED);
+        qos_shaper_dm_set_status(shaper, QOS_STATUS_ENABLED);
     } else {
         if(retval == -1) {
-            qos_shaper_dm_set_status(shaper, QOS_NODE_STATUS_ERROR);
+            qos_shaper_dm_set_status(shaper, QOS_STATUS_ERROR);
         } else {
-            qos_shaper_dm_set_status(shaper, QOS_NODE_STATUS_ERROR_MISCONFIGURED);
+            qos_shaper_dm_set_status(shaper, QOS_STATUS_ERROR_MISCONFIGURED);
         }
     }
 
@@ -146,12 +147,12 @@ int qos_shaper_deactivate(const qos_shaper_t* const shaper) {
     retval = amxm_execute_function(shaper_ctrl, MOD_QOS_CTRL, "deactivate-shaper", data, &ret);
 
     if(retval == 0) {
-        qos_shaper_dm_set_status(shaper, QOS_NODE_STATUS_DISABLED);
+        qos_shaper_dm_set_status(shaper, QOS_STATUS_DISABLED);
     } else {
         if(retval == -1) {
-            qos_shaper_dm_set_status(shaper, QOS_NODE_STATUS_ERROR);
+            qos_shaper_dm_set_status(shaper, QOS_STATUS_ERROR);
         } else {
-            qos_shaper_dm_set_status(shaper, QOS_NODE_STATUS_ERROR_MISCONFIGURED);
+            qos_shaper_dm_set_status(shaper, QOS_STATUS_ERROR_MISCONFIGURED);
         }
     }
 

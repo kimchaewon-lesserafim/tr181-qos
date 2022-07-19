@@ -114,12 +114,12 @@ int qos_queue_activate(const qos_queue_t* const queue) {
     retval = amxm_execute_function(queue_ctrl, MOD_QOS_CTRL, "activate-queue", data, &ret);
 
     if(retval == 0) {
-        qos_queue_dm_set_status(queue, QOS_NODE_STATUS_ENABLED);
+        qos_queue_dm_set_status(queue, QOS_STATUS_ENABLED);
     } else {
         if(retval == -1) {
-            qos_queue_dm_set_status(queue, QOS_NODE_STATUS_ERROR);
+            qos_queue_dm_set_status(queue, QOS_STATUS_ERROR);
         } else {
-            qos_queue_dm_set_status(queue, QOS_NODE_STATUS_ERROR_MISCONFIGURED);
+            qos_queue_dm_set_status(queue, QOS_STATUS_ERROR_MISCONFIGURED);
         }
     }
 
@@ -146,12 +146,12 @@ int qos_queue_deactivate(const qos_queue_t* const queue) {
     retval = amxm_execute_function(queue_ctrl, MOD_QOS_CTRL, "deactivate-queue", data, &ret);
 
     if(retval == 0) {
-        qos_queue_dm_set_status(queue, QOS_NODE_STATUS_DISABLED);
+        qos_queue_dm_set_status(queue, QOS_STATUS_DISABLED);
     } else {
         if(retval == -1) {
-            qos_queue_dm_set_status(queue, QOS_NODE_STATUS_ERROR);
+            qos_queue_dm_set_status(queue, QOS_STATUS_ERROR);
         } else {
-            qos_queue_dm_set_status(queue, QOS_NODE_STATUS_ERROR_MISCONFIGURED);
+            qos_queue_dm_set_status(queue, QOS_STATUS_ERROR_MISCONFIGURED);
         }
     }
 

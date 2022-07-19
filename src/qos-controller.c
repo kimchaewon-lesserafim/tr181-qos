@@ -60,19 +60,20 @@
 **
 ****************************************************************************/
 
-#include "tr181-qos.h"
-#include "qos-controller.h"
-#include "qos-assert.h"
-#include "qos.h"
-#include <qosnode/qos-queue.h>
-#include "qos-classification.h"
+#include <qoscommon/qos-queue.h>
+#include <qoscommon/qos-queue-stats.h>
 #include <qosnode/qos-node.h>
-#include <qosnode/qos-queue-stats.h>
 
 #include <stdio.h>
 #include <stdlib.h>
 
 #include <debug/sahtrace.h>
+
+#include "tr181-qos.h"
+#include "qos-controller.h"
+#include "qos-assert.h"
+#include "qos.h"
+#include "qos-classification.h"
 
 #define ME "ctrl"
 
@@ -119,7 +120,7 @@ int qos_controller_init(void) {
     qos_t* qos = NULL;
 
     retval = qos_firewall_init();
-    retval = 0; //TODO: remove when qos_firewall_init checks on IPv6.
+    retval = (retval ? 0 : retval); //TODO: remove when qos_firewall_init checks on IPv6.
 
     if(retval) {
         SAH_TRACEZ_ERROR(ME, "Failed to initialize firewall");
@@ -206,7 +207,7 @@ int qos_controller_dm_queue_changed(amxd_object_t* queue_instance) {
         qos_queue_deactivate(queue);
         qos_queue_activate(queue);
     } else {
-        if(qos_queue_dm_get_status(queue) != QOS_NODE_STATUS_DISABLED) {
+        if(qos_queue_dm_get_status(queue) != QOS_STATUS_DISABLED) {
             qos_queue_deactivate(queue);
         }
     }
@@ -264,7 +265,7 @@ int qos_controller_dm_shaper_changed(amxd_object_t* shaper_instance) {
         qos_shaper_deactivate(shaper);
         qos_shaper_activate(shaper);
     } else {
-        if(qos_shaper_dm_get_status(shaper) != QOS_NODE_STATUS_DISABLED) {
+        if(qos_shaper_dm_get_status(shaper) != QOS_STATUS_DISABLED) {
             qos_shaper_deactivate(shaper);
         }
     }
@@ -316,7 +317,7 @@ int qos_controller_dm_scheduler_changed(amxd_object_t* scheduler_instance) {
     when_null(scheduler, exit);
 
     if(!qos_scheduler_dm_get_enable(scheduler)) {
-        if(qos_scheduler_dm_get_status(scheduler) != QOS_NODE_STATUS_DISABLED) {
+        if(qos_scheduler_dm_get_status(scheduler) != QOS_STATUS_DISABLED) {
             qos_scheduler_deactivate(scheduler);
         }
     } else {
@@ -446,7 +447,7 @@ int qos_controller_dm_queue_stats_changed(amxd_object_t* queue_stats_instance) {
         qos_queue_stats_deactivate(stats);
         qos_queue_stats_activate(stats);
     } else {
-        if(qos_queue_stats_dm_get_status(stats) != QOS_NODE_STATUS_DISABLED) {
+        if(qos_queue_stats_dm_get_status(stats) != QOS_STATUS_DISABLED) {
             qos_queue_stats_deactivate(stats);
         }
     }

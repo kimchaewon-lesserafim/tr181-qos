@@ -68,13 +68,12 @@
 
 #include <amxd/amxd_action.h>
 
+#include <qoscommon/qos-queue-stats.h>
+
 #include "tr181-qos.h"
 #include "dm-qos-queue-stats.h"
 #include "qos-assert.h"
 #include "qos-controller.h"
-#include <qosnode/qos-queue-stats.h>
-
-#include <stdio.h>
 
 
 void _dm_qos_queue_stats_evt_instance_added(const char* const event_name UNUSED,

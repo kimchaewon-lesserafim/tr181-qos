@@ -68,14 +68,14 @@
 #include <amxp/amxp.h>
 #include <amxd/amxd_action.h>
 
+#include <qosnode/qos-node.h>
+#include <qoscommon/qos-queue.h>
+#include <qoscommon/qos-queue-stats.h>
+#include <qoscommon/qos-shaper.h>
+
 #include "tr181-qos.h"
 #include "qos.h"
 #include "qos-assert.h"
-#include <qosnode/qos-node.h>
-
-#include <qosnode/qos-queue.h>
-#include <qosnode/qos-queue-stats.h>
-#include <qosnode/qos-shaper.h>
 #include "qos-module-mngr.h"
 
 #include "dm-qos-node.h"
