@@ -1,5 +1,5 @@
 variables:
-  BUILD_DEPS: libamxc libamxo libamxp libamxd libamxm sah-lib-sahtrace-dev libfwrules libfwinterface libiptc-dev libxtables-dev:i386 libip6tc-dev:i386 libip4tc-dev:i386 libxtables-dev libip6tc-dev libip4tc-dev libqosnode
+  BUILD_DEPS: libamxc libamxo libamxp libamxd libamxm sah-lib-sahtrace-dev libfwrules libfwinterface libiptc-dev libxtables-dev:i386 libip6tc-dev:i386 libip4tc-dev:i386 libxtables-dev libip6tc-dev libip4tc-dev libqosnode libqoscommon
   BUILD_TARGET: tr181-qos
   PC_GPLUSPLUS: "off"
 
