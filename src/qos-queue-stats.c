@@ -110,7 +110,7 @@ amxd_object_t* qos_queue_stats_asked(amxd_object_t* object) {
     const char* queue_path = NULL;
     qos_queue_t* queue;
     amxd_object_t* queue_object;
-    amxc_var_t* data = NULL;
+    amxc_var_t data;
     amxc_var_t ret;
     const char* queue_ctrl = NULL;
     uint32_t outpackets;
@@ -118,8 +118,10 @@ amxd_object_t* qos_queue_stats_asked(amxd_object_t* object) {
     uint32_t droppedpackets;
     uint32_t droppedbytes;
     int32_t retval = -1;
+    char* path = NULL;
 
-    amxc_var_init(&ret);
+    when_failed(amxc_var_init(&ret), failed);
+    when_failed(amxc_var_init(&data), failed);
 
     if(!enable) {
         goto exit;
@@ -129,12 +131,16 @@ amxd_object_t* qos_queue_stats_asked(amxd_object_t* object) {
     queue_object = qos_get_object(queue_path);
     when_null(queue_object, failed);
     queue = queue_object->priv;
+
     when_null(queue, failed);
+    when_null(queue->node, failed);
 
     queue_ctrl = qos_queue_dm_get_queue_ctrl(queue);
 
-    data = qos_module_build_named_variant("queue", queue->dm_object);
-    retval = amxm_execute_function(queue_ctrl, MOD_QOS_CTRL, "retrieve-stats", data, &ret);
+    path = amxd_object_get_path(queue->node->dm_object, 0);
+    amxc_var_set_cstring_t(&data, path);
+
+    retval = amxm_execute_function(queue_ctrl, MOD_QOS_CTRL, "retrieve-stats", &data, &ret);
     when_failed(retval, failed);
     outpackets = GETP_UINT32(&ret, "txpackets");
     outbytes = GETP_UINT32(&ret, "txbytes");
@@ -148,13 +154,15 @@ amxd_object_t* qos_queue_stats_asked(amxd_object_t* object) {
 
 
 exit:
-    amxc_var_delete(&data);
+    free(path);
+    amxc_var_clean(&data);
     amxc_var_clean(&ret);
     return object;
 
 failed:
     amxc_var_set(cstring_t, &status->value, "Error");
-    amxc_var_delete(&data);
+    free(path);
+    amxc_var_clean(&data);
     amxc_var_clean(&ret);
     return object;
 }
