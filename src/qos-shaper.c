@@ -78,41 +78,24 @@ static inline const char* qos_get_shaper_ctrl(const qos_shaper_t* const shaper) 
     return amxc_var_constcast(cstring_t, amxd_object_get_param_value(shaper->dm_object, CONTROLLER));
 }
 
-//! [snippet trans shaper]
-static amxc_var_t* qos_build_shaper_data_struct(const qos_shaper_t* const shaper) {
-    amxc_var_t* var = NULL;
-    qos_node_t* node = NULL;
-
-    when_null(shaper, exit);
-    var = qos_module_build_named_variant("shaper", shaper->dm_object);
-
-    //only one scheduler can be child or parent from a shaper
-    node = qos_node_find_parent_by_type(shaper->node, QOS_NODE_TYPE_SCHEDULER);
-    if(!node) {
-        node = qos_node_find_child_by_type(shaper->node, QOS_NODE_TYPE_SCHEDULER);
-    }
-
-    when_null(node, exit);
-    var = qos_module_build_named_variant_append("scheduler", node->data.scheduler->dm_object, var);
-
-exit:
-    return var;
-}
-//! [snippet trans shaper]
-
 int qos_shaper_activate(const qos_shaper_t* const shaper) {
     int retval = -1;
-    amxc_var_t* data = NULL;
+    amxc_var_t data;
     amxc_var_t ret;
     const char* shaper_ctrl = NULL;
+    char* path;
 
     when_null(shaper, exit);
+    when_null(shaper->node, exit);
     when_failed(amxc_var_init(&ret), exit);
+    when_failed(amxc_var_init(&data), exit);
 
     shaper_ctrl = qos_get_shaper_ctrl(shaper);
-    data = qos_build_shaper_data_struct(shaper);
 
-    retval = amxm_execute_function(shaper_ctrl, MOD_QOS_CTRL, "activate-shaper", data, &ret);
+    path = amxd_object_get_path(shaper->node->dm_object, 0);
+    amxc_var_set_cstring_t(&data, path);
+
+    retval = amxm_execute_function(shaper_ctrl, MOD_QOS_CTRL, "activate-shaper", &data, &ret);
 
     if(retval == 0) {
         qos_shaper_dm_set_status(shaper, QOS_STATUS_ENABLED);
@@ -124,8 +107,9 @@ int qos_shaper_activate(const qos_shaper_t* const shaper) {
         }
     }
 
+    free(path);
     amxc_var_clean(&ret);
-    amxc_var_delete(&data);
+    amxc_var_clean(&data);
     retval = 0;
 
 exit:
@@ -134,17 +118,22 @@ exit:
 
 int qos_shaper_deactivate(const qos_shaper_t* const shaper) {
     int retval = -1;
-    amxc_var_t* data = NULL;
+    amxc_var_t data;
     amxc_var_t ret;
     const char* shaper_ctrl = NULL;
+    char* path;
 
     when_null(shaper, exit);
+    when_null(shaper->node, exit);
     when_failed(amxc_var_init(&ret), exit);
+    when_failed(amxc_var_init(&data), exit);
 
     shaper_ctrl = qos_get_shaper_ctrl(shaper);
-    data = qos_build_shaper_data_struct(shaper);
 
-    retval = amxm_execute_function(shaper_ctrl, MOD_QOS_CTRL, "deactivate-shaper", data, &ret);
+    path = amxd_object_get_path(shaper->node->dm_object, 0);
+    amxc_var_set_cstring_t(&data, path);
+
+    retval = amxm_execute_function(shaper_ctrl, MOD_QOS_CTRL, "deactivate-shaper", &data, &ret);
 
     if(retval == 0) {
         qos_shaper_dm_set_status(shaper, QOS_STATUS_DISABLED);
@@ -156,8 +145,9 @@ int qos_shaper_deactivate(const qos_shaper_t* const shaper) {
         }
     }
 
+    free(path);
     amxc_var_clean(&ret);
-    amxc_var_delete(&data);
+    amxc_var_clean(&data);
     retval = 0;
 
 exit:
