@@ -76,42 +76,24 @@ static inline const char* qos_get_queue_ctrl(const qos_queue_t* const queue) {
     return amxc_var_constcast(cstring_t, amxd_object_get_param_value(queue->dm_object, CONTROLLER));
 }
 
-static amxc_var_t* qos_build_queue_data_struct(const qos_queue_t* const queue) {
-    amxc_var_t* data = NULL;
-    qos_node_t* node = NULL;
-
-    when_null(queue, exit);
-
-    data = qos_module_build_named_variant("queue", queue->dm_object);
-
-    //Do we have a scheduler attached to the queue?
-    node = qos_node_find_parent_by_type(queue->node, QOS_NODE_TYPE_SCHEDULER);
-    if(node) {
-        data = qos_module_build_named_variant_append("scheduler", node->data.scheduler->dm_object, data);
-    }
-
-    node = qos_node_find_parent_by_type(queue->node, QOS_NODE_TYPE_QUEUE);
-    if(node) {
-        data = qos_module_build_named_variant_append("queue_parent", node->data.queue->dm_object, data);
-    }
-
-exit:
-    return data;
-}
-
 int qos_queue_activate(const qos_queue_t* const queue) {
     int retval = -1;
-    amxc_var_t* data = NULL;
+    amxc_var_t data;
     amxc_var_t ret;
     const char* queue_ctrl = NULL;
+    char* path;
 
     when_null(queue, exit);
+    when_null(queue->node, exit);
     when_failed(amxc_var_init(&ret), exit);
+    when_failed(amxc_var_init(&data), exit);
 
     queue_ctrl = qos_get_queue_ctrl(queue);
-    data = qos_build_queue_data_struct(queue);
 
-    retval = amxm_execute_function(queue_ctrl, MOD_QOS_CTRL, "activate-queue", data, &ret);
+    path = amxd_object_get_path(queue->node->dm_object, 0);
+    amxc_var_set_cstring_t(&data, path);
+
+    retval = amxm_execute_function(queue_ctrl, MOD_QOS_CTRL, "activate-queue", &data, &ret);
 
     if(retval == 0) {
         qos_queue_dm_set_status(queue, QOS_STATUS_ENABLED);
@@ -123,8 +105,9 @@ int qos_queue_activate(const qos_queue_t* const queue) {
         }
     }
 
+    free(path);
     amxc_var_clean(&ret);
-    amxc_var_delete(&data);
+    amxc_var_clean(&data);
     retval = 0;
 
 exit:
@@ -133,17 +116,22 @@ exit:
 
 int qos_queue_deactivate(const qos_queue_t* const queue) {
     int retval = -1;
-    amxc_var_t* data = NULL;
+    amxc_var_t data;
     amxc_var_t ret;
     const char* queue_ctrl = NULL;
+    char* path;
 
     when_null(queue, exit);
+    when_null(queue->node, exit);
     when_failed(amxc_var_init(&ret), exit);
+    when_failed(amxc_var_init(&data), exit);
 
     queue_ctrl = qos_get_queue_ctrl(queue);
-    data = qos_build_queue_data_struct(queue);
 
-    retval = amxm_execute_function(queue_ctrl, MOD_QOS_CTRL, "deactivate-queue", data, &ret);
+    path = amxd_object_get_path(queue->node->dm_object, 0);
+    amxc_var_set_cstring_t(&data, path);
+
+    retval = amxm_execute_function(queue_ctrl, MOD_QOS_CTRL, "deactivate-queue", &data, &ret);
 
     if(retval == 0) {
         qos_queue_dm_set_status(queue, QOS_STATUS_DISABLED);
@@ -155,8 +143,9 @@ int qos_queue_deactivate(const qos_queue_t* const queue) {
         }
     }
 
+    free(path);
     amxc_var_clean(&ret);
-    amxc_var_delete(&data);
+    amxc_var_clean(&data);
     retval = 0;
 
 exit:
