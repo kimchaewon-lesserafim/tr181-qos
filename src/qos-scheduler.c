@@ -78,53 +78,24 @@ static inline const char* qos_get_scheduler_ctrl(const qos_scheduler_t* const sc
     return amxc_var_constcast(cstring_t, amxd_object_get_param_value(scheduler->dm_object, CONTROLLER));
 }
 
-static amxc_var_t* qos_build_scheduler_data_struct(const qos_scheduler_t* const scheduler) {
-
-    int retval = -1;
-    amxc_var_t* var = NULL;
-    amxd_object_t* queue_object;
-    const char* default_queue = NULL;
-    const char* queue_path = QOS_TR181_DEVICE_QOS_QUEUE_INSTANCE;
-    bool append_queue_path = false;
-    amxc_string_t name_path;
-
-    when_null(scheduler, exit);
-    var = qos_module_build_named_variant("scheduler", scheduler->dm_object);
-
-    default_queue = qos_scheduler_dm_get_default_queue(scheduler);
-    when_str_empty(default_queue, exit);
-
-    append_queue_path = strncmp(default_queue, queue_path, strlen(queue_path));
-
-    retval = amxc_string_init(&name_path, 128);
-    when_failed(retval, exit);
-
-    retval = amxc_string_appendf(&name_path, "%s%s", (append_queue_path ? queue_path : ""), default_queue);
-    when_failed(retval, exit);
-
-    queue_object = qos_get_object(amxc_string_get(&name_path, 0));
-    amxc_string_clean(&name_path);
-    when_null(queue_object, exit);
-
-    qos_module_build_named_variant_append("default_queue", queue_object, var);
-
-exit:
-    return var;
-}
-
 int qos_scheduler_activate(const qos_scheduler_t* const scheduler) {
     int retval = -1;
-    amxc_var_t* data = NULL;
+    amxc_var_t data;
     amxc_var_t ret;
     const char* scheduler_ctrl = NULL;
+    char* path;
 
     when_null(scheduler, exit);
+    when_null(scheduler->node, exit);
     when_failed(amxc_var_init(&ret), exit);
+    when_failed(amxc_var_init(&data), exit);
 
     scheduler_ctrl = qos_get_scheduler_ctrl(scheduler);
-    data = qos_build_scheduler_data_struct(scheduler);
 
-    retval = amxm_execute_function(scheduler_ctrl, MOD_QOS_CTRL, "activate-scheduler", data, &ret);
+    path = amxd_object_get_path(scheduler->node->dm_object, 0);
+    amxc_var_set_cstring_t(&data, path);
+
+    retval = amxm_execute_function(scheduler_ctrl, MOD_QOS_CTRL, "activate-scheduler", &data, &ret);
 
     if(retval == 0) {
         qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ENABLED);
@@ -136,8 +107,9 @@ int qos_scheduler_activate(const qos_scheduler_t* const scheduler) {
         }
     }
 
+    free(path);
     amxc_var_clean(&ret);
-    amxc_var_delete(&data);
+    amxc_var_clean(&data);
     retval = 0;
 
 exit:
@@ -146,17 +118,22 @@ exit:
 
 int qos_scheduler_deactivate(const qos_scheduler_t* const scheduler) {
     int retval = -1;
-    amxc_var_t* data = NULL;
+    amxc_var_t data;
     amxc_var_t ret;
     const char* scheduler_ctrl = NULL;
+    char* path;
 
     when_null(scheduler, exit);
+    when_null(scheduler->node, exit);
     when_failed(amxc_var_init(&ret), exit);
+    when_failed(amxc_var_init(&data), exit);
 
     scheduler_ctrl = qos_get_scheduler_ctrl(scheduler);
-    data = qos_build_scheduler_data_struct(scheduler);
 
-    retval = amxm_execute_function(scheduler_ctrl, MOD_QOS_CTRL, "deactivate-scheduler", data, &ret);
+    path = amxd_object_get_path(scheduler->node->dm_object, 0);
+    amxc_var_set_cstring_t(&data, path);
+
+    retval = amxm_execute_function(scheduler_ctrl, MOD_QOS_CTRL, "deactivate-scheduler", &data, &ret);
 
     if(retval == 0) {
         qos_scheduler_dm_set_status(scheduler, QOS_STATUS_DISABLED);
@@ -168,8 +145,9 @@ int qos_scheduler_deactivate(const qos_scheduler_t* const scheduler) {
         }
     }
 
+    free(path);
     amxc_var_clean(&ret);
-    amxc_var_delete(&data);
+    amxc_var_clean(&data);
     retval = 0;
 
 exit:
