@@ -88,7 +88,7 @@ static int qos_add_node_to_list(amxc_var_t* params, amxd_object_t* list) {
     amxc_var_add_key(amxc_htable_t, &args, "parameters", amxc_var_constcast(amxc_htable_t, params));
 
     status = amxd_action_object_add_inst(list, NULL, action_object_add_inst, &args, &ret, NULL);
-    if(status == amxd_status_ok) {
+    if((status == amxd_status_ok) || (status == amxd_status_duplicate)) {
         retval = 0;
     }
 
