@@ -80,7 +80,7 @@
 #include "test_qos.h"
 #include "tr181-qos.h"
 #include "qos.h"
-#include "qos-queue.h"
+#include <qoscommon/qos-queue.h>
 #include "qos-controller.h"
 
 #define MOD_DM_MNGR "dm-mngr"

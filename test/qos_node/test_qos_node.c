@@ -81,8 +81,8 @@
 
 #include "test_qos_node.h"
 #include "tr181-qos.h"
-#include "qos-queue.h"
-#include "qos-node.h"
+#include <qoscommon/qos-queue.h>
+#include <qosnode/qos-node.h>
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;

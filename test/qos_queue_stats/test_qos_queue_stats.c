@@ -81,7 +81,7 @@
 
 #include "test_qos_queue_stats.h"
 #include "tr181-qos.h"
-#include "qos-queue-stats.h"
+#include <qoscommon/qos-queue-stats.h>
 #include "dm-qos-queue-stats.h"
 #include "qos.h"
 

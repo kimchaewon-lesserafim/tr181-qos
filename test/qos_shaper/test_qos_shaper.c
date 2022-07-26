@@ -81,7 +81,7 @@
 
 #include "test_qos_shaper.h"
 #include "tr181-qos.h"
-#include "qos-shaper.h"
+#include <qoscommon/qos-shaper.h>
 #include "qos.h"
 
 static amxd_dm_t dm;

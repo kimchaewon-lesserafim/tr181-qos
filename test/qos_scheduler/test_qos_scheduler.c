@@ -80,7 +80,7 @@
 
 #include "test_qos_scheduler.h"
 #include "tr181-qos.h"
-#include "qos-scheduler.h"
+#include <qoscommon/qos-scheduler.h>
 #include "dm-qos-scheduler.h"
 
 static amxd_dm_t dm;
