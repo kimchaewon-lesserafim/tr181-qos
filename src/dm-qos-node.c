@@ -86,6 +86,7 @@ static int qos_add_node_to_list(amxc_var_t* params, amxd_object_t* list) {
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
 
     amxc_var_add_key(amxc_htable_t, &args, "parameters", amxc_var_constcast(amxc_htable_t, params));
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_protected);
 
     status = amxd_action_object_add_inst(list, NULL, action_object_add_inst, &args, &ret, NULL);
     if((status == amxd_status_ok) || (status == amxd_status_duplicate)) {
