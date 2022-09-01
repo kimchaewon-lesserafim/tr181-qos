@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.1.0 - 2022-09-01(10:07:51 +0000)
+
+### New
+
+- - [prpl][qos] Integrate new TR-181 parameters for Device.QoS v2.16
+
 ## Release v2.0.1 - 2022-08-19(14:28:29 +0000)
 
 ## Release v2.0.0 - 2022-08-03(08:38:34 +0000)

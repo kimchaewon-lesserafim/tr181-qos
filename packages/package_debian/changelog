@@ -1,3 +1,9 @@
+tr181-qos (2.1.0) unstable; urgency=medium
+
+  * - [prpl][qos] Integrate new TR-181 parameters for Device.QoS v2.16
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 01 Sep 2022 10:07:52 +0000
+
 tr181-qos (2.0.1) unstable; urgency=medium
 
 
