@@ -24,6 +24,7 @@ include "../../odl/tr181-qos_definition.odl";
             parameter REDThreshold = 5;
             parameter REDPercentage = 10;
             parameter ShapingRate = 20;
+            parameter AssuredRate = 20;
             parameter ShapingBurstSize = 128;
         }
         instance add (2,"test_queue2") {

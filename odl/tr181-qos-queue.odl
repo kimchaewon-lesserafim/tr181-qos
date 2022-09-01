@@ -289,6 +289,22 @@
         }
 
         /**
+            Minimum rate to shape this queue's traffic to.
+
+            If <= 100, in percent of the rate of the highest rate-constrained
+            layer over which the packet will travel on egress.
+
+            If > 100, in bits per second.
+
+            A value of -1 indicates no shaping.
+
+            @version 2.16
+        */
+        %persistent int32 AssuredRate {
+            default -1;
+        }
+
+        /**
             If the Queue is active, the CurrentAssuredRate must reflect the
             actual configured AssuredRate, in bits per second. -1 means no rate
             due to do Queue not active.

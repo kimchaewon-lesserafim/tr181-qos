@@ -100,28 +100,33 @@ int qos_queue_stats_deactivate(const qos_queue_stats_t* const queue_stats) {
     return retval;
 }
 
+void qos_queue_stats_update_stats(amxd_object_t* queue_stats, amxc_var_t* stats) {
+    amxd_param_t* OutputPackets = amxd_object_get_param_def(queue_stats, "OutputPackets");
+    amxd_param_t* OutputBytes = amxd_object_get_param_def(queue_stats, "OutputBytes");
+    amxd_param_t* DroppedPackets = amxd_object_get_param_def(queue_stats, "DroppedPackets");
+    amxd_param_t* DroppedBytes = amxd_object_get_param_def(queue_stats, "DroppedBytes");
+
+    amxc_var_set(uint32_t, &OutputPackets->value, GETP_UINT32(stats, "TxPackets"));
+    amxc_var_set(uint32_t, &OutputBytes->value, GETP_UINT32(stats, "TxBytes"));
+    amxc_var_set(uint32_t, &DroppedPackets->value, GETP_UINT32(stats, "DroppedPackets"));
+    amxc_var_set(uint32_t, &DroppedBytes->value, GETP_UINT32(stats, "DroppedBytes"));
+}
+
 amxd_object_t* qos_queue_stats_asked(amxd_object_t* object) {
     const bool enable = GET_BOOL(amxd_object_get_param_value(object, "Enable"), NULL);
     amxd_param_t* status = amxd_object_get_param_def(object, "Status");
-    amxd_param_t* OutputPackets = amxd_object_get_param_def(object, "OutputPackets");
-    amxd_param_t* OutputBytes = amxd_object_get_param_def(object, "OutputBytes");
-    amxd_param_t* DroppedPackets = amxd_object_get_param_def(object, "DroppedPackets");
-    amxd_param_t* DroppedBytes = amxd_object_get_param_def(object, "DroppedBytes");
     const char* queue_path = NULL;
     qos_queue_t* queue;
     amxd_object_t* queue_object;
     amxc_var_t data;
     amxc_var_t ret;
     const char* queue_ctrl = NULL;
-    uint32_t outpackets;
-    uint32_t outbytes;
-    uint32_t droppedpackets;
-    uint32_t droppedbytes;
     int32_t retval = -1;
     char* path = NULL;
 
     when_failed(amxc_var_init(&ret), failed);
     when_failed(amxc_var_init(&data), failed);
+    when_null(object, exit);
 
     if(!enable) {
         goto exit;
@@ -142,16 +147,8 @@ amxd_object_t* qos_queue_stats_asked(amxd_object_t* object) {
 
     retval = amxm_execute_function(queue_ctrl, MOD_QOS_CTRL, "retrieve-stats", &data, &ret);
     when_failed(retval, failed);
-    outpackets = GETP_UINT32(&ret, "txpackets");
-    outbytes = GETP_UINT32(&ret, "txbytes");
-    droppedpackets = GETP_UINT32(&ret, "droppedpackets");
-    droppedbytes = GETP_UINT32(&ret, "droppedbytes");
     amxc_var_set(cstring_t, &status->value, "Enabled");
-    amxc_var_set(uint32_t, &OutputPackets->value, outpackets);
-    amxc_var_set(uint32_t, &OutputBytes->value, outbytes);
-    amxc_var_set(uint32_t, &DroppedPackets->value, droppedpackets);
-    amxc_var_set(uint32_t, &DroppedBytes->value, droppedbytes);
-
+    qos_queue_stats_update_stats(object, &ret);
 
 exit:
     free(path);

@@ -73,6 +73,7 @@ int main(void) {
         cmocka_unit_test(test_qos_queue_init_deinit),
         cmocka_unit_test(test_dm_qos_queue_evt_instance_added),
         cmocka_unit_test(test_dm_qos_queue_evt_instance_changed),
+        cmocka_unit_test(test_dm_qos_queue_action_on_read),
         cmocka_unit_test(test_dm_qos_queue_action_on_destroy),
         cmocka_unit_test(test_qos_queue_get_dm_object),
         cmocka_unit_test(test_qos_queue_dm_get_enable),
@@ -90,7 +91,9 @@ int main(void) {
         cmocka_unit_test(test_qos_queue_dm_get_red_percentage),
         cmocka_unit_test(test_qos_queue_dm_get_scheduler_algorithm),
         cmocka_unit_test(test_qos_queue_dm_get_shaping_rate),
+        cmocka_unit_test(test_qos_queue_dm_get_assured_rate),
         cmocka_unit_test(test_qos_queue_dm_get_shaping_burst_size),
+        cmocka_unit_test(test_qos_queue_update_stats),
     };
     return cmocka_run_group_tests(tests, test_qos_queue_setup, test_qos_queue_teardown);
 }

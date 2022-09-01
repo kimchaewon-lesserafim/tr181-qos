@@ -71,6 +71,7 @@ void test_qos_queue_init_deinit(void** state);
 
 void test_dm_qos_queue_evt_instance_added(void** state);
 void test_dm_qos_queue_evt_instance_changed(void** state);
+void test_dm_qos_queue_action_on_read(void** state);
 void test_dm_qos_queue_action_on_destroy(void** state);
 
 void test_qos_queue_get_dm_object(void** state);
@@ -93,6 +94,9 @@ void test_qos_queue_dm_get_red_threshold(void** state);
 void test_qos_queue_dm_get_red_percentage(void** state);
 void test_qos_queue_dm_get_scheduler_algorithm(void** state);
 void test_qos_queue_dm_get_shaping_rate(void** state);
+void test_qos_queue_dm_get_assured_rate(void** state);
 void test_qos_queue_dm_get_shaping_burst_size(void** state);
+
+void test_qos_queue_update_stats(void** state);
 
 #endif // __TEST_QOS_QUEUE_H__

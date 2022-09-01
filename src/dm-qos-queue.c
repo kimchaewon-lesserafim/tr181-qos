@@ -153,3 +153,29 @@ exit:
     return status;
 }
 //! [snippet actions queue impl]
+
+amxd_status_t _dm_qos_queue_action_on_read(amxd_object_t* const queue_object,
+                                           amxd_param_t* const param,
+                                           amxd_action_t reason,
+                                           const amxc_var_t* const args,
+                                           amxc_var_t* const action_retval,
+                                           void* priv) {
+
+    amxd_status_t status = amxd_status_ok;
+    if(reason != action_object_read) {
+        status = amxd_status_function_not_implemented;
+        goto exit;
+    }
+
+    amxd_object_t* updated_stats = qos_queue_asked(queue_object);
+
+    status = amxd_action_object_read(updated_stats,
+                                     param,
+                                     reason,
+                                     args,
+                                     action_retval,
+                                     priv);
+
+exit:
+    return status;
+}

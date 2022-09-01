@@ -152,3 +152,43 @@ exit:
     return retval;
 }
 
+void qos_queue_update_stats(amxd_object_t* queue, amxc_var_t* stats) {
+    amxd_param_t* CurrentShapingRate = amxd_object_get_param_def(queue, "CurrentShapingRate");
+    amxd_param_t* CurrentAssuredRate = amxd_object_get_param_def(queue, "CurrentAssuredRate");
+
+    amxc_var_set(int32_t, &CurrentShapingRate->value, ((stats) ? GETP_INT32(stats, "CurrentShapingRate") : -1));
+    amxc_var_set(int32_t, &CurrentAssuredRate->value, ((stats) ? GETP_INT32(stats, "CurrentAssuredRate") : -1));
+}
+
+amxd_object_t* qos_queue_asked(amxd_object_t* object) {
+    qos_queue_t* queue;
+    amxc_var_t data, ret;
+    int32_t retval = -1;
+    char* path = NULL;
+
+    when_failed(amxc_var_init(&ret), exit);
+    when_failed(amxc_var_init(&data), exit);
+    when_null(object, exit);
+
+    queue = object->priv;
+    when_null(queue, exit);
+    when_null(queue->node, exit);
+
+    if(!qos_queue_dm_get_enable(queue)) {
+        qos_queue_update_stats(object, NULL);
+        goto exit;
+    }
+
+    path = amxd_object_get_path(queue->node->dm_object, 0);
+    amxc_var_set_cstring_t(&data, path);
+
+    retval = amxm_execute_function(qos_queue_dm_get_queue_ctrl(queue), MOD_QOS_CTRL, "retrieve-queue-stats", &data, &ret);
+    when_failed(retval, exit);
+    qos_queue_update_stats(object, &ret);
+
+exit:
+    free(path);
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+    return object;
+}

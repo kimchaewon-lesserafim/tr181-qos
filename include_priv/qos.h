@@ -117,6 +117,9 @@ int qos_scheduler_deactivate(const qos_scheduler_t* const scheduler);
 int qos_queue_stats_activate(const qos_queue_stats_t* const queue_stats);
 int qos_queue_stats_deactivate(const qos_queue_stats_t* const queue_stats);
 amxd_object_t* qos_queue_stats_asked(amxd_object_t* object);
+void qos_queue_stats_update_stats(amxd_object_t* object, amxc_var_t* stats);
+amxd_object_t* qos_queue_asked(amxd_object_t* object);
+void qos_queue_update_stats(amxd_object_t* object, amxc_var_t* stats);
 
 #ifdef __cplusplus
 }

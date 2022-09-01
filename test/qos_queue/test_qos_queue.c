@@ -69,6 +69,7 @@
 #include <amxp/amxp.h>
 
 #include <amxd/amxd_dm.h>
+#include <amxd/amxd_action.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_transaction.h>
 #include <amxd/amxd_object_event.h>
@@ -120,6 +121,8 @@ int test_qos_queue_setup(UNUSED void** state) {
                                             AMXO_FUNC(_dm_qos_queue_evt_instance_added)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "dm_qos_queue_evt_instance_changed",
                                             AMXO_FUNC(_dm_qos_queue_evt_instance_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "dm_qos_queue_action_on_read",
+                                            AMXO_FUNC(_dm_qos_queue_action_on_read)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "dm_qos_queue_action_on_destroy",
                                             AMXO_FUNC(_dm_qos_queue_action_on_destroy)), 0);
 
@@ -243,6 +246,25 @@ void test_dm_qos_queue_evt_instance_changed(UNUSED void** state) {
 
     handle_events();
 
+}
+
+void test_dm_qos_queue_action_on_read(UNUSED void** state) {
+    uint32_t index = 1;
+    amxc_var_t retval;
+    amxc_var_t args;
+
+    amxc_var_init(&args);
+    amxc_var_init(&retval);
+    amxd_object_t* queue_instance = NULL;
+
+    queue_instance = get_queue_instance(index);
+    assert_non_null(queue_instance);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxd_action_object_read(queue_instance, NULL, action_object_read, &args, &retval, NULL), 0);
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&retval);
 }
 
 void test_dm_qos_queue_action_on_destroy(UNUSED void** state) {
@@ -643,6 +665,26 @@ void test_qos_queue_dm_get_shaping_rate(UNUSED void** state) {
     assert_int_equal(rate, rate_dm);
 }
 
+void test_qos_queue_dm_get_assured_rate(UNUSED void** state) {
+    uint32_t index = 1;
+    int32_t rate;
+    int32_t rate_dm = 20;
+    amxd_object_t* queue_instance = NULL;
+    qos_queue_t* queue = NULL;
+
+    queue_instance = get_queue_instance(index);
+    assert_non_null(queue_instance->priv);
+
+    queue = (qos_queue_t*) queue_instance->priv;
+    assert_non_null(queue);
+
+    rate = qos_queue_dm_get_assured_rate(NULL);
+    assert_int_equal(rate, -1);
+
+    rate = qos_queue_dm_get_assured_rate(queue);
+    assert_int_equal(rate, rate_dm);
+}
+
 void test_qos_queue_dm_get_shaping_burst_size(UNUSED void** state) {
     uint32_t index = 1;
     int32_t size;
@@ -661,4 +703,32 @@ void test_qos_queue_dm_get_shaping_burst_size(UNUSED void** state) {
 
     size = qos_queue_dm_get_shaping_burst_size(queue);
     assert_int_equal(size, size_dm);
+}
+
+void test_qos_queue_update_stats(UNUSED void** state) {
+    uint32_t index = 1;
+    int32_t current_shaping_rate;
+    int32_t current_assured_rate;
+    amxd_object_t* queue_instance = NULL;
+    amxc_var_t stats;
+
+    assert_int_equal(amxc_var_init(&stats), 0);
+
+    amxc_var_set_type(&stats, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(int32_t, &stats, "CurrentShapingRate", 70000);
+    amxc_var_add_key(int32_t, &stats, "CurrentAssuredRate", 50000);
+
+
+    queue_instance = get_queue_instance(index);
+    assert_non_null(queue_instance->priv);
+
+    qos_queue_update_stats(queue_instance, &stats);
+
+    current_shaping_rate = amxd_object_get_value(int32_t, queue_instance, "CurrentShapingRate", NULL);
+    assert_int_equal(current_shaping_rate, 70000);
+
+    current_assured_rate = amxd_object_get_value(int32_t, queue_instance, "CurrentAssuredRate", NULL);
+    assert_int_equal(current_assured_rate, 50000);
+
+    amxc_var_clean(&stats);
 }

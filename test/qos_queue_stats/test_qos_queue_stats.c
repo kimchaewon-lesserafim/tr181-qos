@@ -388,3 +388,39 @@ void test_qos_queue_stats_dm_get_set_status(UNUSED void** state) {
     }
 }
 
+void test_qos_queue_stats_update_stats(UNUSED void** state) {
+    uint32_t index = 3;
+    uint32_t tx_packets;
+    uint32_t tx_bytes;
+    uint32_t dropped_packets;
+    uint32_t dropped_bytes;
+    amxd_object_t* queue_stats_instance = NULL;
+    amxc_var_t stats;
+
+    assert_int_equal(amxc_var_init(&stats), 0);
+
+    amxc_var_set_type(&stats, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &stats, "TxPackets", 1234);
+    amxc_var_add_key(uint32_t, &stats, "TxBytes", 12345);
+    amxc_var_add_key(uint32_t, &stats, "DroppedPackets", 123);
+    amxc_var_add_key(uint32_t, &stats, "DroppedBytes", 1234);
+
+    queue_stats_instance = get_queue_stats_instance(index);
+    assert_non_null(queue_stats_instance->priv);
+
+    qos_queue_stats_update_stats(queue_stats_instance, &stats);
+
+    tx_packets = amxd_object_get_value(uint32_t, queue_stats_instance, "OutputPackets", NULL);
+    assert_int_equal(tx_packets, 1234);
+
+    tx_bytes = amxd_object_get_value(uint32_t, queue_stats_instance, "OutputBytes", NULL);
+    assert_int_equal(tx_bytes, 12345);
+
+    dropped_packets = amxd_object_get_value(uint32_t, queue_stats_instance, "DroppedPackets", NULL);
+    assert_int_equal(dropped_packets, 123);
+
+    dropped_bytes = amxd_object_get_value(uint32_t, queue_stats_instance, "DroppedBytes", NULL);
+    assert_int_equal(dropped_bytes, 1234);
+
+    amxc_var_clean(&stats);
+}

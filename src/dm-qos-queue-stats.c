@@ -125,7 +125,6 @@ amxd_status_t _dm_qos_queue_stats_action_on_read(amxd_object_t* const queue_stat
                                      args,
                                      action_retval,
                                      priv);
-    when_true(status != amxd_status_ok, exit);
 
 exit:
     return status;
