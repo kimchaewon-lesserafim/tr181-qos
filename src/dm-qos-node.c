@@ -103,6 +103,7 @@ static int qos_create_node_relation(const char* node_name, amxd_object_t* node, 
     amxc_string_t list_path;
     amxc_var_t params;
     amxd_object_t* list;
+    char* path = NULL;
     int retval = -1;
 
     amxc_string_init(&list_path, 0);
@@ -110,13 +111,15 @@ static int qos_create_node_relation(const char* node_name, amxd_object_t* node, 
     amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
 
     amxc_var_add_key(cstring_t, &params, "Name", node_name);
-    amxc_string_setf(&list_path, "%s.%s", amxd_object_get_path(node, 0), relation);
+    path = amxd_object_get_path(node, 0);
+    amxc_string_setf(&list_path, "%s.%s", path, relation);
     list = qos_get_object(amxc_string_get(&list_path, 0));
     when_null(list, exit);
     retval = qos_add_node_to_list(&params, list);
     when_failed(retval, exit);
 
 exit:
+    free(path);
     amxc_var_clean(&params);
     amxc_string_clean(&list_path);
     return retval;

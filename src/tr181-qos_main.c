@@ -81,7 +81,10 @@ static void qos_save(void) {
     const char* filename = GET_CHAR(config, "save_file");
     amxd_object_t* qos_obj = amxd_dm_get_object(qos_get_dm(), "QoS");
 
+    when_str_empty(filename, exit);
     amxo_parser_save_object(parser, filename, qos_obj, false);
+exit:
+    return;
 }
 
 amxd_dm_t* qos_get_dm(void) {

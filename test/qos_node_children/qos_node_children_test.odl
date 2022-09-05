@@ -1,0 +1,45 @@
+%config {
+
+    include-dirs = [
+        "../../odl/",
+        "."
+    ];
+}
+
+include "../../odl/tr181-qos_definition.odl";
+
+%populate {
+    object QoS.Queue {
+        instance add (0,"queue-1") {
+            parameter Enable = true;
+            parameter Precedence = 0;
+            parameter Interface = "eth0";
+            parameter Children = "QoS.Queue.queue-2,QoS.Queue.queue-3";
+        }
+
+        instance add (0,"queue-2") {
+            parameter Enable = true;
+            parameter Precedence = 1;
+        }
+
+        instance add (0,"queue-3") {
+            parameter Enable = true;
+            parameter Precedence = 2;
+        }
+    }
+
+    object QoS.Scheduler {
+        instance add (0, "scheduler-default") {
+            parameter Enable = true;
+            parameter Children = "QoS.Queue.queue-1";
+        }
+
+    }
+
+    object QoS.Shaper {
+        instance add (0, "shaper-default") {
+            parameter Enable = true;
+            parameter Children = "QoS.Scheduler.scheduler-default";
+        }
+    }
+}
