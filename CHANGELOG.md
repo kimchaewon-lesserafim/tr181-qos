@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.1.1 - 2022-09-05(12:59:15 +0000)
+
+### New
+
+- - [prpl][qos] Expand unit tests for node creation
+
 ## Release v2.1.0 - 2022-09-01(10:07:51 +0000)
 
 ### New
