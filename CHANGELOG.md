@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.0.0 - 2022-09-08(07:39:20 +0000)
+
+### New
+
+- - [tr181-qos] Integrate netmodel to translate interfaces
+
 ## Release v2.1.1 - 2022-09-05(12:59:15 +0000)
 
 ### New
