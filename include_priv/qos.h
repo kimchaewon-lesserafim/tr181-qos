@@ -110,10 +110,13 @@ uint32_t qos_dm_get_max_queue_entries(const qos_t* const qos);
 
 int qos_queue_activate(const qos_queue_t* const queue);
 int qos_queue_deactivate(const qos_queue_t* const queue);
+void qos_queue_interface_netdevname_changed(const char* sig_name, const amxc_var_t* data, void* priv);
 int qos_shaper_activate(const qos_shaper_t* const shaper);
 int qos_shaper_deactivate(const qos_shaper_t* const shaper);
+void qos_shaper_interface_netdevname_changed(const char* sig_name, const amxc_var_t* data, void* priv);
 int qos_scheduler_activate(const qos_scheduler_t* const scheduler);
 int qos_scheduler_deactivate(const qos_scheduler_t* const scheduler);
+void qos_scheduler_interface_netdevname_changed(const char* sig_name, const amxc_var_t* data, void* priv);
 int qos_queue_stats_activate(const qos_queue_stats_t* const queue_stats);
 int qos_queue_stats_deactivate(const qos_queue_stats_t* const queue_stats);
 amxd_object_t* qos_queue_stats_asked(amxd_object_t* object);

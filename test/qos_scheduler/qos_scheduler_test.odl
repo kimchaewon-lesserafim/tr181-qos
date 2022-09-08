@@ -33,6 +33,7 @@ include "../../odl/tr181-qos_definition.odl";
             parameter ShapingRate = 50000;
             parameter AssuredRate = 30000;
             parameter DefaultQueue = "QoS.Queue.queue-default";
+            parameter Interface = "Device.IP.Interface.2.";
         }
 
         instance add (0, "scheduler-sp") {
@@ -40,6 +41,7 @@ include "../../odl/tr181-qos_definition.odl";
             parameter SchedulerAlgorithm = "SP";
             parameter ShapingRate = 20000;
             parameter AssuredRate = 5000;
+            parameter Interface = "Device.IP.Interface.7.";
         }
     }
 

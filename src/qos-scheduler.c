@@ -70,6 +70,7 @@
 #include "tr181-qos.h"
 #include "qos.h"
 #include "qos-module-mngr.h"
+#include "qos-controller.h"
 
 static inline const char* qos_get_scheduler_ctrl(const qos_scheduler_t* const scheduler) {
     if(!scheduler) {
@@ -154,3 +155,17 @@ exit:
     return retval;
 }
 
+void qos_scheduler_interface_netdevname_changed(UNUSED const char* sig_name, const amxc_var_t* data, void* priv) {
+    qos_scheduler_t* scheduler = (qos_scheduler_t*) priv;
+    const char* intf_name;
+
+    when_null(scheduler, exit);
+    when_null(data, exit);
+
+    intf_name = GET_CHAR(data, NULL);
+    free(scheduler->intf_name);
+    scheduler->intf_name = (intf_name) ? strdup(intf_name) : NULL;
+    qos_controller_dm_scheduler_changed(qos_scheduler_get_dm_object(scheduler));
+exit:
+    return;
+}

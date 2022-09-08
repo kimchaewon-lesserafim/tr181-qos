@@ -26,6 +26,7 @@ include "../../odl/tr181-qos_definition.odl";
             parameter ShapingRate = 20;
             parameter AssuredRate = 20;
             parameter ShapingBurstSize = 128;
+            parameter Interface = "Device.IP.Interface.2.";
         }
         instance add (2,"test_queue2") {
             parameter Enable = true;
@@ -34,6 +35,7 @@ include "../../odl/tr181-qos_definition.odl";
             parameter SchedulerAlgorithm = "SP";
             parameter DropAlgorithm = "RED";
             parameter Status = "Enabled";
+            parameter Interface = "Device.IP.Interface.7.";
         }
         instance add (3,"test_queue3") {
             parameter Enable = false;
@@ -42,6 +44,7 @@ include "../../odl/tr181-qos_definition.odl";
             parameter SchedulerAlgorithm = "WRR";
             parameter DropAlgorithm = "WRED";
             parameter Status = "Disabled";
+            parameter Interface = "Device.IP.Interface.2.";
         }
     }
 }

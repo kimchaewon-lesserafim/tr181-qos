@@ -42,6 +42,8 @@
         "scheduler"
     ];
 
+    wan = "Device.IP.Interface.2.";
+
 }
 
 #include "mod_sahtrace.odl";
@@ -54,6 +56,7 @@ include "${definition_file}";
 ?include "${save_file}":"${defaults_file}";
 //! [snippet defaults]
 
+requires "NetModel.Intf.";
 
 //! [odl entry point]
 %define {

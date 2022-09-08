@@ -24,7 +24,7 @@ CFLAGS += -Werror -Wall -Wextra \
           -Wmissing-declarations -Wno-attributes \
           -Wno-format-nonliteral \
           -fPIC -g3 $(addprefix -I ,$(INCDIRS)) \
-          -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500
+          -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500 -D_GNU_SOURCE
 
 ifeq ($(CC_NAME),g++)
     CFLAGS += -std=c++2a
@@ -33,7 +33,7 @@ else
 endif
 
 LDFLAGS += -shared -fPIC $(STAGING_LIBDIR) \
-           -lamxc -lamxp -lamxd -lamxo -lsahtrace -lfwrules -lfwinterface -lamxm -lqosnode -lqoscommon
+           -lamxc -lamxp -lamxd -lamxo -lsahtrace -lfwrules -lfwinterface -lamxm -lqosnode -lqoscommon -lnetmodel
 
 # targets
 all: $(TARGET_SO)

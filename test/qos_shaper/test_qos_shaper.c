@@ -361,3 +361,54 @@ void test_qos_shaper_dm_get_set_status(UNUSED void** state) {
         valid_status++;
     }
 }
+
+void test_qos_shaper_interface_netdevname_changed(UNUSED void** state) {
+    amxc_var_t data;
+    qos_shaper_t* shaper;
+    amxd_object_t* shaper_instance;
+
+    assert_int_equal(amxc_var_init(&data), 0);
+    assert_int_equal(amxc_var_set_type(&data, AMXC_VAR_ID_CSTRING), 0);
+
+    shaper_instance = get_shaper_instance(1);
+    assert_non_null(shaper_instance->priv);
+
+    shaper = (qos_shaper_t*) shaper_instance->priv;
+    assert_non_null(shaper);
+
+    qos_shaper_interface_netdevname_changed(NULL, NULL, NULL);
+    qos_shaper_interface_netdevname_changed(NULL, NULL, shaper);
+
+    assert_int_equal(amxc_var_set_cstring_t(&data, ""), 0);
+    qos_shaper_interface_netdevname_changed(NULL, &data, NULL);
+    qos_shaper_interface_netdevname_changed(NULL, &data, shaper);
+
+    assert_string_equal(shaper->intf_name, "");
+
+    assert_int_equal(amxc_var_set_cstring_t(&data, "eth0"), 0);
+    qos_shaper_interface_netdevname_changed(NULL, &data, shaper);
+
+    assert_string_equal(shaper->intf_name, "eth0");
+
+    shaper_instance = get_shaper_instance(2);
+    assert_non_null(shaper_instance->priv);
+
+    shaper = (qos_shaper_t*) shaper_instance->priv;
+    assert_non_null(shaper);
+
+    qos_shaper_interface_netdevname_changed(NULL, NULL, NULL);
+    qos_shaper_interface_netdevname_changed(NULL, NULL, shaper);
+
+    assert_int_equal(amxc_var_set_cstring_t(&data, ""), 0);
+    qos_shaper_interface_netdevname_changed(NULL, &data, NULL);
+    qos_shaper_interface_netdevname_changed(NULL, &data, shaper);
+
+    assert_string_equal(shaper->intf_name, "");
+
+    assert_int_equal(amxc_var_set_cstring_t(&data, "eth0"), 0);
+    qos_shaper_interface_netdevname_changed(NULL, &data, shaper);
+
+    assert_string_equal(shaper->intf_name, "eth0");
+
+    amxc_var_clean(&data);
+}

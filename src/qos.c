@@ -73,6 +73,8 @@
 #include <qoscommon/qos-queue-stats.h>
 #include <qoscommon/qos-shaper.h>
 
+#include <netmodel/common_api.h>
+
 #include "tr181-qos.h"
 #include "qos.h"
 #include "qos-assert.h"
@@ -183,6 +185,9 @@ static int qos_cleanup_shapers(const qos_t* const qos) {
             continue;
         }
 
+        netmodel_closeQuery(shaper->query);
+        shaper->query = NULL;
+
         retval = qos_shaper_delete(&shaper);
         when_failed(retval, exit);
     }
@@ -246,6 +251,9 @@ static int qos_cleanup_queues(const qos_t* const qos) {
         if(!queue) {
             continue;
         }
+
+        netmodel_closeQuery(queue->query);
+        queue->query = NULL;
 
         retval = qos_queue_delete(&queue);
         when_failed(retval, exit);
@@ -449,6 +457,9 @@ static int qos_cleanup_schedulers(const qos_t* const qos) {
         if(!scheduler) {
             continue;
         }
+
+        netmodel_closeQuery(scheduler->query);
+        scheduler->query = NULL;
 
         retval = qos_scheduler_delete(&scheduler);
         when_failed(retval, exit);

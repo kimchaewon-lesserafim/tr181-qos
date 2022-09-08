@@ -68,6 +68,8 @@
 
 #include <amxd/amxd_action.h>
 
+#include <netmodel/common_api.h>
+
 #include "tr181-qos.h"
 #include "dm-qos-queue.h"
 #include "qos-assert.h"
@@ -100,7 +102,15 @@ void _dm_qos_queue_evt_instance_changed(const char* const event_name UNUSED,
     queue_instance = amxd_dm_signal_get_object(qos_get_dm(), data);
     when_null(queue_instance, exit);
 
-    qos_controller_dm_queue_changed(queue_instance);
+    if(GETP_ARG(data, "parameters.Interface.to")) {
+        qos_queue_t* queue = queue_instance->priv;
+
+        when_null(queue, exit);
+        netmodel_closeQuery(queue->query);
+        queue->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(queue_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound up", "down", qos_queue_interface_netdevname_changed, queue);
+    } else {
+        qos_controller_dm_queue_changed(queue_instance);
+    }
 
 exit:
     return;

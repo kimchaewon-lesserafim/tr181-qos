@@ -75,6 +75,7 @@ int main(void) {
         cmocka_unit_test(test_qos_shaper_dm_get_set_status),
         cmocka_unit_test(test_dm_qos_shaper_evt_instance_changed),
         cmocka_unit_test(test_dm_qos_shaper_evt_instance_added),
+        cmocka_unit_test(test_qos_shaper_interface_netdevname_changed),
         cmocka_unit_test(test_dm_qos_shaper_action_on_destroy),
     };
     return cmocka_run_group_tests(tests, test_qos_shaper_setup, test_qos_shaper_teardown);

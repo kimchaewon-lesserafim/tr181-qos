@@ -75,4 +75,6 @@ void test_dm_qos_shaper_evt_instance_added(void** state);
 void test_dm_qos_shaper_evt_instance_changed(void** state);
 void test_qos_shaper_dm_get_set_status(void** state);
 
+void test_qos_shaper_interface_netdevname_changed(void** state);
+
 #endif // __TEST_QOS_SHAPER_H__

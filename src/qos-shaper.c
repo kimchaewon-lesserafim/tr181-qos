@@ -70,6 +70,7 @@
 #include "qos.h"
 #include "qos-assert.h"
 #include "qos-module-mngr.h"
+#include "qos-controller.h"
 
 static inline const char* qos_get_shaper_ctrl(const qos_shaper_t* const shaper) {
     if(!shaper) {
@@ -154,3 +155,17 @@ exit:
     return retval;
 }
 
+void qos_shaper_interface_netdevname_changed(UNUSED const char* sig_name, const amxc_var_t* data, void* priv) {
+    qos_shaper_t* shaper = (qos_shaper_t*) priv;
+    const char* intf_name;
+
+    when_null(shaper, exit);
+    when_null(data, exit);
+
+    intf_name = GET_CHAR(data, NULL);
+    free(shaper->intf_name);
+    shaper->intf_name = (intf_name) ? strdup(intf_name) : NULL;
+    qos_controller_dm_shaper_changed(qos_shaper_get_dm_object(shaper));
+exit:
+    return;
+}

@@ -68,6 +68,7 @@
 #include "qos-assert.h"
 #include <qosnode/qos-node.h>
 #include "qos-module-mngr.h"
+#include "qos-controller.h"
 
 static inline const char* qos_get_queue_ctrl(const qos_queue_t* const queue) {
     if(!queue) {
@@ -191,4 +192,19 @@ exit:
     amxc_var_clean(&data);
     amxc_var_clean(&ret);
     return object;
+}
+
+void qos_queue_interface_netdevname_changed(UNUSED const char* sig_name, const amxc_var_t* data, void* priv) {
+    qos_queue_t* queue = (qos_queue_t*) priv;
+    const char* intf_name;
+
+    when_null(queue, exit);
+    when_null(data, exit);
+
+    intf_name = GET_CHAR(data, NULL);
+    free(queue->intf_name);
+    queue->intf_name = (intf_name) ? strdup(intf_name) : NULL;
+    qos_controller_dm_queue_changed(qos_queue_get_dm_object(queue));
+exit:
+    return;
 }

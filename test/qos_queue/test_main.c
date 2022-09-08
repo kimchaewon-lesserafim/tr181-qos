@@ -93,6 +93,7 @@ int main(void) {
         cmocka_unit_test(test_qos_queue_dm_get_shaping_rate),
         cmocka_unit_test(test_qos_queue_dm_get_assured_rate),
         cmocka_unit_test(test_qos_queue_dm_get_shaping_burst_size),
+        cmocka_unit_test(test_qos_queue_interface_netdevname_changed),
         cmocka_unit_test(test_qos_queue_update_stats),
     };
     return cmocka_run_group_tests(tests, test_qos_queue_setup, test_qos_queue_teardown);

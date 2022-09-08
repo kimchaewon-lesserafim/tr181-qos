@@ -66,6 +66,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
+#include <netmodel/common_api.h>
 
 #include <debug/sahtrace.h>
 
@@ -89,7 +92,9 @@ static inline void qos_controller_activate_shapers(void) {
 
     amxd_object_for_each(instance, it, qos_get_object(QOS_TR181_DEVICE_QOS_SHAPER_PATH)) {
         amxd_object_t* shaper_instance = amxc_container_of(it, amxd_object_t, it);
-        qos_controller_dm_shaper_changed(shaper_instance);
+        qos_shaper_t* shaper = (qos_shaper_t*) shaper_instance->priv;
+
+        shaper->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(shaper_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound up", "down", qos_shaper_interface_netdevname_changed, shaper);
     }
 }
 
@@ -97,7 +102,9 @@ static inline void qos_controller_activate_schedulers(void) {
 
     amxd_object_for_each(instance, it, qos_get_object(QOS_TR181_DEVICE_QOS_SCHEDULER_PATH)) {
         amxd_object_t* scheduler_instance = amxc_container_of(it, amxd_object_t, it);
-        qos_controller_dm_scheduler_changed(scheduler_instance);
+        qos_scheduler_t* scheduler = (qos_scheduler_t*) scheduler_instance->priv;
+
+        scheduler->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(scheduler_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound up", "down", qos_scheduler_interface_netdevname_changed, scheduler);
     }
 }
 
@@ -105,7 +112,9 @@ static inline void qos_controller_activate_queues(void) {
 
     amxd_object_for_each(instance, it, qos_get_object(QOS_TR181_DEVICE_QOS_QUEUE_PATH)) {
         amxd_object_t* queue_instance = amxc_container_of(it, amxd_object_t, it);
-        qos_controller_dm_queue_changed(queue_instance);
+        qos_queue_t* queue = (qos_queue_t*) queue_instance->priv;
+
+        queue->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(queue_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound up", "down", qos_queue_interface_netdevname_changed, queue);
     }
 }
 
@@ -169,7 +178,8 @@ int qos_controller_dm_queue_added(amxd_object_t* queue_instance) {
     retval = qos_queue_new(&queue, queue_instance);
     when_failed(retval, exit);
 
-    retval = qos_controller_dm_queue_changed(queue_instance);
+    queue->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(queue_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound up", "down", qos_queue_interface_netdevname_changed, queue);
+    retval = (queue->query != NULL) ? 0 : -1;
 
 exit:
     return retval;
@@ -183,6 +193,9 @@ int qos_controller_dm_queue_removed(amxd_object_t* queue_instance) {
 
     queue = (qos_queue_t*) queue_instance->priv;
     when_null(queue, exit);
+
+    netmodel_closeQuery(queue->query);
+    queue->query = NULL;
 
     retval = qos_queue_delete(&queue);
 
@@ -227,7 +240,8 @@ int qos_controller_dm_shaper_added(amxd_object_t* shaper_instance) {
     retval = qos_shaper_new(&shaper, shaper_instance);
     when_failed(retval, exit);
 
-    retval = qos_controller_dm_shaper_changed(shaper_instance);
+    shaper->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(shaper_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound up", "down", qos_shaper_interface_netdevname_changed, shaper);
+    retval = (shaper->query != NULL) ? 0 : -1;
 
 exit:
     return retval;
@@ -246,6 +260,9 @@ int qos_controller_dm_shaper_removed(amxd_object_t* shaper_instance) {
     shaper = (qos_shaper_t*) shaper_instance->priv;
     when_null(shaper, exit);
 
+    netmodel_closeQuery(shaper->query);
+    shaper->query = NULL;
+
     retval = qos_shaper_delete(&shaper);
 
 exit:
@@ -263,7 +280,9 @@ int qos_controller_dm_shaper_changed(amxd_object_t* shaper_instance) {
 
     if(qos_shaper_dm_get_enable(shaper)) {
         qos_shaper_deactivate(shaper);
-        qos_shaper_activate(shaper);
+        if(shaper->intf_name && shaper->intf_name[0]) {
+            qos_shaper_activate(shaper);
+        }
     } else {
         if(qos_shaper_dm_get_status(shaper) != QOS_STATUS_DISABLED) {
             qos_shaper_deactivate(shaper);
@@ -285,7 +304,8 @@ int qos_controller_dm_scheduler_added(amxd_object_t* scheduler_instance) {
     retval = qos_scheduler_new(&scheduler, scheduler_instance);
     when_failed(retval, exit);
 
-    retval = qos_controller_dm_scheduler_changed(scheduler_instance);
+    scheduler->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(scheduler_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound up", "down", qos_scheduler_interface_netdevname_changed, scheduler);
+    retval = (scheduler->query != NULL) ? 0 : -1;
 
 exit:
     return retval;
@@ -299,6 +319,9 @@ int qos_controller_dm_scheduler_removed(amxd_object_t* scheduler_instance) {
 
     scheduler = (qos_scheduler_t*) scheduler_instance->priv;
     when_null(scheduler, exit);
+
+    netmodel_closeQuery(scheduler->query);
+    scheduler->query = NULL;
 
     retval = qos_scheduler_delete(&scheduler);
 

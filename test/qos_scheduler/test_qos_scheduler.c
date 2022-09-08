@@ -82,6 +82,7 @@
 #include "tr181-qos.h"
 #include <qoscommon/qos-scheduler.h>
 #include "dm-qos-scheduler.h"
+#include "qos.h"
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;
@@ -467,4 +468,55 @@ void test_qos_scheduler_dm_get_default_queue(UNUSED void** state) {
     assert_int_equal(retval, 0);
 
     amxd_object_delete(&scheduler_instance);
+}
+
+void test_qos_scheduler_interface_netdevname_changed(UNUSED void** state) {
+    amxc_var_t data;
+    qos_scheduler_t* scheduler;
+    amxd_object_t* scheduler_instance;
+
+    assert_int_equal(amxc_var_init(&data), 0);
+    assert_int_equal(amxc_var_set_type(&data, AMXC_VAR_ID_CSTRING), 0);
+
+    scheduler_instance = get_scheduler_instance(1);
+    assert_non_null(scheduler_instance->priv);
+
+    scheduler = (qos_scheduler_t*) scheduler_instance->priv;
+    assert_non_null(scheduler);
+
+    qos_scheduler_interface_netdevname_changed(NULL, NULL, NULL);
+    qos_scheduler_interface_netdevname_changed(NULL, NULL, scheduler);
+
+    assert_int_equal(amxc_var_set_cstring_t(&data, ""), 0);
+    qos_scheduler_interface_netdevname_changed(NULL, &data, NULL);
+    qos_scheduler_interface_netdevname_changed(NULL, &data, scheduler);
+
+    assert_string_equal(scheduler->intf_name, "");
+
+    assert_int_equal(amxc_var_set_cstring_t(&data, "eth0"), 0);
+    qos_scheduler_interface_netdevname_changed(NULL, &data, scheduler);
+
+    assert_string_equal(scheduler->intf_name, "eth0");
+
+    scheduler_instance = get_scheduler_instance(2);
+    assert_non_null(scheduler_instance->priv);
+
+    scheduler = (qos_scheduler_t*) scheduler_instance->priv;
+    assert_non_null(scheduler);
+
+    qos_scheduler_interface_netdevname_changed(NULL, NULL, NULL);
+    qos_scheduler_interface_netdevname_changed(NULL, NULL, scheduler);
+
+    assert_int_equal(amxc_var_set_cstring_t(&data, ""), 0);
+    qos_scheduler_interface_netdevname_changed(NULL, &data, NULL);
+    qos_scheduler_interface_netdevname_changed(NULL, &data, scheduler);
+
+    assert_string_equal(scheduler->intf_name, "");
+
+    assert_int_equal(amxc_var_set_cstring_t(&data, "eth0"), 0);
+    qos_scheduler_interface_netdevname_changed(NULL, &data, scheduler);
+
+    assert_string_equal(scheduler->intf_name, "eth0");
+
+    amxc_var_clean(&data);
 }

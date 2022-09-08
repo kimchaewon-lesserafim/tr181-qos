@@ -68,6 +68,8 @@
 
 #include <amxd/amxd_action.h>
 
+#include <netmodel/common_api.h>
+
 #include "tr181-qos.h"
 #include "dm-qos-shaper.h"
 #include "qos-assert.h"
@@ -99,7 +101,15 @@ void _dm_qos_shaper_evt_instance_changed(const char* const event_name UNUSED,
     shaper_instance = amxd_dm_signal_get_object(qos_get_dm(), data);
     when_null(shaper_instance, exit);
 
-    qos_controller_dm_shaper_changed(shaper_instance);
+    if(GETP_ARG(data, "parameters.Interface.to")) {
+        qos_shaper_t* shaper = shaper_instance->priv;
+
+        when_null(shaper, exit);
+        netmodel_closeQuery(shaper->query);
+        shaper->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(shaper_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound up", "down", qos_shaper_interface_netdevname_changed, shaper);
+    } else {
+        qos_controller_dm_shaper_changed(shaper_instance);
+    }
 
 exit:
     return;

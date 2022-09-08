@@ -732,3 +732,54 @@ void test_qos_queue_update_stats(UNUSED void** state) {
 
     amxc_var_clean(&stats);
 }
+
+void test_qos_queue_interface_netdevname_changed(UNUSED void** state) {
+    amxc_var_t data;
+    qos_queue_t* queue;
+    amxd_object_t* queue_instance;
+
+    assert_int_equal(amxc_var_init(&data), 0);
+    assert_int_equal(amxc_var_set_type(&data, AMXC_VAR_ID_CSTRING), 0);
+
+    queue_instance = get_queue_instance(1);
+    assert_non_null(queue_instance->priv);
+
+    queue = (qos_queue_t*) queue_instance->priv;
+    assert_non_null(queue);
+
+    qos_queue_interface_netdevname_changed(NULL, NULL, NULL);
+    qos_queue_interface_netdevname_changed(NULL, NULL, queue);
+
+    assert_int_equal(amxc_var_set_cstring_t(&data, ""), 0);
+    qos_queue_interface_netdevname_changed(NULL, &data, NULL);
+    qos_queue_interface_netdevname_changed(NULL, &data, queue);
+
+    assert_string_equal(queue->intf_name, "");
+
+    assert_int_equal(amxc_var_set_cstring_t(&data, "eth0"), 0);
+    qos_queue_interface_netdevname_changed(NULL, &data, queue);
+
+    assert_string_equal(queue->intf_name, "eth0");
+
+    queue_instance = get_queue_instance(2);
+    assert_non_null(queue_instance->priv);
+
+    queue = (qos_queue_t*) queue_instance->priv;
+    assert_non_null(queue);
+
+    qos_queue_interface_netdevname_changed(NULL, NULL, NULL);
+    qos_queue_interface_netdevname_changed(NULL, NULL, queue);
+
+    assert_int_equal(amxc_var_set_cstring_t(&data, ""), 0);
+    qos_queue_interface_netdevname_changed(NULL, &data, NULL);
+    qos_queue_interface_netdevname_changed(NULL, &data, queue);
+
+    assert_string_equal(queue->intf_name, "");
+
+    assert_int_equal(amxc_var_set_cstring_t(&data, "eth0"), 0);
+    qos_queue_interface_netdevname_changed(NULL, &data, queue);
+
+    assert_string_equal(queue->intf_name, "eth0");
+
+    amxc_var_clean(&data);
+}

@@ -78,6 +78,7 @@ int main(void) {
         cmocka_unit_test(test_qos_scheduler_dm_get_default_queue),
         cmocka_unit_test(test_dm_qos_scheduler_evt_instance_added),
         cmocka_unit_test(test_dm_qos_scheduler_evt_instance_changed),
+        cmocka_unit_test(test_qos_scheduler_interface_netdevname_changed),
         cmocka_unit_test(test_dm_qos_scheduler_action_on_destroy),
     };
     return cmocka_run_group_tests(tests, test_qos_scheduler_setup, test_qos_scheduler_teardown);
