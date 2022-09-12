@@ -1,3 +1,9 @@
+tr181-qos (3.0.1) unstable; urgency=medium
+
+  * Enable core dumps by default
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 12 Sep 2022 14:14:25 +0000
+
 tr181-qos (3.0.0) unstable; urgency=medium
 
   * - [tr181-qos] Integrate netmodel to translate interfaces
