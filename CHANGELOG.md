@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.0.2 - 2022-09-14(06:55:54 +0000)
+
+### Fixes
+
+- - [QoS] Segmentation Error when trying to access QoS. datamodel
+
 ## Release v3.0.1 - 2022-09-12(14:14:25 +0000)
 
 ### Fixes

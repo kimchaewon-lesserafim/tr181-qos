@@ -1,3 +1,9 @@
+tr181-qos (3.0.2) unstable; urgency=medium
+
+  * - [QoS] Segmentation Error when trying to access QoS. datamodel
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 14 Sep 2022 06:55:54 +0000
+
 tr181-qos (3.0.1) unstable; urgency=medium
 
   * Enable core dumps by default
