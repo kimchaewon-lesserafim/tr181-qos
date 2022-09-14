@@ -163,6 +163,9 @@ void qos_shaper_interface_netdevname_changed(UNUSED const char* sig_name, const 
     when_null(data, exit);
 
     intf_name = GET_CHAR(data, NULL);
+    if(qos_shaper_dm_get_enable(shaper)) {
+        qos_shaper_deactivate(shaper);
+    }
     free(shaper->intf_name);
     shaper->intf_name = (intf_name) ? strdup(intf_name) : NULL;
     qos_controller_dm_shaper_changed(qos_shaper_get_dm_object(shaper));

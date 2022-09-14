@@ -128,9 +128,9 @@ int _qos_main(int reason,
         break;
     case 1:     // STOP
         SAH_TRACEZ_WARNING(ME, "Stop TR-181 QoS Manager");
-        netmodel_cleanup();
         qos_save();
         retval = qos_controller_deinit();
+        netmodel_cleanup();
         qos.dm = NULL;
         qos.parser = NULL;
         break;
