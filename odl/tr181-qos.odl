@@ -56,8 +56,6 @@ include "${definition_file}";
 ?include "${save_file}":"${defaults_file}";
 //! [snippet defaults]
 
-requires "NetModel.Intf.";
-
 //! [odl entry point]
 %define {
     entry-point tr181-qos.qos_main;
