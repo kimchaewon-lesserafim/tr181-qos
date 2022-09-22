@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.0.3 - 2022-09-22(16:13:59 +0000)
+
+### Fixes
+
+- - [tr181-qos] Do not require on NetModel.Intf
+
 ## Release v3.0.2 - 2022-09-14(06:55:54 +0000)
 
 ### Fixes

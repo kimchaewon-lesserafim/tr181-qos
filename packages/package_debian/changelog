@@ -1,3 +1,9 @@
+tr181-qos (3.0.3) unstable; urgency=medium
+
+  * - [tr181-qos] Do not require on NetModel.Intf
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 22 Sep 2022 16:14:00 +0000
+
 tr181-qos (3.0.2) unstable; urgency=medium
 
   * - [QoS] Segmentation Error when trying to access QoS. datamodel
