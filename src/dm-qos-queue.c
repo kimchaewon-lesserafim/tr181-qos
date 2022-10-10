@@ -107,7 +107,7 @@ void _dm_qos_queue_evt_instance_changed(const char* const event_name UNUSED,
 
         when_null(queue, exit);
         netmodel_closeQuery(queue->query);
-        queue->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(queue_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound up", "down", qos_queue_interface_netdevname_changed, queue);
+        queue->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(queue_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound", "down", qos_queue_interface_netdevname_changed, queue);
     } else {
         qos_controller_dm_queue_changed(queue_instance);
     }

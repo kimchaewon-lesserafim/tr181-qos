@@ -106,7 +106,7 @@ void _dm_qos_shaper_evt_instance_changed(const char* const event_name UNUSED,
 
         when_null(shaper, exit);
         netmodel_closeQuery(shaper->query);
-        shaper->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(shaper_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound up", "down", qos_shaper_interface_netdevname_changed, shaper);
+        shaper->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(shaper_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound", "down", qos_shaper_interface_netdevname_changed, shaper);
     } else {
         qos_controller_dm_shaper_changed(shaper_instance);
     }

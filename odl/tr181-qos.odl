@@ -17,7 +17,7 @@
     };
 //! [firewall chains]
 
-    import-dbg = true;
+    import-dbg = false;
     rw_data_path = "${prefix}/etc/config";
 
     definition_file = "${name}_definition.odl";
@@ -30,17 +30,17 @@
         type = "syslog",
         level = 200
     };
-    trace-zones = [
-        "main",
-        "event",
-        "ctrl",
-        "class",
-        "mod_tc",
-        "queue",
-        "mod_mngr",
-        "shaper",
-        "scheduler"
-    ];
+    trace-zones = {
+        "main" = 200,
+        "event" = 200,
+        "ctrl" = 200,
+        "class" = 200,
+        "mod_tc" = 200,
+        "queue" = 200,
+        "mod_mngr" = 200,
+        "shaper" = 200,
+        "scheduler = 200"
+    };
 
     wan = "Device.IP.Interface.2.";
 
