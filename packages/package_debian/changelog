@@ -1,3 +1,9 @@
+tr181-qos (3.0.4) unstable; urgency=medium
+
+  * - [QoS] Queues are in state Error if the wan cable is not connected
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 10 Oct 2022 08:58:36 +0000
+
 tr181-qos (3.0.3) unstable; urgency=medium
 
   * - [tr181-qos] Do not require on NetModel.Intf
