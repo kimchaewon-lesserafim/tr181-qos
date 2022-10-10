@@ -39,7 +39,7 @@
         "queue" = 200,
         "mod_mngr" = 200,
         "shaper" = 200,
-        "scheduler = 200"
+        "scheduler" = 200
     };
 
     wan = "Device.IP.Interface.2.";
