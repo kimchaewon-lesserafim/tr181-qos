@@ -1,3 +1,9 @@
+tr181-qos (3.0.5) unstable; urgency=medium
+
+  * - [QoS] Queues are in state Error if the wan cable is not connected
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 10 Oct 2022 09:38:40 +0000
+
 tr181-qos (3.0.4) unstable; urgency=medium
 
   * - [QoS] Queues are in state Error if the wan cable is not connected

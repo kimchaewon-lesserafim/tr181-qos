@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.0.5 - 2022-10-10(09:38:40 +0000)
+
+### Fixes
+
+- - [QoS] Queues are in state Error if the wan cable is not connected
+
 ## Release v3.0.4 - 2022-10-10(08:58:35 +0000)
 
 ### Fixes
