@@ -94,7 +94,7 @@ static inline void qos_controller_activate_shapers(void) {
         amxd_object_t* shaper_instance = amxc_container_of(it, amxd_object_t, it);
         qos_shaper_t* shaper = (qos_shaper_t*) shaper_instance->priv;
 
-        shaper->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(shaper_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound", "down", qos_shaper_interface_netdevname_changed, shaper);
+        shaper->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(shaper_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound && eth_intf", "down", qos_shaper_interface_netdevname_changed, shaper);
     }
 }
 
@@ -240,7 +240,7 @@ int qos_controller_dm_shaper_added(amxd_object_t* shaper_instance) {
     retval = qos_shaper_new(&shaper, shaper_instance);
     when_failed(retval, exit);
 
-    shaper->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(shaper_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound", "down", qos_shaper_interface_netdevname_changed, shaper);
+    shaper->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(shaper_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound && eth_intf", "down", qos_shaper_interface_netdevname_changed, shaper);
     retval = (shaper->query != NULL) ? 0 : -1;
 
 exit:
