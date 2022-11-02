@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.0.6 - 2022-11-02(09:58:36 +0000)
+
+### Fixes
+
+- - [VLAN][QOS][WNC] Changing the WANMode to vlan, QoS queues creating will fail
+
 ## Release v3.0.5 - 2022-10-10(09:38:40 +0000)
 
 ### Fixes
