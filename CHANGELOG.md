@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.0.7 - 2022-11-23(09:45:19 +0000)
+
+### Other
+
+- - [tr181-qos] Update documentation
+
 ## Release v3.0.6 - 2022-11-02(09:58:36 +0000)
 
 ### Fixes
