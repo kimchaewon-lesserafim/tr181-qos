@@ -2,27 +2,24 @@
 
 @page module Module API
 @brief
-Vendor specific low-level module API
-
-@details
-This page provides guidelines on how to write a vendor or platorm specific QoS
-module, used to apply QoS objects to the system.
+Low-level module API
 
 @section module_high_vs_low_level_api High-level vs low-level API
 
-On the architecture page, section @link arch_translation translation layer and
-modules@endlink explained the concept of having a higher (high-level API) and
+The architecture page, section @link arch_layers Higher and lower
+layer@endlink, explained the concept of having a higher (high-level API) and
 lower layer (low-level API) in the tr181-qos component. The higher layer (this
-component) processes the TR-181 data model. The lower layer, called module,
-applies QoS objects to the system.
+component) processes the TR-181 data model. The lower layer, called a @b
+module, applies the QoS configuration to the system.
 
 The high-level API must interact with the low-level API and vice versa. To
 achieve this, an interface must be defined. In the high-level API, this
 interface is called the @b controller, while the low-level API (module) calls
 this interface the @b data @b model @b manager interface.
 
-A module can be written for a specific platform or vendor. A module is a shared
-object (.so) file that is loaded in the tr181-qos component at startup.
+A module is a shared object (.so) file that is loaded in the tr181-qos
+component at startup. This module can be written for a specific platform or can
+make leverage from open-source components, like Linux TC.
 
 Both interfaces depend on the following Ambiorix libraries:
 - <a
@@ -32,11 +29,10 @@ Both interfaces depend on the following Ambiorix libraries:
   href="https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxm#generic-modularity-api"
   target="_blank">libamxm</a>: generic modularity API.
 
-A module leverages the <a
+A module uses the <a
 href="https://prpl-foundation.gitlab.io/components/ambiorix/libraries/libamxm/doxygen/d2/de7/a00014.html"
 target="_blank">libamxm API</a> to define the interface the tr181-qos component
-must use to interact with the module. Documentation on how to define such
-interfaces is available in **TODO: open source amxlab documentation**
+must use to interact with the module.
 
 The remainder of this page describes the interface defined between the
 tr181-qos component and the low-level modules. Further, a basic implementation
@@ -67,50 +63,10 @@ The current interface is self-explanatory.
 - @c activate-queue: activates a platform or vendor specific queue.
 - @c deactivate-queue: deactivates a platform or vendor specific queue.
 
-The queue and its scheduler (if present) are put in the @c args argument.
+The Node path to the queue is put in the @c args argument. This is a string.
 
 @verbatim
-{
-    queue = {
-        index = 1,
-        parameters = {
-            Alias = "queue-eth0-0",
-            AllInterfaces = false,
-            BufferLength = 0,
-            Controller = "mod-qos-tc",
-            CurrentAssuredRate = -1,
-            CurrentShapingRate = -1
-            DropAlgorithm = "DT",
-            Enable = false,
-            HardwareAssisted = true,
-            Interface = "eth0",
-            Precedence = 0,
-            QueueKey = 0,
-            REDPercentage = 0,
-            REDThreshold = 0,
-            SchedulerAlgorithm = "WRR",
-            ShapingBurstSize = 0,
-            ShapingRate = -1,
-            Status = "Enabled",
-            TrafficClasses = "",
-            Weight = 10,
-        }
-    },
-    scheduler = {
-        index = 1,
-        parameters = {
-            Alias = "scheduler-eth0",
-            AssuredRate = -1
-            Controller = "mod-qos-tc",
-            DefaultQueue = "",
-            Enable = true,
-            Interface = "eth0",
-            SchedulerAlgorithm = "HTB",
-            ShapingRate = -1,
-            Status = "Enabled",
-        }
-    }
-}
+"QoS.Node.node-queue-home-data"
 @endverbatim
 
 @subsection modules_interface_shaper Shaper
@@ -118,21 +74,10 @@ The queue and its scheduler (if present) are put in the @c args argument.
 - @c activate-shaper: activates a platform or vendor specific shaper.
 - @c deactivate-shaper: deactivates a platform or vendor specific shaper.
 
+The Node path to the shaper is put in the @c args argument. This is a string.
+
 @verbatim
-{
-    shaper = {
-        index = 1,
-        parameters = {
-            Alias = "shaper-eth0",
-            Controller = "mod-qos-tc",
-            Enable = false,
-            Interface = "eth0",
-            ShapingBurstSize = 0
-            ShapingRate = 500000,
-            Status = "Enabled",
-        }
-    }
-}
+"QoS.Node.node-shaper-wan"
 @endverbatim
 
 @subsection modules_interface_scheduler Scheduler
@@ -140,60 +85,22 @@ The queue and its scheduler (if present) are put in the @c args argument.
 - @c activate-scheduler: activates a platform or vendor specific scheduler.
 - @c deactivate-scheduler: deactivates a platform or vendor specific scheduler.
 
-The @c args argument has the following variant:
+The Node path to the scheduler is put in the @c args argument. This is a string.
 
 @verbatim
-{
-    scheduler = {
-        index = 1,
-        parameters = {
-            Alias = "scheduler-eth0",
-            AssuredRate = -1
-            Controller = "mod-qos-tc",
-            DefaultQueue = "",
-            Enable = false,
-            Interface = "eth0",
-            SchedulerAlgorithm = "HTB",
-            ShapingRate = -1,
-            Status = "Enabled",
-        }
-    }
-}
+"QoS.Node.node-scheduler-wan"
 @endverbatim
 
 @subsection modules_interface_statistics QueueStats
 - @c retrieve-stats: get the statistics of a platform or vendor specific queue.
 
-To get the queue statistics, a queue object is put in the @c args variant.
+The Node path to the queue is put in the @c args argument. This is a string.
+
+@note
+For queue statistics, the Node path of the queue is used. This is normal.
 
 @verbatim
-{
-    queue = {
-        index = 1,
-        parameters = {
-            Alias = "queue-eth0-0",
-            AllInterfaces = false,
-            BufferLength = 0,
-            Controller = "mod-qos-tc",
-            CurrentAssuredRate = -1,
-            CurrentShapingRate = -1
-            DropAlgorithm = "DT",
-            Enable = true,
-            HardwareAssisted = true,
-            Interface = "eth0",
-            Precedence = 0,
-            QueueKey = 0,
-            REDPercentage = 0,
-            REDThreshold = 0,
-            SchedulerAlgorithm = "WRR",
-            ShapingBurstSize = 0,
-            ShapingRate = -1,
-            Status = "Enabled",
-            TrafficClasses = "",
-            Weight = 10,
-        }
-    }
-}
+"QoS.Node.node-queue-home-data"
 @endverbatim
 
 @section modules_head_start  Implementing a module
@@ -288,22 +195,29 @@ activate-scheduler interface is shown. One log line is printed
 @code{.c}
 static int qos_scheduler_activate(const char* function_name, amxc_var_t* args,
                                   UNUSED amxc_var_t* ret) {
-    amxc_var_t* scheduler = NULL;
+    const char* node_path = NULL;
+    qos_node_t* n_scheduler = NULL;
     bool enabled = false;
 
     if(!function_name || !args) {
         return -1;
     }
 
-    //Get the scheduler object from the argument variant.
-    scheduler = amxc_var_get_key(args, "scheduler", AMXC_VAR_FLAG_DEFAULT);
-
-    if(!scheduler) {
+    node_path = amxc_var_constcast(cstring_t, args);
+    if(!node_path || !node_path[0]) {
         return -1;
     }
 
-    //Scheduler parameters can be retrieved using the libqosmod library.
-    enabled = qos_module_ht_get_enable(scheduler);
+    //Get the scheduler node from the node path.
+    n_scheduler = qos_node_get_node(node_path);
+
+    if(!n_scheduler) {
+        return -1;
+    }
+
+    //Scheduler parameters can be retrieved using the libqosnode library. Use
+    //all functions prefixed with qos_node_scheduler_
+    enabled = qos_node_scheduler_get_enable(n_scheduler);
     SAH_TRACEZ_INFO("mod-example", "Interface function %s, scheduler enabled: %d\n", function_name, enabled);
 
     //It is possible to dump the variant for debugging purposes.
@@ -350,7 +264,7 @@ else
 	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=c11
 endif
 
-LDFLAGS += -shared -fPIC -lamxc -lamxm -lsahtrace
+LDFLAGS += -shared -fPIC -lamxc -lamxm -lsahtrace -lqosnode
 
 # targets
 all: $(TARGET_SO)

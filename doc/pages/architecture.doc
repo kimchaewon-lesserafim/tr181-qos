@@ -3,22 +3,21 @@
 @page architecture Architecture
 @brief Detailed description about the tr181-qos component.
 
-@details
-This page provides detailed information about the tr181-qos structure.
-
 @image html architecture.svg "Architecture"
 
 @section arch_data_model_layer Data model layer
+
+@subsection arch_data_model_layer_tr181 TR-181 data model
 
 The data model layer defines a subset of the TR-181 Device.QoS data model
 specification as described by the BroadBand Forum. The data model is
 implemented using the <a
 href="https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxo/-/blob/main/doc/odl.md"
-target="_blank">Object Definition Language</a> (ODL). In general, one ODL file
-exists for each object. E.g. Device.QoS.Classification, Device.QoS.Queue, etc.
-
-The specification is implemented in Object Definition Language (ODL) files. In
-this component, these files are grouped in the `odl` directory. The mapping is:
+target="_blank">Object Definition Language</a> (ODL). In general, there is one
+ODL file for each object, e.g. Device.QoS.Classification, Device.QoS.Queue,
+etc.  The specification is implemented in Object Definition Language (ODL)
+files. In this component, these files are grouped in the `odl` directory. The
+mapping is:
 
 | Object                            | ODL file                                                        |
 | --------------------------------- | --------------------------------------------------------------- |
@@ -31,11 +30,99 @@ this component, these files are grouped in the `odl` directory. The mapping is:
 | Device.QoS.QueueStats.{i}.        | @ref tr181-qos-queuestats.odl                                   |
 | Device.QoS.Shaper.{i}.            | @ref tr181-qos-shaper.odl                                       |
 | Device.QoS.Scheduler.{i}.         | @ref tr181-qos-scheduler.odl                                    |
-| Device.QoS.Node.{i}.              | @ref tr181-qos-node.odl                                         |
 
 `tr181-qos.odl` contains the settings for this component to run, which can be
 changed if needed. More information about these settings can be found at the
 @link config configuration @endlink page.
+
+@subsection arch_data_model_layer_protected Custom protected objects
+
+Besides the public TR-181 Device.QoS object, additional custom protected
+objects are implemented to provide a data abstraction layer. These objects are
+called Nodes, represented by the multi-instance object Device.QoS.Node.{i}.
+
+| Object                            | ODL file                                                        |
+| --------------------------------- | --------------------------------------------------------------- |
+| Device.QoS.Node.{i}.              | @ref tr181-qos-node.odl                                         |
+
+Nodes tackle the following problems:
+- It must be possible to define a hierachy between instances like Shapers,
+  Schedulers, Queues and QueueStats. Each of these objects has a `Children`
+  parameter in their data model definition. By leveraging this parameter, a
+  hierachy can be built and traversed. To achieve that, a node instance is
+  created for each Shaper, Scheduler, Queue and QueueStats instance. This is
+  made possible using the <a
+  href="https://gitlab.com/prpl-foundation/components/core/modules/mod-dmext"
+  target="_blank">mod_dmext</a> Ambiorix module, allowing reference following,
+  making parameters of the referenced instance available in the object that
+  contains the reference. Each node instance contains the same parameter values
+  as their referenced instance.
+- It must be possible to provide a clear data separation between the data of
+  the tr181-qos component and the modules. Modules must not be able to directly
+  alter TR-181 parameters. To achieve that, the <a
+  href="https://gitlab.com/prpl-foundation/components/core/libraries/libqosnode"
+  target="_blank">libqosnode</a> library comes in place. This library is used
+  to communicate between tr181-qos and one or multiple modules, providing
+  read-only access to Node instance parameters.
+
+On startup, `qos_init()` is called, initializing each Device.QoS object.
+Following functions can be observed:
+- `qos_create_shapers()`
+- `qos_create_schedulers()`
+- `qos_create_queues()`
+- `qos_create_queue_stats()`
+
+@snippet src/qos.c qos_init
+
+For each found Shaper, Scheduler, Queue and QueueStats instance in the QoS
+configuration, a node is created by calling `qos_dm_create_node()`. This
+function has three tasks:
+
+1. Create a new Node instance, with alias
+`node-<Alias-of-referenced-instance>`, e.g.
+@verbatim
+Queue instance: QoS.Queue.1.Alias=queue-home
+Node instance:  QoS.Node.1.Alias=node-queue-home
+@endverbatim
+
+2. Set the `Reference` parameter to the path of the referenced instance.
+@verbatim
+Queue instance: QoS.Queue.1.Alias=queue-home
+Node instance:  QoS.Node.1.Reference=QoS.Queue.queue-home
+@endverbatim
+
+3. Add the new Node instance to the multi-instance QoS.Nodes object.
+
+These three steps can be seen in the next snippet, showing the
+`qos_dm_create_node()` function. At this point, the Node instances only exists
+in the data model and follows all parameter values from the referenced
+instance.
+
+@snippet src/dm-qos-node.c qos_dm_create_node
+
+When all QoS objects are created, the final step is implementing the Node's
+abstraction layer. This is done by calling `qos_create_nodes()`. This function
+loops over all previously created QoS.Node.{i} instances, and uses `libqosnode`
+`qos_node_new()` function to populate the Node instance further with `Child`
+and `Parent` parameters. Interally, a traversable tree is kept to build a
+hierarchy of the QoS configuration.
+
+@snippet src/qos.c qos_create_nodes
+
+The next image shows how reference following is implemented. On the left side,
+a Queue named `queue-home` is defined, with some parameters filled in. The
+queue has three child queues, as seen in the `Children` parameter. On the right
+side, the abstracted Node instance is shown. Note that the node's parameters
+match with those of the queue. The queue's `Children` parameter is converted in
+the node's `Child` and `Parent` parameters. Take note that the `Parent`
+parameter is defined in the scheduler's instance.
+
+@image html architecture_nodes.svg "Reference following example"
+
+@attention
+Currently, Node instances are only automatically created at startup. Dynamic
+Node instance creation is not supported. This means that a static QoS
+configuration is required from startup.
 
 @section arch_ambiorix Ambiorix framework
 
@@ -70,9 +157,7 @@ into the libraries via the links in the list above.
 Ambiorix provides a base application, called `Ambiorix Runtime (amxrt)`, used
 to launch the tr181-qos component. Amxrt reads the @link config configuration
 @endlink ODL file and loads the data model. Afterwards, the entry point of this
-component is invoked and the application starts.
-
-Check the <a
+component is invoked and the application starts. Check the <a
 href="https://gitlab.com/prpl-foundation/components/ambiorix/applications/amxrt#ambiorix-runtime"
 target="_blank">Ambiorix runtime</a> documentation for more info.
 
@@ -96,9 +181,9 @@ point function. This function is defined in the @link config configuration
 @snippet odl/tr181-qos.odl odl entry point
 
 In the snippet, the entry point is defined as `tr181-qos.qos_main`. This means
-a function @b _qos_main must exist in the source, which is invoked to start the
-component. Note that the function starts with an underscore. This is required
-by amxrt.
+a function @b _qos_main must exist in the source code, which is invoked to
+start the component. Note that the function starts with an underscore. This is
+required by amxrt.
 
 @snippet src/tr181-qos_main.c entry point
 
@@ -115,6 +200,12 @@ The component itself resides in a shared object file, tr181-qos.so.
 
     USER@<CID>:~ find /usr/lib -name tr181-qos.so
     -rw-r--r-- 1 root root 50436 Jan 1 09:00 /usr/lib/amx/tr181-qos/tr181-qos.so
+
+
+The startup codes also initializes <a
+href="https://gitlab.com/prpl-foundation/components/core/libraries/libnetmodel"
+target="_blank">libnetmodel</a>. This library is generally used to convert all
+`Interface` parameters to a real Linux interface name.
 
 
 @subsection arch_core_controller Controller
@@ -137,12 +228,10 @@ are:
 The controller gets initialized from the @link arch_core_entry_point entry
 point @endlink and is further accessed by the Ambiorix framework when the data
 model's @link arch_core_event_handling event handling@endlink functions are
-invoked.
-
-When receiving an event from the TR-181 data model, an `amxd_object_t` instance
-is passed as an argument to the controller. The instance has a private data
-structure, which the controller retrieves and passes to the lower layer for
-further processing. So a conversion happens from `amxd_object_t` to a
+invoked. When receiving an event from the TR-181 data model, an `amxd_object_t`
+instance is passed as an argument to the controller. The instance has a private
+data structure, which the controller retrieves and passes to the lower layer
+for further processing. So a conversion happens from `amxd_object_t` to a
 `qos_{queue,shaper,queue_stats,scheduler,classification}_t` structure.
 
 The next image shows how the conversion is done for a classifcation object.
@@ -339,13 +428,15 @@ All functions have format `_dm_qos_<object>_evt_instance_{added,changed,on_destr
 @subsection arch_core_objects Device.QoS objects
 
 Device.QoS objects in this section refer to the Classification, Queue, Shaper,
-Scheduler and QueueStats blocks in the architecture image at the top of the
+Scheduler and QueueStats block in the architecture image at the top of the
 page. These objects share common properties.
 
 Each object has:
 
-- A private data structure, which is linked to a data model instance of type
-  `amxd_object_t`.
+- A private data structure, provided by <a
+  href="https://gitlab.com/prpl-foundation/components/core/libraries/libqoscommon"
+  target="_blank">libqoscommon</a>, which is linked to a data model instance of
+  type `amxd_object_t`.
 - Getters and setters to get and set data model parameters.
 - A function to convert data model parameters to a format suitable to be
   processed by the low-level @link module modules@endlink.
@@ -426,11 +517,7 @@ All functions are prefixed with `qos_classifcation_`
 
 @b Files:
 - @ref tr181-qos-queue.odl
-- @ref qos-queue.h
 - @ref qos-queue.c
-
-@b Private @b structure
-@snippet include_priv/qos-queue.h architecture queue struct
 
 @note
 All functions are prefixed with `qos_queue_`
@@ -439,11 +526,7 @@ All functions are prefixed with `qos_queue_`
 
 @b Files:
 - @ref tr181-qos-shaper.odl
-- @ref qos-shaper.h
 - @ref qos-shaper.c
-
-@b Private @b structure
-@snippet include_priv/qos-shaper.h architecture shaper struct
 
 @note
 All functions are prefixed with `qos_shaper_`
@@ -452,11 +535,7 @@ All functions are prefixed with `qos_shaper_`
 
 @b Files:
 - @ref tr181-qos-scheduler.odl
-- @ref qos-scheduler.h
 - @ref qos-scheduler.c
-
-@b Private @b structure
-@snippet include_priv/qos-scheduler.h architecture scheduler struct
 
 @note
 All functions are prefixed with `qos_scheduler_`
@@ -465,31 +544,26 @@ All functions are prefixed with `qos_scheduler_`
 
 @b Files:
 - @ref tr181-qos-queuestats.odl
-- @ref qos-queue-stats.h
 - @ref qos-queue-stats.c
-
-@b Private @b structure
-@snippet include_priv/qos-queue-stats.h architecture queue-stats struct
 
 @note
 All functions are prefixed with `qos_queue_stats_`
 
-@section arch_translation Translation layer and modules
+@section arch_layers Higher and lower layer
 
 @b Files:
 - @ref include_priv/qos-module-mngr.h
 - @ref src/qos-module-mngr.c
 
-The translation layer is a big block on the diagram. In fact, it is a small,
-but important part the tr181-qos. This layer implements the <a
+The red dotted line in the diagram can be seen as the demarcation line and is
+required to implement the <a
 href="https://en.wikipedia.org/wiki/Separation_of_concerns"
 target="_blank">Separation of Concerns</a> (SoC) principle, where the tr181-qos
 component is split in a higher and lower layer component.
 
-The higher layer is represented by the processing of all TR-181 Device.QoS
-objects, until the point that a particular object, like a queue or scheduler,
-must be applied to the system. In essence, the tr181-qos component is the
-higher layer.
+The higher layer is represented by processing all TR-181 Device.QoS objects,
+until the point that a particular object, like a queue or scheduler, must be
+applied to the system. In essence, the tr181-qos component is the higher layer.
 
 A QoS configuration can be applied to different hardware platforms from
 different vendors. Each vendor can use an open source or a proprietary API to
@@ -498,7 +572,7 @@ between vendors or platforms. This is called the lower layer or vendor/platform
 specific layer. Such a layer can be implemented by using @b modules. Check the
 @link module module API @endlink page for more information about this API.
 
-The imaginary line between these two layers is where the translation layer
+The red dotted line between these two layers is where the translation layer
 comes into place. To implement the SoC principle, there must be a clear
 distinction between the data from both layers. The higher layer only supports a
 particular data model, like TR-181. The lower layer has its own data format.
@@ -506,49 +580,15 @@ That way, multiple high-level data model formats can be attached to the lower
 layer.
 
 To achieve SoC, the higher layer must be converted or translated into the other
-layer's format. An @c amxd_object_t object represents a TR-181 Device.QoS
-instance. Internally, the object's parameters are stored in a variant of type
-@c amxc_var_t. This variant is duplicated and encapsulated in another variant.
-Afterwards, the variant is sent to the lower layer, using the module API.
-
-For all objects, a function @c qos_build_@<object>_data_struct can be found to
-build the lower layer's variant. E.g. for a shaper, the function looks like:
-
-@snippet src/qos-shaper.c snippet trans shaper
-
-In the snippet above, a Device.QoS.Shaper.{i} instance is duplicated to a new
-variant. The variant looks like:
-
-@verbatim
-{
-    shaper = {
-        index = 1,
-        parameters = {
-            Alias = "shaper-eth0",
-            Controller = "mod-qos-tc",
-            Enable = true,
-            Interface = "eth0",
-            ShapingBurstSize = 0
-            ShapingRate = 500000,
-            Status = "Disabled",
-        }
-    }
-}
-@endverbatim
+layer's format. To do this, `libqosnode` comes in place. Whenever an action
+needs to be performed on a Shaper, Scheduler, Queue or QueueStats object, the
+Device.QoS.Node.{i} path (the abstraction instance) is passed as an argument to
+the module. The module can use `libqosnode` to retrieve the Node instance data
+used to configure QoS.
 
 The @c parameters key includes the values from the Device.QoS.Shaper.{i}
 instance. The instance's index is also added. This variant can be added to
 another variant or it can be sent directly to the lower layer.
-
-@subsection arch_modules_libqosmod Library libqosmod
-
-The @link arch_translation translation@endlink layer section above pointed out
-that a TR-181 instance is converted to a variant, which is sent to the lower
-layer. A different lower layer or module can exist for each vendor, but all
-modules use the same data format (the converted variant). Libqosmod is a helper
-library to read parameters from that variant. Basically, the library is a small
-API, used to retrieve values from the variant. Consult libqosmod's <a href=""
-target="_blank">documentation (todo)</a> for more info.
 
 @section Libraries
 

@@ -5,7 +5,7 @@
 # Introduction
 
 `tr181-qos` implements the TR-181 Device.QoS data model. The data model is
-based on *TR-181 Issue: 2 Amendment 16*. The specification can be found on the
+based on *TR-181 Issue: 2 Amendment 16* and the specification can be found on the
 [BroadBand Forum](https://www.broadband-forum.org/)'s website. The data model
 is supported by protocols like
 [CWMP](https://cwmp-data-models.broadband-forum.org/) or
@@ -106,6 +106,13 @@ The core can be split in several parts:
       queue, reconfigure a shaper or query queue statistics.
     - Notify the QoS manager about the status of an object to update the data
       model accordingly.
+
+- **libqoscommon**: library grouping common functionality for Shapers,
+  Schedulers, Queues and QueueStats.
+
+- **libqosnode**: library providing an abstraction layer for Shapers,
+  Schedulers, Queues and QueueStats, and the possibility to have a hierarchical
+  QoS configuration.
 
 ## Modules
 

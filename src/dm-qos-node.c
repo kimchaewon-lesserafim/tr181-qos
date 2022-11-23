@@ -184,6 +184,7 @@ exit:
     return retval;
 }
 
+//! [qos_dm_create_node]
 int qos_dm_create_node(amxd_object_t* obj) {
     amxd_object_t* nodes_object;
     amxc_var_t params;
@@ -212,3 +213,4 @@ int qos_dm_create_node(amxd_object_t* obj) {
 exit:
     return retval;
 }
+//! [qos_dm_create_node]

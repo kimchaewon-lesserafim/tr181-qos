@@ -1,3 +1,4 @@
+//! [default_configuration]
 %populate {
     object QoS {
         object Classification {
@@ -132,3 +133,4 @@
         }
     }
 }
+//! [default_configuration]

@@ -266,6 +266,7 @@ exit:
     return retval;
 }
 
+//! [qos_create_nodes]
 static int qos_create_nodes(const qos_t* const qos) {
     int retval = -1;
     amxd_object_t* node_object = NULL;
@@ -298,6 +299,7 @@ static int qos_create_nodes(const qos_t* const qos) {
 exit:
     return retval;
 }
+//! [qos_create_nodes]
 
 static int qos_cleanup_nodes(const qos_t* const qos) {
     int retval = -1;
@@ -536,6 +538,7 @@ exit:
     return retval;
 }
 
+//! [qos_init]
 int qos_init(qos_t* const qos, amxd_object_t* const qos_instance) {
     int retval = -1;
 
@@ -579,6 +582,7 @@ failed:
     qos->dm_object = NULL;
     return retval;
 }
+//! [qos_init]
 
 qos_t* qos_get_dm_object_priv_data(const amxd_object_t* const object) {
     qos_t* qos_priv = NULL;

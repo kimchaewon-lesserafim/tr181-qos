@@ -4,51 +4,108 @@
 @brief
 Provides information on how to configure tr181-qos using ODL files.
 
-@details
-This page contains information on how to configure the tr181-qos component.
-
 @section config_file Configuration file
 
 @b Files:
 - @ref tr181-qos.odl
 
-The configuration file can be used to alter global component settings, which
+The configuration file is used to alter global component settings, which
 reside in an ODL file. Some predefined configuration options are available.
 Check the <a
 href="https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxo/-/blob/main/doc/odl.md#predefined-configuration-options"
 target="_blank">libamxo</a> documentation for these parameters. The remainder
 of this section is about the specific tr181-qos settings.
 
-- @b name: the name of this component. This is @c tr181-qos and must not be
-  altered.
-- @b iptables: the IPv4 names for the chains that are created in the mangle
-  table.
-    - @b prerouting-target: the name of the chain the PREROUTING chain in the
-      mangle table jumps to.
-    - @b forward-target: the name of the chain the FORWARD chain in the mangle
-      table jumps to.
-    - @b postrouting-target: the name of the chain the POSTROUTING chain in the
-      mangle table jumps to.
-    - @b output-target: the name of the chain the OUTPUT chain in the mangle
-      table jumps to.
-- @b ip6tables: the IPv6 names for the chains that are created in the mangle
-  table.
-    - @b prerouting6-target: the name of the chain the PREROUTING chain in the
-      mangle table jumps to.
-    - @b forward6-target: the name of the chain the FORWARD chain in the mangle
-      table jumps to.
-    - @b postrouting6-target: the name of the chain the POSTROUTING chain in
-      the mangle table jumps to.
-    - @b output6-target: the name of the chain the OUTPUT chain in the mangle
-      table jumps to.
-- @b rw_data_path: the location on the file system the QoS configuration is
-  written to.
-- @b definition_file: the definition of the data model that must be loaded at
-  startup, prefixed with the @b name of the component.
-- @b defaults_file: a predefined QoS configuration loaded at startup. See @link
-  defaults_file defaults file@endlink section.
-- @b save_file: file path the QoS configuration is written to when saved.
-- @b mark_mask: bitmask in decimal format, defaults to 31 (0x1f) and is used to:
+<table>
+  <caption id="multi_row">tr181-qos configuration options</caption>
+  <tr>
+    <th>Option</th>
+    <th>Usage</th>
+  </tr>
+  <tr>
+    <td>@b name</td>
+    <td>The name of this component. This is @c tr181-qos and must not be altered.</td>
+  </tr>
+  <tr>
+    <td>@b iptables</td>
+    <td>
+    Key-value pair to set the IPv4 chain names that are created in the mangle table. <br />
+    In the PREROUTING, FORWARD, POSTROUTING and OUTPUT chain of the mangle table, jump rules are added.
+
+    <table>
+      <tr><th>Key</th><th>Value</th></tr>
+      <tr>
+        <td>@b prerouting-target</td>
+        <td>The name of the chain the PREROUTING chain in the mangle table jumps to.</td>
+      </tr>
+      <tr>
+        <td>@b forward-target</td>
+        <td>The name of the chain the FORWARD chain in the mangle table jumps to.</td>
+      </tr>
+      <tr>
+        <td>@b postrouting-target</td>
+        <td>The name of the chain the POSTROUTING chain in the mangle table jumps to.</td>
+      </tr>
+      <tr>
+        <td>@b output-target</td>
+        <td>The name of the chain the OUTPUT chain in the mangle table jumps to.</td>
+      </tr>
+    </table>
+    </td>
+  </tr>
+  <tr>
+    <td>@b ip6tables</td>
+    <td>
+    Key-value pair to set the IPv6 chain names that are created in the mangle table. <br />
+    In the PREROUTING, FORWARD, POSTROUTING and OUTPUT chain of the mangle table, jump rules are added.
+
+    <table>
+      <tr><th>Key</th><th>Value</th></tr>
+      <tr>
+        <td>@b prerouting6-target</td>
+        <td>The name of the chain the PREROUTING chain in the mangle table jumps to.</td>
+      </tr>
+      <tr>
+        <td>@b forward6-target</td>
+        <td>The name of the chain the FORWARD chain in the mangle table jumps to.</td>
+      </tr>
+      <tr>
+        <td>@b postrouting6-target</td>
+        <td>The name of the chain the POSTROUTING chain in the mangle table jumps to.</td>
+      </tr>
+      <tr>
+        <td>@b output6-target</td>
+        <td>The name of the chain the OUTPUT chain in the mangle table jumps to.</td>
+      </tr>
+    </table>
+    </td>
+  </tr>
+  <tr>
+    <td>@b rw_data_path</td>
+    <td>The location on the file system where the QoS configuration is written to.</td>
+  </tr>
+  <tr>
+    <td>@b definition_file</td>
+    <td>
+    The definition of the data model that must be loaded at startup, prefixed with the @b name of the component.
+    </td>
+  </tr>
+  <tr>
+    <td>@b defaults_file</td>
+    <td>
+    A predefined QoS configuration loaded at startup. See @link defaults_file defaults file@endlink section.
+    </td>
+  </tr>
+  <tr>
+    <td>@b save_file</td>
+    <td>
+    The location on the file system where the altered QoS configuration is written to when saved.
+    </td>
+  </tr>
+  <tr>
+    <td>@b mark_mask</td>
+    <td>
+    Bitmask in decimal format, defaults to 31 (0x1f) and is used to:
     - Mask the custom Device.QoS.Queue.{i}.QueueKey value to retrieve the Queue identifier.
     - Mask the custom Device.QoS.Queue.{i}.QueueKey value when a network packet is marked.@n@n
     @note
@@ -56,9 +113,19 @@ of this section is about the specific tr181-qos settings.
     @verbatim Queue ID = QoS.Queue.{i}.QueueKey & mark_mask@endverbatim
     Packet marking is done in netfilter.
     @verbatim Mark = (QoS.Queue.{i}.QueueKey & ~mark_mask) ^ QoS.Queue.{i}.QueueKey@endverbatim
-- @b sahtrace, @b trace-zone: settings for the <a
-  href="https://gitlab.com/prpl-foundation/components/core/modules/mod-sahtrace"
-  target="_blank">mod-sahtrace</a> Ambiorix module.
+    </td>
+  </tr>
+  <tr>
+    <td>@b sahtrace, @b trace-zone</td>
+    <td>
+    Settings for the <a href="https://gitlab.com/prpl-foundation/components/core/modules/mod-sahtrace" target="_blank">mod-sahtrace</a> Ambiorix module.
+    </td>
+  </tr>
+  <tr>
+    <td>@b wan</td>
+    <td>This defines the default WAN interface and must be a path name of a row in the Device.IP.Interface table</td>
+  </tr>
+</table>
 
 The current configuration is shown in the snippet below.
 
@@ -80,7 +147,7 @@ file exists, it is loaded. If not, the @b defaults_file is checked. This file
 is the default QoS configuration, which is loaded the first time, for example
 after a factory reset.
 
-In the defaults file, several QoS objects, like queues, shapers, scheduler,
+In the defaults file, several QoS objects, like queues, shapers, schedulers,
 etc, can be defined. Check the @link examples example@endlink page for more
 info on how to define QoS objects.
 
