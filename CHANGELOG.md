@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.0.8 - 2022-11-25(15:25:47 +0000)
+
+### Fixes
+
+- - [VLAN][QOS][WNC] Changing the WANMode to vlan, QoS queues creating will fail
+- fail") added the netmodel flag 'eth_intf' to the
+
 ## Release v3.0.7 - 2022-11-23(09:45:19 +0000)
 
 ### Other
