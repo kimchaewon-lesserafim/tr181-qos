@@ -1,3 +1,9 @@
+tr181-qos (3.0.9) unstable; urgency=medium
+
+  * avoidable copies of strings, htables and lists
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 10 Jan 2023 11:45:52 +0000
+
 tr181-qos (3.0.8) unstable; urgency=medium
 
   * - [VLAN][QOS][WNC] Changing the WANMode to vlan, QoS queues creating will fail
