@@ -188,6 +188,7 @@ exit:
 int qos_dm_create_node(amxd_object_t* obj) {
     amxd_object_t* nodes_object;
     amxc_var_t params;
+    amxc_var_t* tmp;
     amxc_string_t alias;
     char* obj_path;
     int retval = -1;
@@ -202,7 +203,8 @@ int qos_dm_create_node(amxd_object_t* obj) {
     amxc_string_setf(&alias, "node-%s", GET_CHAR(amxd_object_get_param_value(obj, "Alias"), NULL));
     obj_path = amxd_object_get_path(obj, 0);
 
-    amxc_var_add_key(cstring_t, &params, "Alias", amxc_string_get(&alias, 0));
+    tmp = amxc_var_add_new_key(&params, "Alias");
+    amxc_var_push(cstring_t, tmp, amxc_string_take_buffer(&alias));
     amxc_var_add_key(cstring_t, &params, "Reference", obj_path);
 
     retval = qos_add_node_to_list(&params, nodes_object);
