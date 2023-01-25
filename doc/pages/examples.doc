@@ -185,9 +185,9 @@ network only has one queue for all traffic.
     - All traffic goes through the same low priority queue (queue-guest).
 
 The home network queues first go through another queue (queue-home), before
-arriving at the scheduler. The scheduler has a second input, the queue from the
-guest network. A shaper, belonging to interface eth0, is connected to the
-scheduler
+arriving at the shaper. The shaper has a second input, the queue from the
+guest network. A (HTB) scheduler, belonging to the wan interface, is connected to the
+network interface.
 
 @image html examples/example_qos_hierarchy_simple.svg "Complete QoS configuration"
 

@@ -118,7 +118,8 @@
                 parameter Interface = "${wan}";
                 parameter ShapingRate = 325000000;
                 parameter Enable = true;
-                parameter Children = "QoS.Scheduler.scheduler-wan";
+                parameter Children = "QoS.Queue.queue-home,QoS.Queue.queue-guest";
+
             }
         }
 
@@ -128,7 +129,7 @@
                 parameter SchedulerAlgorithm = "HTB";
                 parameter Interface = "${wan}";
                 parameter DefaultQueue="QoS.Queue.queue-home-data.";
-                parameter Children = "QoS.Queue.queue-home,QoS.Queue.queue-guest";
+                parameter Children = "QoS.Shaper.shaper-wan";
             }
         }
     }

@@ -96,6 +96,8 @@ int qos_queue_activate(const qos_queue_t* const queue) {
 
     retval = amxm_execute_function(queue_ctrl, MOD_QOS_CTRL, "activate-queue", &data, &ret);
 
+    qos_activate_children(queue->node);
+
     if(retval == 0) {
         qos_queue_dm_set_status(queue, QOS_STATUS_ENABLED);
     } else {
@@ -131,6 +133,8 @@ int qos_queue_deactivate(const qos_queue_t* const queue) {
 
     path = amxd_object_get_path(queue->node->dm_object, 0);
     amxc_var_set_cstring_t(&data, path);
+
+    qos_deactivate_children(queue->node);
 
     retval = amxm_execute_function(queue_ctrl, MOD_QOS_CTRL, "deactivate-queue", &data, &ret);
 

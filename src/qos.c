@@ -473,6 +473,49 @@ exit:
     return retval;
 }
 
+static void qos_activate_or_deactivate_children(qos_node_t* node, bool activate) {
+    amxc_llist_t* node_list = NULL;
+    when_null(node, exit);
+    node_list = qos_node_get_children(node);
+    when_null(node_list, exit);
+    amxc_llist_for_each(iter, node_list) {
+        qos_node_t* child_node = qos_node_llist_it_get_node(iter);
+        if(!child_node) {
+            continue;
+        }
+        if(!activate) {
+            if(qos_node_get_type(child_node) == QOS_NODE_TYPE_QUEUE) {
+                qos_queue_deactivate(child_node->data.queue);
+            }
+            if(qos_node_get_type(child_node) == QOS_NODE_TYPE_SHAPER) {
+                qos_shaper_deactivate(child_node->data.shaper);
+            }
+            if(qos_node_get_type(child_node) == QOS_NODE_TYPE_SCHEDULER) {
+                qos_scheduler_deactivate(child_node->data.scheduler);
+            }
+        } else {
+            if(qos_node_get_type(child_node) == QOS_NODE_TYPE_QUEUE) {
+                if(qos_queue_dm_get_enable(child_node->data.queue)) {
+                    qos_queue_activate(child_node->data.queue);
+                }
+            }
+            if(qos_node_get_type(child_node) == QOS_NODE_TYPE_SHAPER) {
+                if(qos_shaper_dm_get_enable(child_node->data.shaper)) {
+                    qos_shaper_activate(child_node->data.shaper);
+                }
+            }
+            if(qos_node_get_type(child_node) == QOS_NODE_TYPE_SCHEDULER) {
+                if(qos_scheduler_dm_get_enable(child_node->data.scheduler)) {
+                    qos_scheduler_activate(child_node->data.scheduler);
+                }
+            }
+
+        }
+    }
+exit:
+    return;
+}
+
 int qos_new(qos_t** qos, amxd_object_t* qos_instance) {
     int retval = -1;
 
@@ -660,5 +703,13 @@ qos_status_t qos_status_from_string(const char* status) {
     }
 exit:
     return retval;
+}
+
+void qos_activate_children(qos_node_t* node) {
+    qos_activate_or_deactivate_children(node, true);
+}
+
+void qos_deactivate_children(qos_node_t* node) {
+    qos_activate_or_deactivate_children(node, false);
 }
 

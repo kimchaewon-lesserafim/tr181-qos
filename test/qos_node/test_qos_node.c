@@ -439,6 +439,7 @@ void test_qos_node_children(UNUSED void** state) {
     amxd_object_t* node_queue_1 = NULL;
     amxd_object_t* node_queue_2 = NULL;
     amxd_object_t* node_queue_3 = NULL;
+    amxc_llist_t* children = NULL;
 
     /**
      * queue-1
@@ -468,10 +469,12 @@ void test_qos_node_children(UNUSED void** state) {
     retval = qos_node_new(&node, node_queue_1);
     assert_int_equal(retval, 0);
     assert_non_null(node);
+    children = qos_node_get_children(node);
+    assert_non_null(children);
     assert_true(amxc_llist_is_empty(node->parents));
-    assert_int_equal(amxc_llist_size(node->children), 2);
+    assert_int_equal(amxc_llist_size(children), 2);
 
-    amxc_llist_for_each(it, node->children) {
+    amxc_llist_for_each(it, children) {
         qos_node_t* node_child = qos_node_llist_it_get_node(it);
         qos_node_t* node_parent = NULL;
 

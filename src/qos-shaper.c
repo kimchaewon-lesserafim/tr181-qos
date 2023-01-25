@@ -98,6 +98,8 @@ int qos_shaper_activate(const qos_shaper_t* const shaper) {
 
     retval = amxm_execute_function(shaper_ctrl, MOD_QOS_CTRL, "activate-shaper", &data, &ret);
 
+    qos_activate_children(shaper->node);
+
     if(retval == 0) {
         qos_shaper_dm_set_status(shaper, QOS_STATUS_ENABLED);
     } else {
@@ -133,6 +135,8 @@ int qos_shaper_deactivate(const qos_shaper_t* const shaper) {
 
     path = amxd_object_get_path(shaper->node->dm_object, 0);
     amxc_var_set_cstring_t(&data, path);
+
+    qos_deactivate_children(shaper->node);
 
     retval = amxm_execute_function(shaper_ctrl, MOD_QOS_CTRL, "deactivate-shaper", &data, &ret);
 

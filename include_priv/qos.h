@@ -123,6 +123,8 @@ amxd_object_t* qos_queue_stats_asked(amxd_object_t* object);
 void qos_queue_stats_update_stats(amxd_object_t* object, amxc_var_t* stats);
 amxd_object_t* qos_queue_asked(amxd_object_t* object);
 void qos_queue_update_stats(amxd_object_t* object, amxc_var_t* stats);
+void qos_activate_children(qos_node_t* node);
+void qos_deactivate_children(qos_node_t* node);
 
 #ifdef __cplusplus
 }

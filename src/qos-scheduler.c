@@ -98,6 +98,8 @@ int qos_scheduler_activate(const qos_scheduler_t* const scheduler) {
 
     retval = amxm_execute_function(scheduler_ctrl, MOD_QOS_CTRL, "activate-scheduler", &data, &ret);
 
+    qos_activate_children(scheduler->node);
+
     if(retval == 0) {
         qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ENABLED);
     } else {
@@ -133,6 +135,8 @@ int qos_scheduler_deactivate(const qos_scheduler_t* const scheduler) {
 
     path = amxd_object_get_path(scheduler->node->dm_object, 0);
     amxc_var_set_cstring_t(&data, path);
+
+    qos_deactivate_children(scheduler->node);
 
     retval = amxm_execute_function(scheduler_ctrl, MOD_QOS_CTRL, "deactivate-scheduler", &data, &ret);
 

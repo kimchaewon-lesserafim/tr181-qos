@@ -332,8 +332,6 @@ exit:
 int qos_controller_dm_scheduler_changed(amxd_object_t* scheduler_instance) {
     int retval = -1;
     qos_scheduler_t* scheduler = NULL;
-    amxc_llist_t* node_list = NULL;
-
     when_null(scheduler_instance, exit);
 
     scheduler = (qos_scheduler_t*) scheduler_instance->priv;
@@ -346,34 +344,6 @@ int qos_controller_dm_scheduler_changed(amxd_object_t* scheduler_instance) {
     } else {
         qos_scheduler_deactivate(scheduler);
         qos_scheduler_activate(scheduler);
-
-        //Activate all shapers.
-        node_list = qos_node_find_parents_by_type(scheduler->node, QOS_NODE_TYPE_SHAPER);
-
-        amxc_llist_for_each(it, node_list) {
-            qos_node_t* node_shaper = qos_node_llist_it_get_node(it);
-
-            if(!node_shaper) {
-                continue;
-            }
-
-            qos_controller_dm_shaper_changed(node_shaper->data.shaper->dm_object);
-        }
-        qos_node_llist_delete(&node_list);
-
-        //Activate all queues.
-        node_list = qos_node_find_children_by_type(scheduler->node, QOS_NODE_TYPE_QUEUE);
-
-        amxc_llist_for_each(it, node_list) {
-            qos_node_t* node_queue = qos_node_llist_it_get_node(it);
-
-            if(!node_queue) {
-                continue;
-            }
-
-            qos_controller_dm_queue_changed(node_queue->data.queue->dm_object);
-        }
-        qos_node_llist_delete(&node_list);
     }
 
     retval = 0;
