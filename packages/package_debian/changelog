@@ -1,3 +1,9 @@
+tr181-qos (3.1.0) unstable; urgency=medium
+
+  * [tr181-qos] random: QoS.Queue reported as misconfigured
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 25 Jan 2023 09:54:50 +0000
+
 tr181-qos (3.0.9) unstable; urgency=medium
 
   * avoidable copies of strings, htables and lists
