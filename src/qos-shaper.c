@@ -66,6 +66,7 @@
 
 #include <qoscommon/qos-shaper.h>
 #include <qosnode/qos-node.h>
+#include <qosmodule/api.h>
 
 #include "qos.h"
 #include "qos-assert.h"
@@ -96,7 +97,7 @@ int qos_shaper_activate(const qos_shaper_t* const shaper) {
     path = amxd_object_get_path(shaper->node->dm_object, 0);
     amxc_var_set_cstring_t(&data, path);
 
-    retval = amxm_execute_function(shaper_ctrl, MOD_QOS_CTRL, "activate-shaper", &data, &ret);
+    retval = qos_module_exec_api_function(QOS_MODULE_API_FUNC_ACTIVATE_SHAPER, shaper_ctrl, &data, &ret);
 
     qos_activate_children(shaper->node);
 
@@ -107,13 +108,13 @@ int qos_shaper_activate(const qos_shaper_t* const shaper) {
             qos_shaper_dm_set_status(shaper, QOS_STATUS_ERROR);
         } else {
             qos_shaper_dm_set_status(shaper, QOS_STATUS_ERROR_MISCONFIGURED);
+            retval = -1;
         }
     }
 
     free(path);
     amxc_var_clean(&ret);
     amxc_var_clean(&data);
-    retval = 0;
 
 exit:
     return retval;
@@ -138,7 +139,7 @@ int qos_shaper_deactivate(const qos_shaper_t* const shaper) {
 
     qos_deactivate_children(shaper->node);
 
-    retval = amxm_execute_function(shaper_ctrl, MOD_QOS_CTRL, "deactivate-shaper", &data, &ret);
+    retval = qos_module_exec_api_function(QOS_MODULE_API_FUNC_DEACTIVATE_SHAPER, shaper_ctrl, &data, &ret);
 
     if(retval == 0) {
         qos_shaper_dm_set_status(shaper, QOS_STATUS_DISABLED);
@@ -147,13 +148,13 @@ int qos_shaper_deactivate(const qos_shaper_t* const shaper) {
             qos_shaper_dm_set_status(shaper, QOS_STATUS_ERROR);
         } else {
             qos_shaper_dm_set_status(shaper, QOS_STATUS_ERROR_MISCONFIGURED);
+            retval = -1;
         }
     }
 
     free(path);
     amxc_var_clean(&ret);
     amxc_var_clean(&data);
-    retval = 0;
 
 exit:
     return retval;

@@ -166,24 +166,33 @@ described in the section above and assign a function to them.
 The module must be registered with name **qos-ctrl**.
 
 @code{.c}
+static amxm_module_t* module = NULL;
+
 static AMXM_CONSTRUCTOR mod_start(void) {
-    amxm_shared_object_t* so = amxm_so_get_current();
-    amxm_module_t* mod = NULL;
+    int retval = -1;
 
-    amxm_module_register(&mod, so, "qos-ctrl");
-    amxm_module_add_function(mod, "activate-queue", qos_queue_activate);
-    amxm_module_add_function(mod, "deactivate-queue", qos_queue_deactivate);
-    amxm_module_add_function(mod, "activate-shaper", qos_shaper_activate);
-    amxm_module_add_function(mod, "deactivate-shaper", qos_shaper_deactivate);
-    amxm_module_add_function(mod, "activate-scheduler", qos_scheduler_activate);
-    amxm_module_add_function(mod, "deactivate-scheduler", qos_scheduler_deactivate);
-    amxm_module_add_function(mod, "retrieve-stats", qos_stats_retrieve);
+    qos_module_api_funcs_t funcs = {
+        .activate_shaper = activate_shaper,
+        .activate_scheduler = activate_scheduler,
+        .activate_queue = activate_queue,
+        .deactivate_shaper = deactivate_shaper,
+        .deactivate_scheduler = deactivate_scheduler,
+        .deactivate_queue = deactivate_queue,
+        .retrieve_statistics = retrieve_stats,
+        .retrieve_queue_statistics = NULL
+    };
+    retval = qos_module_register(&module, &funcs);
+    //when retval is not 0, go to exit and return the failed retval value
+    if(retval != 0){
+        retval = -1; //set the retval to the failed value
+    }
 
-    return 0;
+    exit:
+        return retval;
 }
 
 static AMXM_DESTRUCTOR mod_stop(void) {
-    return 0;
+    qos_module_deregister(&module);
 }
 @endcode
 
@@ -193,40 +202,49 @@ activate-scheduler interface is shown. One log line is printed
 (SAH_TRACEZ_INFO) with log name @c mod-example.
 
 @code{.c}
-static int qos_scheduler_activate(const char* function_name, amxc_var_t* args,
-                                  UNUSED amxc_var_t* ret) {
-    const char* node_path = NULL;
-    qos_node_t* n_scheduler = NULL;
-    bool enabled = false;
+static int qos_scheduler_activate(const qos_scheduler_t* const scheduler) {
+    amxc_var_t data; //will contain function specific data about some path to be know etc.
+    amxc_var_t ret;
+    const char* scheduler_ctrl = NULL; //will contain the name of the function so that the module can be found again.
+    char* path; // will contain path that is put in the data variable.
 
-    if(!function_name || !args) {
-        return -1;
+    //Some checks on the received variable.
+    when_null(scheduler, exit);
+    when_null(scheduler->node, exit);
+    when_failed(amxc_var_init(&ret), exit);
+    when_failed(amxc_var_init(&data), exit);
+
+    //get the correct string in scheduler_ctrl
+    scheduler_ctrl = qos_get_scheduler_ctrl(scheduler);
+
+    path = amxd_object_get_path(scheduler->node->dm_object, 0);
+    amxc_var_set_cstring_t(&data, path);
+
+    //Execute the function that corresponds to the enum variable QOS_MODULE_API_FUNC_ACTIVATE_SCHEDULER.
+    retval = qos_module_exec_api_function(QOS_MODULE_API_FUNC_ACTIVATE_SCHEDULER, scheduler_ctrl, &data, &ret);
+
+    qos_activate_children(scheduler->node);
+
+    //Check the return path to fht function qos_module_exec_api_function.
+    if(retval == 0) {
+        qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ENABLED);
+    } else {
+        if(retval == -1) {
+            qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ERROR);
+        } else {
+            qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ERROR_MISCONFIGURED);
+            retval = -1;
+        }
     }
 
-    node_path = amxc_var_constcast(cstring_t, args);
-    if(!node_path || !node_path[0]) {
-        return -1;
-    }
+    free(path);
+    amxc_var_clean(&ret);
+    amxc_var_clean(&data);
 
-    //Get the scheduler node from the node path.
-    n_scheduler = qos_node_get_node(node_path);
+exit:
+    //returns 0 on success, otherwise -1
+    return retval;
 
-    if(!n_scheduler) {
-        return -1;
-    }
-
-    //Scheduler parameters can be retrieved using the libqosnode library. Use
-    //all functions prefixed with qos_node_scheduler_
-    enabled = qos_node_scheduler_get_enable(n_scheduler);
-    SAH_TRACEZ_INFO("mod-example", "Interface function %s, scheduler enabled: %d\n", function_name, enabled);
-
-    //It is possible to dump the variant for debugging purposes.
-    amxc_var_dump(args, STDOUT_FILENO);
-
-    //Do some implementation specific work.
-    //...
-
-    return 0; // on success, otherwise -1.
 }
 @endcode
 
@@ -237,7 +255,7 @@ include ../makefile.inc
 
 # build destination directories
 OUTPUTDIR = ../output/$(MACHINE)
-OBJDIR = $(OUTPUTDIR)
+OBJDIR = $(OUTPUTDIR)/object
 
 # TARGETS
 TARGET_SO = $(OBJDIR)/$(COMPONENT).so
@@ -245,6 +263,9 @@ TARGET_SO = $(OBJDIR)/$(COMPONENT).so
 # directories
 # source directories
 SRCDIR = .
+INCDIR_PRIV = ../include_priv
+INCDIRS = $(INCDIR_PRIV) $(if $(wildcard $(STAGINGDIR)/include), $(STAGINGDIR)/include)
+STAGING_LIBDIR = $(if $(STAGINGDIR), -L$(STAGINGDIR)/lib) $(if $(STAGINGDIR), -L$(STAGINGDIR)/usr/lib)
 
 SOURCES = $(wildcard $(SRCDIR)/*.c)
 OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.c=.o)))
@@ -255,8 +276,8 @@ CFLAGS += -Werror -Wall -Wextra \
           -Wwrite-strings -Wredundant-decls \
           -Wmissing-declarations -Wno-attributes \
           -Wno-format-nonliteral \
-          -fPIC -g3 \
-		  -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL_DEFAULT=400
+          -fPIC -g3 $(addprefix -I ,$(INCDIRS)) \
+          -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500 -D_GNU_SOURCE
 
 ifeq ($(CC_NAME),g++)
     CFLAGS += -std=c++2a
@@ -264,7 +285,8 @@ else
 	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=c11
 endif
 
-LDFLAGS += -shared -fPIC -lamxc -lamxm -lsahtrace -lqosnode
+LDFLAGS += -shared -fPIC $(STAGING_LIBDIR) \
+           -lamxc -lamxp -lamxd -lamxo -lamxm -lsahtrace -lfwrules -lfwinterface -lqosmodule -lqosnode -lqoscommon -lnetmodel
 
 # targets
 all: $(TARGET_SO)

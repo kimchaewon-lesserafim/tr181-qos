@@ -78,6 +78,7 @@
 #include "qos-assert.h"
 #include "dm_tr181-qos.h"
 
+#include "libqosmodule_mock.h"
 #include "test_qos_scheduler.h"
 #include "tr181-qos.h"
 #include <qoscommon/qos-scheduler.h>
@@ -196,6 +197,10 @@ void test_dm_qos_scheduler_evt_instance_changed(UNUSED void** state) {
     qos_scheduler_t* scheduler = NULL;
     bool enable = false;
 
+    expect_any_always(__wrap_qos_module_exec_api_function, id);
+    expect_any_always(__wrap_qos_module_exec_api_function, module_name);
+    will_return_always(__wrap_qos_module_exec_api_function, 0);
+
     scheduler_instance = get_scheduler_instance(index);
     assert_non_null(scheduler_instance);
     scheduler = (qos_scheduler_t*) scheduler_instance->priv;
@@ -211,7 +216,6 @@ void test_dm_qos_scheduler_evt_instance_changed(UNUSED void** state) {
     amxc_var_clean(&params);
 
     handle_events();
-
 }
 
 void test_dm_qos_scheduler_evt_instance_added(UNUSED void** state) {
@@ -475,6 +479,10 @@ void test_qos_scheduler_interface_netdevname_changed(UNUSED void** state) {
     qos_scheduler_t* scheduler;
     amxd_object_t* scheduler_instance;
 
+    expect_any_always(__wrap_qos_module_exec_api_function, id);
+    expect_any_always(__wrap_qos_module_exec_api_function, module_name);
+    will_return_always(__wrap_qos_module_exec_api_function, 0);
+
     assert_int_equal(amxc_var_init(&data), 0);
     assert_int_equal(amxc_var_set_type(&data, AMXC_VAR_ID_CSTRING), 0);
 
@@ -519,4 +527,89 @@ void test_qos_scheduler_interface_netdevname_changed(UNUSED void** state) {
     assert_string_equal(scheduler->intf_name, "eth0");
 
     amxc_var_clean(&data);
+}
+
+void test_qos_scheduler_activate(UNUSED void** state) {
+    int retval = -1;
+    qos_scheduler_t* scheduler;
+    amxd_object_t* scheduler_instance;
+    struct _qos_node* node;
+
+    scheduler_instance = get_scheduler_instance(2);
+    assert_non_null(scheduler_instance->priv);
+
+    scheduler = (qos_scheduler_t*) scheduler_instance->priv;
+    assert_non_null(scheduler);
+    node = scheduler->node;
+
+    // return true on when_null catch
+    retval = qos_scheduler_activate(NULL);
+    assert_int_equal(retval, -1);
+
+    // return true on when_null catch
+    scheduler->node = NULL;
+    retval = qos_scheduler_activate(scheduler);
+    assert_int_equal(retval, -1);
+
+    //__wrap_qos_module_exec_api_function fails with -1
+    scheduler->node = node;
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_ACTIVATE_SCHEDULER);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, -1);
+    retval = qos_scheduler_activate(scheduler);
+    assert_int_equal(retval, -1);
+
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_ACTIVATE_SCHEDULER);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 11);
+    retval = qos_scheduler_activate(scheduler);
+    assert_int_equal(retval, -1);
+
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_ACTIVATE_SCHEDULER);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
+    retval = qos_scheduler_activate(scheduler);
+    assert_int_equal(retval, 0);
+}
+
+void test_qos_scheduler_deactivate(UNUSED void** state) {
+    int retval = -1;
+    qos_scheduler_t* scheduler;
+    amxd_object_t* scheduler_instance;
+    struct _qos_node* node;
+
+    scheduler_instance = get_scheduler_instance(2);
+    assert_non_null(scheduler_instance->priv);
+
+    scheduler = (qos_scheduler_t*) scheduler_instance->priv;
+    assert_non_null(scheduler);
+    node = scheduler->node;
+    // return true on when_null catch
+    retval = qos_scheduler_deactivate(NULL);
+    assert_int_equal(retval, -1);
+
+    // return true on when_null catch
+    scheduler->node = NULL;
+    retval = qos_scheduler_deactivate(scheduler);
+    assert_int_equal(retval, -1);
+
+    //__wrap_qos_module_exec_api_function fails with -1
+    scheduler->node = node;
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_DEACTIVATE_SCHEDULER);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, -1);
+    retval = qos_scheduler_deactivate(scheduler);
+    assert_int_equal(retval, -1);
+
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_DEACTIVATE_SCHEDULER);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 11);
+    retval = qos_scheduler_deactivate(scheduler);
+    assert_int_equal(retval, -1);
+
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_DEACTIVATE_SCHEDULER);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
+    retval = qos_scheduler_deactivate(scheduler);
+    assert_int_equal(retval, 0);
 }

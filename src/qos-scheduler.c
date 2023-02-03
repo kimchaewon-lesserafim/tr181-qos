@@ -66,6 +66,7 @@
 #include <qoscommon/qos-scheduler.h>
 #include <qos-assert.h>
 #include <qosnode/qos-node.h>
+#include <qosmodule/api.h>
 
 #include "tr181-qos.h"
 #include "qos.h"
@@ -96,7 +97,7 @@ int qos_scheduler_activate(const qos_scheduler_t* const scheduler) {
     path = amxd_object_get_path(scheduler->node->dm_object, 0);
     amxc_var_set_cstring_t(&data, path);
 
-    retval = amxm_execute_function(scheduler_ctrl, MOD_QOS_CTRL, "activate-scheduler", &data, &ret);
+    retval = qos_module_exec_api_function(QOS_MODULE_API_FUNC_ACTIVATE_SCHEDULER, scheduler_ctrl, &data, &ret);
 
     qos_activate_children(scheduler->node);
 
@@ -107,13 +108,13 @@ int qos_scheduler_activate(const qos_scheduler_t* const scheduler) {
             qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ERROR);
         } else {
             qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ERROR_MISCONFIGURED);
+            retval = -1;
         }
     }
 
     free(path);
     amxc_var_clean(&ret);
     amxc_var_clean(&data);
-    retval = 0;
 
 exit:
     return retval;
@@ -138,7 +139,7 @@ int qos_scheduler_deactivate(const qos_scheduler_t* const scheduler) {
 
     qos_deactivate_children(scheduler->node);
 
-    retval = amxm_execute_function(scheduler_ctrl, MOD_QOS_CTRL, "deactivate-scheduler", &data, &ret);
+    retval = qos_module_exec_api_function(QOS_MODULE_API_FUNC_DEACTIVATE_SCHEDULER, scheduler_ctrl, &data, &ret);
 
     if(retval == 0) {
         qos_scheduler_dm_set_status(scheduler, QOS_STATUS_DISABLED);
@@ -147,13 +148,13 @@ int qos_scheduler_deactivate(const qos_scheduler_t* const scheduler) {
             qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ERROR);
         } else {
             qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ERROR_MISCONFIGURED);
+            retval = -1;
         }
     }
 
     free(path);
     amxc_var_clean(&ret);
     amxc_var_clean(&data);
-    retval = 0;
 
 exit:
     return retval;

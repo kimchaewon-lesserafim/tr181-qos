@@ -69,6 +69,7 @@
 #include <qosnode/qos-node.h>
 #include "qos-module-mngr.h"
 #include "qos-controller.h"
+#include <qosmodule/api.h>
 
 static inline const char* qos_get_queue_ctrl(const qos_queue_t* const queue) {
     if(!queue) {
@@ -93,8 +94,7 @@ int qos_queue_activate(const qos_queue_t* const queue) {
 
     path = amxd_object_get_path(queue->node->dm_object, 0);
     amxc_var_set_cstring_t(&data, path);
-
-    retval = amxm_execute_function(queue_ctrl, MOD_QOS_CTRL, "activate-queue", &data, &ret);
+    retval = qos_module_exec_api_function(QOS_MODULE_API_FUNC_ACTIVATE_QUEUE, queue_ctrl, &data, &ret);
 
     qos_activate_children(queue->node);
 
@@ -105,13 +105,13 @@ int qos_queue_activate(const qos_queue_t* const queue) {
             qos_queue_dm_set_status(queue, QOS_STATUS_ERROR);
         } else {
             qos_queue_dm_set_status(queue, QOS_STATUS_ERROR_MISCONFIGURED);
+            retval = -1;
         }
     }
 
     free(path);
     amxc_var_clean(&ret);
     amxc_var_clean(&data);
-    retval = 0;
 
 exit:
     return retval;
@@ -136,7 +136,7 @@ int qos_queue_deactivate(const qos_queue_t* const queue) {
 
     qos_deactivate_children(queue->node);
 
-    retval = amxm_execute_function(queue_ctrl, MOD_QOS_CTRL, "deactivate-queue", &data, &ret);
+    retval = qos_module_exec_api_function(QOS_MODULE_API_FUNC_DEACTIVATE_QUEUE, queue_ctrl, &data, &ret);
 
     if(retval == 0) {
         qos_queue_dm_set_status(queue, QOS_STATUS_DISABLED);
@@ -145,13 +145,13 @@ int qos_queue_deactivate(const qos_queue_t* const queue) {
             qos_queue_dm_set_status(queue, QOS_STATUS_ERROR);
         } else {
             qos_queue_dm_set_status(queue, QOS_STATUS_ERROR_MISCONFIGURED);
+            retval = -1;
         }
     }
 
     free(path);
     amxc_var_clean(&ret);
     amxc_var_clean(&data);
-    retval = 0;
 
 exit:
     return retval;
@@ -186,8 +186,7 @@ amxd_object_t* qos_queue_asked(amxd_object_t* object) {
 
     path = amxd_object_get_path(queue->node->dm_object, 0);
     amxc_var_set_cstring_t(&data, path);
-
-    retval = amxm_execute_function(qos_queue_dm_get_queue_ctrl(queue), MOD_QOS_CTRL, "retrieve-queue-stats", &data, &ret);
+    retval = qos_module_exec_api_function(QOS_MODULE_API_FUNC_RETRIEVE_QUEUE_STATS, qos_queue_dm_get_queue_ctrl(queue), &data, &ret);
     when_failed(retval, exit);
     qos_queue_update_stats(object, &ret);
 

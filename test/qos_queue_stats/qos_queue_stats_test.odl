@@ -13,7 +13,6 @@ include "../../odl/tr181-qos_definition.odl";
         instance add(0, "queue-1") {
             parameter Enable = true;
         }
-
         instance add(0, "queue-2") {
             parameter Enable = true;
         }
@@ -24,12 +23,15 @@ include "../../odl/tr181-qos_definition.odl";
             parameter Enable = true;
             parameter Queue = "QoS.Queue.queue-1";
         }
-
         instance add(0, "queuestats-2") {
             parameter Enable = true;
         }
         instance add(0, "queuestats-3") {
             parameter Enable = false;
+        }
+        instance add(0, "queuestats-4") {
+            parameter Enable = true;
+            parameter Queue = "QoS.Queue.queue-1";
         }
     }
 }

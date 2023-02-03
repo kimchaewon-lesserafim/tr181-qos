@@ -79,6 +79,7 @@
 #include "qos-assert.h"
 #include "dm_tr181-qos.h"
 
+#include "libqosmodule_mock.h"
 #include "test_qos_queue_stats.h"
 #include "tr181-qos.h"
 #include <qoscommon/qos-queue-stats.h>
@@ -386,6 +387,54 @@ void test_qos_queue_stats_dm_get_set_status(UNUSED void** state) {
 
         valid_status++;
     }
+}
+
+void test_qos_queue_stats_asked(UNUSED void** state) {
+    amxd_object_t* obj_returned = NULL;
+    amxd_object_t* object;
+    qos_queue_t* queue;
+    struct _qos_node* node;
+
+    //first set the object to an instance without the parameter "Queue"
+    object = get_queue_stats_instance(2);
+    assert_non_null(object);
+
+    queue = (qos_queue_t*) object->priv;
+    assert_non_null(queue);
+    node = queue->node;
+
+    //return true on when_null catch.
+    obj_returned = qos_queue_stats_asked(NULL);
+    assert_null(obj_returned);
+
+    //return true on when_null catch.
+    queue->node = NULL;
+    object->priv = queue;
+    obj_returned = qos_queue_stats_asked(object);
+    assert_ptr_equal(obj_returned, object);
+    queue->node = node;
+
+    //set object to an instance with the paramater Enable on false
+    object = get_queue_stats_instance(3);
+    assert_non_null(object->priv);
+    obj_returned = qos_queue_stats_asked(object);
+    assert_ptr_equal(obj_returned, object);
+
+    //set the object to an instance with the parameter "Queue" that points to a queue, but __wrap_qos_module_exec_api_function fails
+    object = get_queue_stats_instance(4);
+    assert_non_null(object->priv);
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_RETRIEVE_STATS);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, -1);
+    obj_returned = qos_queue_stats_asked(object);
+    assert_ptr_equal(obj_returned, object);
+
+    //__wrap_qos_module_exec_api_function succeeds
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_RETRIEVE_STATS);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
+    obj_returned = qos_queue_stats_asked(object);
+    assert_ptr_equal(obj_returned, object);
 }
 
 void test_qos_queue_stats_update_stats(UNUSED void** state) {

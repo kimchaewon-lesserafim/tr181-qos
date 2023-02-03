@@ -62,9 +62,11 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
 #include <qoscommon/qos-queue-stats.h>
 #include <qosnode/qos-node.h>
+#include <qosmodule/api.h>
 
 #include "qos-assert.h"
 #include "qos-module-mngr.h"
@@ -131,8 +133,9 @@ amxd_object_t* qos_queue_stats_asked(amxd_object_t* object) {
     if(!enable) {
         goto exit;
     }
+
     queue_path = GET_CHAR(amxd_object_get_param_value(object, "Queue"), NULL);
-    when_null(queue_path, failed);
+    when_str_empty(queue_path, failed);
     queue_object = qos_get_object(queue_path);
     when_null(queue_object, failed);
     queue = queue_object->priv;
@@ -145,7 +148,8 @@ amxd_object_t* qos_queue_stats_asked(amxd_object_t* object) {
     path = amxd_object_get_path(queue->node->dm_object, 0);
     amxc_var_set_cstring_t(&data, path);
 
-    retval = amxm_execute_function(queue_ctrl, MOD_QOS_CTRL, "retrieve-stats", &data, &ret);
+    retval = qos_module_exec_api_function(QOS_MODULE_API_FUNC_RETRIEVE_STATS, queue_ctrl, &data, &ret);
+
     when_failed(retval, failed);
     amxc_var_set(cstring_t, &status->value, "Enabled");
     qos_queue_stats_update_stats(object, &ret);

@@ -79,4 +79,7 @@ void test_qos_scheduler_dm_get_default_queue(void** state);
 
 void test_qos_scheduler_interface_netdevname_changed(void** state);
 
+void test_qos_scheduler_activate(void** state);
+void test_qos_scheduler_deactivate(void** state);
+
 #endif // __TEST_QOS_SCHEDULER_H__

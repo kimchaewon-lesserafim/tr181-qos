@@ -79,6 +79,7 @@
 #include "dm_tr181-qos.h"
 #include "dm-qos-shaper.h"
 
+#include "libqosmodule_mock.h"
 #include "test_qos_shaper.h"
 #include "tr181-qos.h"
 #include <qoscommon/qos-shaper.h>
@@ -185,6 +186,10 @@ void test_dm_qos_shaper_evt_instance_changed(UNUSED void** state) {
     qos_shaper_t* shaper = NULL;
     bool enable = false;
 
+    expect_any_always(__wrap_qos_module_exec_api_function, id);
+    expect_any_always(__wrap_qos_module_exec_api_function, module_name);
+    will_return_always(__wrap_qos_module_exec_api_function, 0);
+
     shaper_instance = get_shaper_instance(index);
     assert_non_null(shaper_instance);
     shaper = (qos_shaper_t*) shaper_instance->priv;
@@ -200,7 +205,6 @@ void test_dm_qos_shaper_evt_instance_changed(UNUSED void** state) {
     amxc_var_clean(&params);
 
     handle_events();
-
 }
 
 void test_dm_qos_shaper_evt_instance_added(UNUSED void** state) {
@@ -376,6 +380,10 @@ void test_qos_shaper_interface_netdevname_changed(UNUSED void** state) {
     shaper = (qos_shaper_t*) shaper_instance->priv;
     assert_non_null(shaper);
 
+    expect_any_always(__wrap_qos_module_exec_api_function, id);
+    expect_any_always(__wrap_qos_module_exec_api_function, module_name);
+    will_return_always(__wrap_qos_module_exec_api_function, 0);
+
     qos_shaper_interface_netdevname_changed(NULL, NULL, NULL);
     qos_shaper_interface_netdevname_changed(NULL, NULL, shaper);
 
@@ -411,4 +419,98 @@ void test_qos_shaper_interface_netdevname_changed(UNUSED void** state) {
     assert_string_equal(shaper->intf_name, "eth0");
 
     amxc_var_clean(&data);
+}
+
+void test_qos_shaper_activate(UNUSED void** state) {
+    int retval = -1;
+    qos_shaper_t* shaper;
+    amxd_object_t* shaper_instance;
+    struct _qos_node* node;
+
+    shaper_instance = get_shaper_instance(2);
+    assert_non_null(shaper_instance->priv);
+
+    shaper = (qos_shaper_t*) shaper_instance->priv;
+    assert_non_null(shaper);
+    node = shaper->node;
+
+    // return true on when_null catch.
+    retval = qos_shaper_activate(NULL);
+    assert_int_equal(retval, -1);
+
+    // return true on when_null catch.
+    shaper->node = NULL;
+    retval = qos_shaper_activate(shaper);
+    assert_int_equal(retval, -1);
+
+    //__wrap_qos_module_exec_api_function fails
+    shaper->node = node;
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_ACTIVATE_SHAPER);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, -1);
+    retval = qos_shaper_activate(shaper);
+    assert_int_equal(retval, -1);
+
+    //__wrap_qos_module_exec_api_function fails but gives a misconfigured error message. In this case 11
+    shaper->node = node;
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_ACTIVATE_SHAPER);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 11);
+    retval = qos_shaper_activate(shaper);
+    assert_int_equal(retval, -1);
+
+    //__wrap_qos_module_exec_api_function succeeds
+    shaper->node = node;
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_ACTIVATE_SHAPER);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
+    retval = qos_shaper_activate(shaper);
+    assert_int_equal(retval, 0);
+}
+
+void test_qos_shaper_deactivate(UNUSED void** state) {
+    int retval = -1;
+    qos_shaper_t* shaper;
+    amxd_object_t* shaper_instance;
+    struct _qos_node* node;
+
+    shaper_instance = get_shaper_instance(2);
+    assert_non_null(shaper_instance->priv);
+
+    shaper = (qos_shaper_t*) shaper_instance->priv;
+    assert_non_null(shaper);
+    node = shaper->node;
+
+    // return true on when_null catch.
+    retval = qos_shaper_deactivate(NULL);
+    assert_int_equal(retval, -1);
+
+    // return true on when_null catch.
+    shaper->node = NULL;
+    retval = qos_shaper_deactivate(shaper);
+    assert_int_equal(retval, -1);
+
+    //__wrap_qos_module_exec_api_function fails
+    shaper->node = node;
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_DEACTIVATE_SHAPER);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, -1);
+    retval = qos_shaper_deactivate(shaper);
+    assert_int_equal(retval, -1);
+
+    //__wrap_qos_module_exec_api_function fails but gives a misconfigured error message. In this case 11
+    shaper->node = node;
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_DEACTIVATE_SHAPER);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 11);
+    retval = qos_shaper_deactivate(shaper);
+    assert_int_equal(retval, -1);
+
+    //__wrap_qos_module_exec_api_function succeeds
+    shaper->node = node;
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_DEACTIVATE_SHAPER);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
+    retval = qos_shaper_deactivate(shaper);
+    assert_int_equal(retval, 0);
 }

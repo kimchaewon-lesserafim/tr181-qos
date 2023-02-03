@@ -100,4 +100,8 @@ void test_qos_queue_dm_get_shaping_burst_size(void** state);
 void test_qos_queue_update_stats(void** state);
 void test_qos_queue_interface_netdevname_changed(void** state);
 
+void test_qos_queue_activate(void** state);
+void test_qos_queue_deactivate(void** state);
+void test_qos_queue_asked(void** state);
+
 #endif // __TEST_QOS_QUEUE_H__

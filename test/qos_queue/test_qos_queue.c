@@ -76,10 +76,13 @@
 
 #include <amxo/amxo.h>
 
+#include <qosmodule/api.h>
+
 #include "qos-assert.h"
 #include "dm_tr181-qos.h"
 #include "dm-qos-queue.h"
 
+#include "libqosmodule_mock.h"
 #include "test_qos_queue.h"
 #include "tr181-qos.h"
 #include "qos.h"
@@ -718,7 +721,6 @@ void test_qos_queue_update_stats(UNUSED void** state) {
     amxc_var_add_key(int32_t, &stats, "CurrentShapingRate", 70000);
     amxc_var_add_key(int32_t, &stats, "CurrentAssuredRate", 50000);
 
-
     queue_instance = get_queue_instance(index);
     assert_non_null(queue_instance->priv);
 
@@ -747,6 +749,10 @@ void test_qos_queue_interface_netdevname_changed(UNUSED void** state) {
     queue = (qos_queue_t*) queue_instance->priv;
     assert_non_null(queue);
 
+    expect_any_always(__wrap_qos_module_exec_api_function, id);
+    expect_any_always(__wrap_qos_module_exec_api_function, module_name);
+    will_return_always(__wrap_qos_module_exec_api_function, 0);
+
     qos_queue_interface_netdevname_changed(NULL, NULL, NULL);
     qos_queue_interface_netdevname_changed(NULL, NULL, queue);
 
@@ -772,8 +778,8 @@ void test_qos_queue_interface_netdevname_changed(UNUSED void** state) {
 
     assert_int_equal(amxc_var_set_cstring_t(&data, ""), 0);
     qos_queue_interface_netdevname_changed(NULL, &data, NULL);
-    qos_queue_interface_netdevname_changed(NULL, &data, queue);
 
+    qos_queue_interface_netdevname_changed(NULL, &data, queue);
     assert_string_equal(queue->intf_name, "");
 
     assert_int_equal(amxc_var_set_cstring_t(&data, "eth0"), 0);
@@ -782,4 +788,151 @@ void test_qos_queue_interface_netdevname_changed(UNUSED void** state) {
     assert_string_equal(queue->intf_name, "eth0");
 
     amxc_var_clean(&data);
+}
+
+void test_qos_queue_activate(UNUSED void** state) {
+    int retval = -1;
+    qos_queue_t* queue;
+    amxd_object_t* queue_instance;
+    struct _qos_node* node;
+
+    queue_instance = get_queue_instance(1);
+    assert_non_null(queue_instance->priv);
+
+    queue = (qos_queue_t*) queue_instance->priv;
+    assert_non_null(queue);
+    node = queue->node;
+
+    // return true on when_null catch
+    retval = qos_queue_activate(NULL);
+    assert_int_equal(retval, -1);
+
+    // return true on when_null catch.
+    queue->node = NULL;
+    retval = qos_queue_activate(queue);
+    assert_int_equal(retval, -1);
+
+    //__wrap_qos_module_exec_api_function fails.
+    queue->node = node;
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_ACTIVATE_QUEUE);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, -1);
+    retval = qos_queue_activate(queue);
+    assert_int_equal(retval, -1);
+
+    //__wrap_qos_module_exec_api_function fails but gives a misconfigured error message. In this case 11
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_ACTIVATE_QUEUE);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 11);
+    retval = qos_queue_activate(queue);
+    assert_int_equal(retval, -1);
+
+    //__wrap_qos_module_exec_api_function succeeds
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_ACTIVATE_QUEUE);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
+    retval = qos_queue_activate(queue);
+    assert_int_equal(retval, 0);
+}
+
+void test_qos_queue_deactivate(UNUSED void** state) {
+    int retval = -1;
+    qos_queue_t* queue;
+    amxd_object_t* queue_instance;
+    struct _qos_node* node;
+
+    queue_instance = get_queue_instance(1);
+    assert_non_null(queue_instance->priv);
+
+    queue = (qos_queue_t*) queue_instance->priv;
+    assert_non_null(queue);
+    node = queue->node;
+
+    // return true on when_null catch.
+    retval = qos_queue_deactivate(NULL);
+    assert_int_equal(retval, -1);
+
+    // return true on when_null catch.
+    queue->node = NULL;
+    retval = qos_queue_deactivate(queue);
+    assert_int_equal(retval, -1);
+
+    //__wrap_qos_module_exec_api_function fails.
+    queue->node = node;
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_DEACTIVATE_QUEUE);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, -1);
+    retval = qos_queue_deactivate(queue);
+    assert_int_equal(retval, -1);
+
+    //__wrap_qos_module_exec_api_function fails but gives a misconfigured error message. In this case 11
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_DEACTIVATE_QUEUE);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 11);
+    retval = qos_queue_deactivate(queue);
+    assert_int_equal(retval, -1);
+
+    //__wrap_qos_module_exec_api_function succeeds
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_DEACTIVATE_QUEUE);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
+    retval = qos_queue_deactivate(queue);
+    assert_int_equal(retval, 0);
+
+}
+
+void test_qos_queue_asked(UNUSED void** state) {
+    amxd_object_t* retval = NULL;
+    qos_queue_t* queue;
+    amxd_object_t* object;
+    struct _qos_node* node;
+
+    object = get_queue_instance(1);
+    assert_non_null(object->priv);
+
+    queue = (qos_queue_t*) object->priv;
+    assert_non_null(queue);
+    node = queue->node;
+
+    // return true on when_null catch.
+    retval = qos_queue_asked(NULL);
+    assert_null(retval);
+
+    // return true on when_null catch.
+    object->priv = NULL;
+    retval = qos_queue_asked(object);
+    assert_ptr_equal(retval, object);
+
+    //return true on when_null catch.
+    queue->node = NULL;
+    object->priv = queue;
+    retval = qos_queue_asked(object);
+    assert_ptr_equal(retval, object);
+    queue->node = node;
+
+    //set queue enabled on false
+    object = get_queue_instance(3);
+    retval = qos_queue_asked(object);
+    assert_ptr_equal(retval, object);
+
+    //set queue enabled on true but __wrap_qos_module_exec_api_function fails
+    object = get_queue_instance(1);
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_RETRIEVE_QUEUE_STATS);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, -1);
+    retval = qos_queue_asked(object);
+    assert_ptr_equal(retval, object);
+
+    //__wrap_qos_module_exec_api_function gives a misconfigured error message. In this case 11. Does the same as the test above.
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_RETRIEVE_QUEUE_STATS);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 11);
+    retval = qos_queue_asked(object);
+    assert_ptr_equal(retval, object);
+
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_RETRIEVE_QUEUE_STATS);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
+    retval = qos_queue_asked(object);
+    assert_ptr_equal(retval, object);
 }

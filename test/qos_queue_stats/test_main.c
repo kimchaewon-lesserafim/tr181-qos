@@ -78,6 +78,7 @@ int main(void) {
         cmocka_unit_test(test_dm_qos_queue_stats_evt_instance_changed),
         cmocka_unit_test(test_dm_qos_queue_stats_action_on_destroy),
         cmocka_unit_test(test_qos_queue_stats_update_stats),
+        cmocka_unit_test(test_qos_queue_stats_asked),
     };
     return cmocka_run_group_tests(tests, test_qos_queue_stats_setup, test_qos_queue_stats_teardown);
 }
