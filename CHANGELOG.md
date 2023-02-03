@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.2.0 - 2023-02-03(12:57:09 +0000)
+
+### New
+
+- - [libqosmodule] Integrate library
+
 ## Release v3.1.0 - 2023-01-25(09:54:50 +0000)
 
 ### Changes

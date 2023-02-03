@@ -1,3 +1,9 @@
+tr181-qos (3.2.0) unstable; urgency=medium
+
+  * - [libqosmodule] Integrate library
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 03 Feb 2023 12:57:09 +0000
+
 tr181-qos (3.1.0) unstable; urgency=medium
 
   * [tr181-qos] random: QoS.Queue reported as misconfigured
