@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.3.0 - 2023-02-06(15:44:14 +0000)
+
+### Changes
+
+- - [QOS] Add support for defaults.d directory in odl
+
 ## Release v3.2.0 - 2023-02-03(12:57:09 +0000)
 
 ### New
