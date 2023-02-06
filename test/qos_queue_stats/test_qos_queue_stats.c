@@ -166,7 +166,7 @@ int test_qos_queue_stats_setup(UNUSED void** state) {
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
 
     _qos_main(0, &dm, &parser);
-
+    _qos_app_start(NULL, NULL, NULL);
     handle_events();
 
     return 0;

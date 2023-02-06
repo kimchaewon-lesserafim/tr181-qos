@@ -1,7 +1,7 @@
 
 //! [snippet supportedcontrollers]
 %define {
-    object QoS {
+    %persistent object QoS {
 
         %read-only uint32 MaxClassificationEntries = 20;
         %read-only uint32 MaxQueueEntries = 20;

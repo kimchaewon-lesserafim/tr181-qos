@@ -87,6 +87,10 @@ void _queue_flags_changed(const char* const sig_name,
                           const amxc_var_t* const data,
                           void* const priv);
 
+void _qos_app_start(const char* const sig_name,
+                    const amxc_var_t* const data,
+                    void* const priv);
+
 // QoS main entry point
 int _qos_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
 

@@ -91,15 +91,9 @@ of this section is about the specific tr181-qos settings.
     </td>
   </tr>
   <tr>
-    <td>@b defaults_file</td>
+    <td>@b storage-path</td>
     <td>
-    A predefined QoS configuration loaded at startup. See @link defaults_file defaults file@endlink section.
-    </td>
-  </tr>
-  <tr>
-    <td>@b save_file</td>
-    <td>
-    The location on the file system where the altered QoS configuration is written to when saved.
+    The path for the directory where the configuration files are saved.
     </td>
   </tr>
   <tr>
@@ -134,17 +128,16 @@ The current configuration is shown in the snippet below.
 @section defaults_file Defaults file
 
 @b Files:
-- @ref tr181-qos_defaults.odl
+- @ref 00_tr181-qos_defaults.odl
 
 On startup, the tr181-qos component must load a data model. In the
-configuration file, the data model is chosen by the following line.
+configuration file, the data model is chosen based on the following configuration
 
 @snippet odl/tr181-qos.odl snippet defaults
 
-The @b include parameter first checks the @b save_file parameter, which tells
-the component if a configuration was already saved on the file system. If that
-file exists, it is loaded. If not, the @b defaults_file is checked. This file
-is the default QoS configuration, which is loaded the first time, for example
+@b odl.directory is checked first for saved configurations.
+If none exist, @b odl.dm-defaults is checked for
+default QoS configuration, which is loaded the first time, for example
 after a factory reset.
 
 In the defaults file, several QoS objects, like queues, shapers, schedulers,
@@ -153,6 +146,6 @@ info on how to define QoS objects.
 
 The current default configuration is shown below.
 
-@include odl/tr181-qos_defaults.odl
+@include odl/defaults.d/00_tr181-qos_defaults.odl
 
 */

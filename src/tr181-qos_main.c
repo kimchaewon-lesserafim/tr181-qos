@@ -76,16 +76,15 @@ typedef struct _app_t {
 
 static qos_app_t qos;
 
-static void qos_save(void) {
-    amxc_var_t* config = qos_get_config();
-    amxo_parser_t* parser = qos_get_parser();
-    const char* filename = GET_CHAR(config, "save_file");
-    amxd_object_t* qos_obj = amxd_dm_get_object(qos_get_dm(), "QoS");
-
-    when_str_empty(filename, exit);
-    amxo_parser_save_object(parser, filename, qos_obj, false);
-exit:
-    return;
+void _qos_app_start(UNUSED const char* const sig_name,
+                    UNUSED const amxc_var_t* const data,
+                    UNUSED void* const priv) {
+    qos_node_api_init(qos.dm);
+    netmodel_initialize();
+    if(qos_controller_init()) {
+        SAH_TRACEZ_ERROR(ME, "Failed to initialise controller");
+        amxo_parser_rinvoke_entry_points(qos.parser, qos.dm, AMXO_STOP);
+    }
 }
 
 amxd_dm_t* qos_get_dm(void) {
@@ -122,13 +121,9 @@ int _qos_main(int reason,
         SAH_TRACEZ_WARNING(ME, "Starting TR-181 QoS Manager");
         qos.dm = dm;
         qos.parser = parser;
-        qos_node_api_init(qos.dm);
-        netmodel_initialize();
-        retval = qos_controller_init();
         break;
     case 1:     // STOP
         SAH_TRACEZ_WARNING(ME, "Stop TR-181 QoS Manager");
-        qos_save();
         retval = qos_controller_deinit();
         netmodel_cleanup();
         qos.dm = NULL;

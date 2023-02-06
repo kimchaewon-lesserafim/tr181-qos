@@ -21,8 +21,17 @@
     rw_data_path = "${prefix}/etc/config";
 
     definition_file = "${name}_definition.odl";
-    defaults_file = "${name}_defaults.odl";
-    save_file = "${rw_data_path}/${name}/${name}.odl";
+    storage-path = "${rw_data_path}/${name}";
+
+//! [snippet defaults]
+    odl = {
+        dm-load = true,
+        dm-save = true,
+        dm-save-on-changed = true,
+        dm-defaults = "defaults.d/",
+        directory = "${storage-path}/odl"
+    };
+//! [snippet defaults]
 
     mark_mask = 31;
 
@@ -52,9 +61,6 @@ import "mod-dmext.so" as tr181;
 import "${name}.so" as "${name}";
 
 include "${definition_file}";
-//! [snippet defaults]
-?include "${save_file}":"${defaults_file}";
-//! [snippet defaults]
 
 //! [odl entry point]
 %define {
@@ -65,4 +71,5 @@ include "${definition_file}";
 
 %populate {
     on event "*" call print_event;
+    on event "app:start" call qos_app_start;
 }
