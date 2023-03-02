@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.3.2 - 2023-03-02(12:47:10 +0000)
+
+### Changes
+
+- - [QoS] Controller parameters must be protected
+
 ## Release v3.3.1 - 2023-02-24(15:42:30 +0000)
 
 ### Other
