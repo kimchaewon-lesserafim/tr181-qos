@@ -8,7 +8,7 @@
         %read-only uint32 MaxShaperEntries = 20;
         %read-only uint32 MaxSchedulerEntries = 20;
 
-        %persistent csv_string SupportedControllers = "mod-qos-tc";
+        %protected %persistent csv_string SupportedControllers = "mod-qos-tc";
 //! [snippet supportedcontrollers]
 
         %persistent object Classification[] {

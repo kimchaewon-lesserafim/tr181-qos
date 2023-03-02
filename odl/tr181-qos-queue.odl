@@ -63,7 +63,7 @@
             configure it.
             @version custom
         */
-        %persistent string Controller {
+        %protected %persistent string Controller {
             default "mod-qos-tc";
         }
 
@@ -274,7 +274,7 @@
             masked with the mark_mask parameter from the config section.
             @version custom
         */
-        %persistent uint32 QueueKey {
+        %protected %persistent uint32 QueueKey {
             default 0;
         }
 

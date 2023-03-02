@@ -49,7 +49,7 @@
             configure it.
             @version custom
         */
-        %persistent string Controller {
+        %protected %persistent string Controller {
             default "mod-qos-tc";
         }
 
