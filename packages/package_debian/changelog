@@ -1,3 +1,9 @@
+tr181-qos (3.3.3) unstable; urgency=medium
+
+  * [Config] enable configurable coredump generation
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 15 Mar 2023 14:56:46 +0000
+
 tr181-qos (3.3.2) unstable; urgency=medium
 
   * - [QoS] Controller parameters must be protected
