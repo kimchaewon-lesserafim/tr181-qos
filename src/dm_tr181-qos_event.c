@@ -79,34 +79,6 @@ void _print_event(const char* const event_name,
     }
 }
 
-void _classification_added(UNUSED const char* const sig_name,
-                           const amxc_var_t* const data,
-                           UNUSED void* const priv) {
-    amxd_dm_t* dm = qos_get_dm();
-    amxd_object_t* classifications = amxd_dm_signal_get_object(dm, data);
-    amxd_object_t* classification
-        = amxd_object_get_instance(classifications, NULL, GET_UINT32(data, "index"));
-    const char* flags = GETP_CHAR(data, "parameters.Flags");
-
-    SAH_TRACEZ_WARNING(ME, "Classification added - index = %d - flags = [%s]",
-                       GET_UINT32(data, "index"), flags);
-    amxd_object_add_mib(classification, flags);
-}
-
-void _classification_flags_changed(UNUSED const char* const sig_name,
-                                   const amxc_var_t* const data,
-                                   UNUSED void* const priv) {
-    amxd_dm_t* dm = qos_get_dm();
-    amxd_object_t* classification = amxd_dm_signal_get_object(dm, data);
-    const char* old_flags = GETP_CHAR(data, "parameters.Flags.from");
-    const char* new_flags = GETP_CHAR(data, "parameters.Flags.to");
-
-    SAH_TRACEZ_WARNING(ME, "Change Classification with Flags[%s->%s]", old_flags, new_flags);
-
-    amxd_object_remove_mib(classification, old_flags);
-    amxd_object_add_mib(classification, new_flags);
-}
-
 void _queue_flags_changed(UNUSED const char* const sig_name,
                           const amxc_var_t* const data,
                           UNUSED void* const priv) {

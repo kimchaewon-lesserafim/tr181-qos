@@ -41,8 +41,6 @@
     }
 }
 
-include "tr181-qos-classification-mibs.odl";
-
 include "tr181-qos-queue.odl";
 include "tr181-qos-queuestats.odl";
 include "tr181-qos-shaper.odl";
@@ -54,10 +52,5 @@ include "tr181-qos-node.odl";
     on event "dm:object-changed" call queue_flags_changed
         filter 'path in search_path("QoS.Queue.*") && contains("parameters.Flags")';
 
-    on event "dm:instance-added" call classification_added
-        filter 'path matches "^QoS\.Classification\.$"';
-
-    on event "dm:object-changed" call classification_flags_changed
-        filter 'path in search_path("QoS.Classification.*") && contains("parameters.Flags")';
 }
 

@@ -75,14 +75,6 @@ void _print_event(const char* const event_name,
                   const amxc_var_t* const event_data,
                   UNUSED void* const priv);
 
-void _classification_added(const char* const sig_name,
-                           const amxc_var_t* const data,
-                           void* const priv);
-
-void _classification_flags_changed(const char* const sig_name,
-                                   const amxc_var_t* const data,
-                                   void* const priv);
-
 void _queue_flags_changed(const char* const sig_name,
                           const amxc_var_t* const data,
                           void* const priv);

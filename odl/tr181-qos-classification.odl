@@ -100,7 +100,8 @@
         /**
             The DHCP protocol associated with the Classification instance.
             Affects only parameters that specify DHCP option values as
-            classification criteria. Enumeration of:
+            classification criteria (all such parameter descriptions note this
+            fact). Enumeration of:
 
             - DHCPv4
             - DHCPv6
@@ -108,10 +109,12 @@
             If DHCPType is DHCPv4, then Classification parameters that are
             DHCPv6-specific are ignored. If DHCPType is DHCPv6, then
             Classification parameters that are DHCPv4-specific are ignored.
-            @version 2.12
+            @version "2.12"
         */
         %persistent string DHCPType {
             default "DHCPv4";
+            on action validate call check_enum
+                ["DHCPv4", "DHCPv6"];
         }
 
         /**
@@ -152,6 +155,634 @@
         /**
             Classification criterion.
 
+            Destination IP address. An empty string indicates this criterion is
+            not used for classification.
+            @version "2.12"
+        */
+        %persistent string DestIP {
+            on action validate call check_maximum_length 45;
+        }
+
+        /**
+            Destination IP address mask, represented as an IP routing prefix
+            using CIDR notation [RFC4632]. The IP address part MUST be an empty
+            string (and, if specified, MUST be ignored).
+            @version "2.12"
+        */
+        %persistent string DestMask {
+            on action validate call check_maximum_length 49;
+        }
+
+        /**
+            If false, the class includes only those packets that match the
+            (masked) DestIP entry, if specified.
+
+            If true, the class includes all packets except those that match the
+            (masked) DestIP entry, if specified.
+            @version "2.12"
+        */
+        %persistent bool DestIPExclude {
+            default false;
+        }
+
+        /**
+            Classification criterion.
+
+            Source IP address. An empty string indicates this criterion is not
+            used for classification.
+            @version "2.12"
+        */
+        %persistent string SourceIP {
+            on action validate call check_maximum_length 45;
+        }
+
+        /**
+            Source IP address mask, represented as an IP routing prefix using
+            CIDR notation [RFC4632]. The IP address part MUST be an empty
+            string (and, if specified, MUST be ignored).
+            @version "2.12"
+        */
+        %persistent string SourceMask {
+            on action validate call check_maximum_length 49;
+        }
+
+        /**
+            If false, the class includes only those packets that match the
+            (masked) SourceIP entry, if specified.
+
+            If true, the class includes all packets except those that match the
+            (masked) SourceIP entry, if specified.
+            @version "2.12"
+        */
+        %persistent bool SourceIPExclude {
+            default false;
+        }
+
+        /**
+            Classification criterion.
+
+            Protocol number. A value of -1 indicates this criterion is not used
+            for classification.
+            @version "2.12"
+        */
+        %persistent int32 Protocol {
+            default -1;
+        }
+
+        /**
+            If false, the class includes only those packets that match the
+            Protocol entry, if specified.
+
+            If true, the class includes all packets except those that match the
+            Protocol entry, if specified.
+            @version "2.12"
+        */
+        %persistent bool ProtocolExclude {
+            default false;
+        }
+
+        /**
+            Classification criterion.
+
+            Destination port number. A value of -1 indicates this criterion is
+            not used for classification.
+            @version "2.12"
+        */
+        %persistent int32 DestPort {
+            default -1;
+        }
+
+        /**
+            Classification criterion.
+
+            If specified, indicates the classification criterion is to include
+            the port range from DestPort through DestPortRangeMax (inclusive).
+            If specified, DestPortRangeMax MUST be greater than or equal to
+            DestPort.  A value of -1 indicates that no port range is specified.
+            @version "2.12"
+        */
+        %persistent int32 DestPortRangeMax {
+            default -1;
+        }
+
+        /**
+            If false, the class includes only those packets that match the
+            DestPort entry (or port range), if specified.
+
+            If true, the class includes all packets except those that match the
+            DestPort entry (or port range), if specified.
+            @version "2.12"
+        */
+        %persistent bool DestPortExclude {
+            default false;
+        }
+
+        /**
+            Classification criterion.
+
+            Source port number. A value of -1 indicates this criterion is not
+            used for classification.
+            @version "2.12"
+        */
+        %persistent int32 SourcePort {
+            default -1;
+        }
+
+        /**
+            Classification criterion.
+
+            If specified, indicates the classification criterion is to include
+            the port range from SourcePort through SourcePortRangeMax
+            (inclusive). If specified, SourcePortRangeMax MUST be greater than
+            or equal to SourcePort.
+
+            A value of -1 indicates that no port range is specified.
+            @version "2.12"
+        */
+        %persistent int32 SourcePortRangeMax {
+            default -1;
+        }
+
+        /**
+            If false, the class includes only those packets that match the
+            SourcePort entry (or port range), if specified.
+
+            If true, the class includes all packets except those that match the
+            SourcePort entry (or port range), if specified.
+            @version "2.12"
+        */
+        %persistent bool SourcePortExclude {
+            default false;
+        }
+
+        /**
+            Classification criterion.
+
+            Source MAC Address. An empty string indicates this criterion is not
+            used for classification.
+            @version "2.12"
+        */
+        %persistent string SourceMACAddress;
+
+        /**
+            If false, the class includes only those packets that match the
+            (masked) SourceMACAddress entry, if specified.
+
+            If true, the class includes all packets except those that match the
+            (masked) SourceMACAddress entry, if specified.
+            @version "2.12"
+        */
+        %persistent bool SourceMACExclude {
+            default false;
+        }
+
+        /**
+            Classification criterion.
+
+            Destination MAC Address. An empty string indicates this criterion
+            is not used for classification.
+
+            The use of destination MAC address as a classification criterion is
+            primarily useful only for bridged traffic.
+            @version "2.12"
+        */
+        %persistent string DestMACAddress;
+
+        /**
+            If false, the class includes only those packets that match the
+            (masked) DestMACAddress entry, if specified.
+
+            If true, the class includes all packets except those that match the
+            (masked) DestMACAddress entry, if specified.
+            @version "2.12"
+        */
+        %persistent bool DestMACExclude {
+            default false;
+        }
+
+        /**
+            Classification criterion.
+
+            Used to identify one or more LAN devices, value of the DHCPv4
+            Vendor Class Identifier (Option 60) as defined in [RFC2132],
+            matched according to the criterion in SourceVendorClassIDMode. Case
+            sensitive.
+
+            This is a normal string, e.g. "abc" is represented as "abc" and not
+            say "616263" hex. However, if the value includes non-printing
+            characters then such characters have to be represented using XML
+            escapes, e.g. #x0a for line-feed.
+
+            An empty string indicates this criterion is not used for
+            classification.
+
+            Note: This parameter is DHCPv4-specific. It only applies when
+            DHCPType is DHCPv4.
+            @version "2.12"
+        */
+        %persistent string SourceVendorClassID {
+            on action validate call check_maximum_length 255;
+        }
+
+        /**
+            Classification criterion.
+
+            A hexbinary string used to identify one or more LAN devices, value
+            of the DHCPv6 Vendor Class Identifier (Option 16) as defined in
+            [RFC3315]. The option value is binary, so an exact match is
+            REQUIRED.
+
+            An empty string indicates this criterion is not used for
+            classification.
+
+            Note: This parameter is DHCPv6-specific. It only applies when
+            DHCPType is DHCPv6.
+            @version "2.12"
+        */
+        %persistent string SourceVendorClassIDv6 {
+            on action validate call check_maximum_length 65535;
+        }
+
+        /**
+            If false, the class includes only those packets sourced from LAN
+            devices that match the SourceVendorClassID entry (for DHCPv4) or
+            the SourceVendorClassIDv6 entry (for DHCPv6), if specified.
+
+            If true, the class includes all packets except those sourced from
+            LAN devices that match the SourceVendorClassID entry (for DHCPv4)
+            or the SourceVendorClassIDv6 entry (for DHCPv6), if specified.
+            @version "2.12"
+        */
+        %persistent bool SourceVendorClassIDExclude;
+
+        /**
+            SourceVendorClassID pattern match criterion. Enumeration of:
+
+            - Exact
+            - Prefix
+            - Suffix
+            - Substring
+
+            For example, if SourceVendorClassID is "Example" then an Option 60
+            value of "Example device" will match with SourceVendorClassIDMode
+            values of Prefix or Substring, but not with Exact or Suffix.
+            @version "2.12"
+        */
+        %persistent string SourceVendorClassIDMode {
+            default "Exact";
+            on action validate call check_enum
+                ["Exact", "Prefix", "Suffix", "Substring" ];
+        }
+
+        /**
+            Classification criterion.
+
+            Used to identify one or more LAN devices, value of the DHCPv4
+            Vendor Class Identifier (Option 60) as defined in [RFC2132],
+            matched according to the criterion in DestVendorClassIDMode. Case
+            sensitive.
+
+            This is a normal string, e.g. "abc" is represented as "abc" and not
+            say "616263" hex. However, if the value includes non-printing
+            characters then such characters have to be represented using XML
+            escapes, e.g. #x0a for line-feed.
+
+            An empty string indicates this criterion is not used for
+            classification.
+
+            Note: This parameter is DHCPv4-specific. It only applies when
+            DHCPType is DHCPv4.
+            @version "2.12"
+        */
+        %persistent string DestVendorClassID {
+            on action validate call check_maximum_length 255;
+        }
+
+        /**
+            Classification criterion.
+
+            A hexbinary string used to identify one or more LAN devices, value
+            of the DHCPv6 Vendor Class Identifier (Option 16) as defined in
+            [RFC3315]. The option value is binary, so an exact match is
+            REQUIRED.
+
+            An empty string indicates this criterion is not used for
+            classification.
+
+            Note: This parameter is DHCPv6-specific. It only applies when
+            DHCPType is DHCPv6.
+            @version "2.12"
+        */
+        %persistent string DestVendorClassIDv6 {
+            on action validate call check_maximum_length 65535;
+        }
+
+        /**
+            If false, the class includes only those packets destined for LAN
+            devices that match the DestVendorClassID entry (for DHCPv4) or the
+            DestVendorClassIDv6 entry (for DHCPv6), if specified.
+
+            If true, the class includes all packets except those destined for
+            LAN devices that match the DestVendorClassID entry (for DHCPv4) or
+            the DestVendorClassIDv6 entry (for DHCPv6), if specified.
+            @version "2.12"
+        */
+        %persistent bool DestVendorClassIDExclude;
+
+        /**
+            DestVendorClassID pattern match criterion. Enumeration of:
+
+            - Exact
+            - Prefix
+            - Suffix
+            - Substring
+
+            For example, if DestVendorClassID is "Example" then an Option 60
+            value of "Example device" will match with DestVendorClassIDMode
+            values of Prefix or Substring, but not with Exact or Suffix.
+            @version "2.12"
+        */
+        %persistent string DestVendorClassIDMode {
+            default "Exact";
+            on action validate call check_enum
+                ["Exact", "Prefix", "Suffix", "Substring" ];
+        }
+
+        /**
+            Classification criterion.
+
+            A hexbinary string used to identify one or more LAN devices, value
+            of the DHCP Client Identifier. The DHCP Client Identifier is Option
+            61 (as defined in [RFC2132]) for DHCPv4, or is Option 1 (as defined
+            in [RFC3315]) for DHCPv6. The option value is binary, so an exact
+            match is REQUIRED.
+
+            An empty string indicates this criterion is not used for
+            classification.
+
+            Note: DHCPv4 Option values are limited to a length of 255, while
+            DHCPv6 Option values can have a maximum length of 65535.
+
+            Note: This parameter is DHCP version neutral. The specific DHCP
+            version in use with this parameter is indicated by DHCPType.
+
+            Note: DHCPv6 Option 1 (Client Identifier) is sometimes referred to
+            as DUID.
+            @version "2.12"
+        */
+        %persistent string SourceClientID;
+
+        /**
+            If false, the class includes only those packets sourced from LAN
+            devices that match the SourceClientID entry, if specified.
+
+            If true, the class includes all packets except those sourced from
+            LAN devices that match the SourceClientID entry, if specified.
+            @version "2.12"
+        */
+        %persistent bool SourceClientIDExclude;
+
+        /**
+            Classification criterion.
+
+            A hexbinary string used to identify one or more LAN devices, value
+            of the DHCP Client Identifier. The DHCP Client Identifier is Option
+            61 (as defined in [RFC2132]) for DHCPv4, or is Option 1 (as defined
+            in [RFC3315]) for DHCPv6. The option value is binary, so an exact
+            match is REQUIRED.
+
+            An empty string indicates this criterion is not used for
+            classification.
+
+            Note: DHCPv4 Option values are limited to a length of 255, while
+            DHCPv6 Option values can have a maximum length of 65535.
+
+            Note: This parameter is DHCP version neutral. The specific DHCP
+            version in use with this parameter is indicated by DHCPType.
+
+            Note: DHCPv6 Option 1 (Client Identifier) is sometimes referred to
+            as DUID.
+            @version "2.12"
+        */
+        %persistent string DestClientID;
+
+        /**
+            If false, the class includes only those packets destined for LAN
+            devices that match the DestClientID entry, if specified.
+
+            If true, the class includes all packets except those destined for
+            LAN devices that match the DestClientID entry, if specified.
+            @version "2.12"
+        */
+        %persistent bool DestClientIDExclude;
+
+        /**
+            Classification criterion.
+
+            A hexbinary string used to identify one or more LAN devices, value
+            of the DHCP User Class Identifier. The DHCP User Class Identifier
+            is Option 77 (as defined in [RFC3004]) for DHCPv4, or is Option 15
+            (as defined in [RFC3315]) for DHCPv6. The option value is binary,
+            so an exact match is REQUIRED.
+
+            An empty string indicates this criterion is not used for
+            classification.
+
+            Note: DHCPv4 Option values are limited to a length of 255, while
+            DHCPv6 Option values can have a maximum length of 65535.
+
+            Note: This parameter is DHCP version neutral. The specific DHCP
+            version in use with this parameter is indicated by DHCPType.
+            @version "2.12"
+        */
+        %persistent string SourceUserClassID;
+
+        /**
+            If false, the class includes only those packets sourced from LAN
+            devices that match the SourceUserClassID entry, if specified.
+
+            If true, the class includes all packets except those sourced from
+            LAN devices that match the SourceUserClassID entry, if specified.
+            @version "2.12"
+        */
+        %persistent bool SourceUserClassIDExclude;
+
+        /**
+            Classification criterion.
+
+            A hexbinary string used to identify one or more LAN devices, value
+            of the DHCP User Class Identifier. The DHCP User Class Identifier
+            is Option 77 (as defined in [RFC3004]) for DHCPv4, or is Option 15
+            (as defined in [RFC3315]) for DHCPv6. The option value is binary,
+            so an exact match is REQUIRED.
+
+            An empty string indicates this criterion is not used for
+            classification.
+
+            Note: DHCPv4 Option values are limited to a length of 255, while
+            DHCPv6 Option values can have a maximum length of 65535.
+
+            Note: This parameter is DHCP version neutral. The specific DHCP
+            version in use with this parameter is indicated by DHCPType.
+            @version "2.12"
+        */
+        %persistent string DestUserClassID;
+
+        /**
+            If false, the class includes only those packets destined for LAN
+            devices that match the DestUserClassID entry, if specified.
+
+            If true, the class includes all packets except those destined for
+            LAN devices that match the DestUserClassID entry, if specified.
+            @version "2.12"
+        */
+        %persistent bool DestUserClassIDExclude;
+
+        /**
+            Classification criterion.
+
+            If false, this criterion is not used for classification.
+
+            If true, this criterion matches with all TCP segments that have the
+            ACK control bit set.
+            @version "2.12"
+        */
+        %persistent bool TCPACK {
+            default false;
+        }
+
+        /**
+            If false, the class includes only those packets that match the
+            TCPACK entry, if specified.
+
+            If true, the class includes all packets except those that match the
+            TCPACK entry, if specified.
+            @version "2.12"
+        */
+        %persistent bool TCPACKExclude {
+            default false;
+        }
+
+        /**
+            Classification criterion.
+
+            Minimum IP Packet Length (including header) in bytes.
+            @version "2.12"
+        */
+        %persistent uint32 IPLengthMin {
+            default 0;
+        }
+
+        /**
+            @version "2.12"
+        */
+        %persistent uint32 IPLengthMax {
+            default 0;
+        }
+
+        /**
+            Classification criterion.
+
+            Maximum IP Packet Length (including header) in bytes.
+
+            A value of zero indicates that no maximum is specified (an
+            umlimited maximum length).
+            @version "2.12"
+        */
+        %persistent bool IPLengthExclude {
+            default false;
+        }
+
+        /**
+            Classification criterion.
+
+            DiffServ codepoint (defined in [RFC2474]).
+
+            If set to a Class Selector Codepoint (defined in [RFC2474]), all
+            DSCP values that match the first 3 bits will be considered a valid
+            match.
+
+            A value of -1 indicates this criterion is not used for
+            classification.
+            @version "2.12"
+        */
+        %persistent int32 DSCPCheck {
+            default -1;
+        }
+
+        /**
+            If false, the class includes only those packets that match the
+            DSCPCheck entry, if specified.
+
+            If true, the class includes all packets except those that match the
+            DSCPCheck entry, if specified.
+            @version "2.12"
+        */
+        %persistent bool DSCPExclude {
+            default false;
+        }
+
+        /**
+            Classification result.
+
+            DSCP to mark traffic with that falls into this classification
+            entry.
+
+            A value of -1 indicates no change from the incoming packet.
+
+            A value of -2 indicates automatic marking of DSCP based upon the
+            EthernetPriority value of the incoming packet as defined in [Annex
+            A/TR-181i2].
+            @version "2.12"
+        */
+        %persistent int32 DSCPMark {
+            default -1;
+        }
+
+        /**
+            If false, the class includes only those packets that match the
+            EthernetPriorityCheck entry, if specified.
+
+            If true, the class includes all packets except those that match the
+            EthernetPriorityCheck entry, if specified.
+            @version "2.12"
+        */
+        %persistent int32 EthernetPriorityCheck {
+            default -1;
+        }
+
+        /**
+            Classification result.
+
+            Ethernet priority code (as defined in [802.1Q-2011]) to mark
+            traffic with that falls into this classification entry associated
+            with the EthernetPriorityCheck.
+
+            A value of -1 indicates no change from the incoming packet.
+
+            A value of -2 indicates automatic marking of EthernetPriority based
+            upon the DSCP value of the incoming packet as defined in [Annex
+            A/TR-181i2].
+            @version "2.12"
+        */
+        %persistent int32 EthernetPriorityMark {
+            default -1;
+        }
+
+        /**
+            Classification result.
+
+            Identifier of the forwarding policy associated with traffic that
+            falls in this classification.
+            @version "2.12"
+        */
+        %persistent uint32 ForwardingPolicy {
+            default 0;
+        }
+
+        /**
+            Classification criterion.
+
             This specified the IP version that is associated with entry. 6 for
             IPv6, otherwise IPv4.
             @version custom
@@ -177,17 +808,6 @@
             @version 2.12
         */
         %persistent int32 TrafficClass;
-
-        /**
-            Flags defines which kind of classification is implemented.
-            Enumeration of:
-            - mib class_basic: all classification events based on a packet's
-              layer 2 or 3 header.
-            - mib class_device: all classificaton events based on a device.
-            @version custom
-        */
-        %persistent %protected string Flags;
-
     }
 }
 %populate {

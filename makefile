@@ -29,7 +29,6 @@ clean:
 install: all
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos.odl $(DEST)/etc/amx/tr181-qos/tr181-qos.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-classification.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-classification.odl
-	$(INSTALL) -D -p -m 0644 odl/tr181-qos-classification-mibs.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-classification-mibs.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-queue.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-queue.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-queuestats.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-queuestats.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-shaper.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-shaper.odl
@@ -47,7 +46,6 @@ install: all
 package: all
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-classification.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-classification.odl
-	$(INSTALL) -D -p -m 0644 odl/tr181-qos-classification-mibs.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-classification-mibs.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-queue.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-queue.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-queuestats.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-queuestats.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-shaper.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-shaper.odl
@@ -73,7 +71,6 @@ doc:
 	VERSION=$(VERSION) doxygen doc/tr181-qos.doxy
 
 	$(eval ODLFILES += odl/tr181-qos-classification.odl)
-	$(eval ODLFILES += odl/tr181-qos-classification-mibs.odl)
 	$(eval ODLFILES += odl/tr181-qos-queue.odl)
 	$(eval ODLFILES += odl/tr181-qos-queuestats.odl)
 	$(eval ODLFILES += odl/tr181-qos-shaper.odl)

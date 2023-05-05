@@ -27,10 +27,8 @@ include "../../odl/tr181-qos_definition.odl";
 %populate {
     object QoS.Classification {
         instance add (1, "test_classification_default") {
-            extend with mib class_basic;
             parameter Interface = "eth0";
             parameter Enable = true;
-            parameter Flags = "class_basic";
             parameter Order = 3;
             parameter DestIP = "192.168.0.2";
             parameter DestMask = "255.255.255.0";
@@ -49,18 +47,14 @@ include "../../odl/tr181-qos_definition.odl";
             parameter TrafficClass = "2";
         }
         instance add(2, "test_classification_activate_deactivate"){
-            extend with mib class_basic;
             parameter Enable = true;
-            parameter Flags = "class_basic";
             parameter Interface = "Postrouting";
             parameter DSCPMark = 48;
             parameter Protocol = 1;
             parameter IPVersion = 4;
         }
         instance add(3, "test_classification_traffic_class"){
-            extend with mib class_basic;
             parameter Enable = false;
-            parameter Flags = "class_basic";
             parameter Interface = "Postrouting";
             parameter DSCPMark = 48;
             parameter Protocol = 1;
