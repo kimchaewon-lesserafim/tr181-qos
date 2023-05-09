@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.3.4 - 2023-05-09(14:08:33 +0000)
+
+### Other
+
+- - [TR-181]gsdm is not working properly on Device.QoS.Classification
+
 ## Release v3.3.3 - 2023-03-15(14:56:46 +0000)
 
 ### Other
