@@ -200,7 +200,7 @@ defined some classification instances, these are not discussed in this section.
 Have a look at the `Children` parameter to determine the hierarchy of the QoS
 configuration.
 
-@snippet odl/tr181-qos_defaults.odl default_configuration
+@snippet odl/defaults.d/00_tr181-qos_defaults_example.odl default_configuration
 
 The configuration is written for the Linux Traffic Control module
 (`mod-qos-tc`) and uses the HTB scheduling algorithm. Using the Linux Traffic

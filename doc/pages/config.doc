@@ -128,7 +128,7 @@ The current configuration is shown in the snippet below.
 @section defaults_file Defaults file
 
 @b Files:
-- @ref 00_tr181-qos_defaults.odl
+- @ref 00_tr181-qos_defaults_example.odl
 
 On startup, the tr181-qos component must load a data model. In the
 configuration file, the data model is chosen based on the following configuration
@@ -144,8 +144,8 @@ In the defaults file, several QoS objects, like queues, shapers, schedulers,
 etc, can be defined. Check the @link examples example@endlink page for more
 info on how to define QoS objects.
 
-The current default configuration is shown below.
+An example of a configuration is shown below.
 
-@include odl/defaults.d/00_tr181-qos_defaults.odl
+@include odl/defaults.d/00_tr181-qos_defaults_example.odl
 
 */
