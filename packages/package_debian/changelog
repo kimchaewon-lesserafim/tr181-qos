@@ -1,3 +1,9 @@
+tr181-qos (3.3.5) unstable; urgency=medium
+
+  * Move odl configuration to board-configurator
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 04 Aug 2023 09:39:45 +0000
+
 tr181-qos (3.3.4) unstable; urgency=medium
 
   * - [TR-181]gsdm is not working properly on Device.QoS.Classification
