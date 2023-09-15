@@ -101,7 +101,7 @@
         %persistent string SchedulerAlgorithm {
             default "SP";
             on action validate call check_enum
-                [ "SP", "WFQ", "WRR", "SP_WRR", "HTB" ];
+                [ "SP", "WFQ", "WRR", "SP_WRR", "HTB", "DRR", "TBF", "FQ_CODEL" ];
         }
 
         /**

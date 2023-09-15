@@ -239,7 +239,7 @@
         %persistent string SchedulerAlgorithm{
             default "SP";
             on action validate call check_enum
-                [ "SP", "WFQ", "WRR", "HTB" ];
+                [ "SP", "WFQ", "WRR", "HTB", "DRR" ];
         }
 
         /**
