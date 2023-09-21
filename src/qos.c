@@ -534,6 +534,7 @@ exit:
     return retval;
 
 failed:
+    qos_instance->priv = NULL;
     qos_delete(qos);
     return retval;
 }
