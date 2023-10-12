@@ -83,7 +83,7 @@ void _qos_app_start(UNUSED const char* const sig_name,
     netmodel_initialize();
     if(qos_controller_init()) {
         SAH_TRACEZ_ERROR(ME, "Failed to initialise controller");
-        amxo_parser_rinvoke_entry_points(qos.parser, qos.dm, AMXO_STOP);
+        raise(SIGTERM);
     }
 }
 
@@ -130,8 +130,6 @@ int _qos_main(int reason,
         qos.parser = NULL;
         break;
     }
-
-    retval = (retval != 0);
 
     if(retval) {
         SAH_TRACEZ_ERROR(ME, "Exit with error");

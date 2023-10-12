@@ -129,7 +129,7 @@ int qos_controller_init(void) {
     qos_t* qos = NULL;
 
     retval = qos_firewall_init();
-
+    
     if(retval != 0) {
         raise(SIGTERM); // Make sure the qos application stops.
         // alternativly amxrt_el_stop() can be used - needs extra library dependency
@@ -138,7 +138,7 @@ int qos_controller_init(void) {
     }
     qos = qos_controller_get_qos();
 
-    if(qos != NULL) {
+    if(qos == NULL) {
         amxd_object_t* qos_object = NULL;
 
         qos_object = qos_controller_get_qos_object();

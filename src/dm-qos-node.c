@@ -180,6 +180,9 @@ int qos_dm_create_nodes_relations(const qos_t* const qos) {
         amxc_string_clean(&children);
         amxc_var_clean(&child_list);
     }
+
+    retval = 0;
+
 exit:
     return retval;
 }

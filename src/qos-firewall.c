@@ -208,12 +208,15 @@ exit:
 
 int qos_firewall_init(void) {
     int retval = -1;
+    amxc_var_t* config = qos_get_config();
 
     retval = qos_firewall_init_ipv4();
     when_failed(retval, exit);
 
-    retval = qos_firewall_init_ipv6();
-    when_failed(retval, exit);
+    if(!GET_BOOL(config, "ip6tables_disable")) {
+        retval = qos_firewall_init_ipv6();
+        when_failed(retval, exit);
+    }
 
     fw_apply();
 
