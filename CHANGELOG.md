@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.3.6 - 2023-10-12(13:02:55 +0000)
+
+### Other
+
+- [TR-181][QOS] crash when no QoS datamodel available
+
 ## Release v3.3.5 - 2023-08-04(09:39:44 +0000)
 
 ### Changes
