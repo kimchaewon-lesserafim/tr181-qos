@@ -72,7 +72,7 @@ void _print_event(const char* const event_name,
                   const amxc_var_t* const event_data,
                   UNUSED void* const priv) {
 
-    SAH_TRACEZ_WARNING(ME, "Event received - %s\n", event_name);
+    SAH_TRACEZ_WARNING(ME, "Event received - %s", event_name);
     if(event_data) {
         fflush(stdout);
         amxc_var_dump(event_data, STDOUT_FILENO);

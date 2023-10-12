@@ -99,7 +99,7 @@ qos_status_t qos_classification_dm_get_status(const qos_classification_t* const 
 int qos_new(qos_t** qos, amxd_object_t* const qos_instance);
 int qos_delete(qos_t** qos);
 int qos_init(qos_t* const qos, amxd_object_t* const qos_instance);
-int qos_deinit(qos_t* const qos);
+int qos_cleanup(qos_t* const qos);
 
 qos_t* qos_get_dm_object_priv_data(const amxd_object_t* const object);
 

@@ -528,17 +528,72 @@ int qos_new(qos_t** qos, amxd_object_t* qos_instance) {
     when_null(*qos, exit);
 
     retval = qos_init(*qos, qos_instance);
-    when_failed(retval, failed);
+
+exit:
+    if(retval != 0) {
+        qos_delete(qos);
+    }
+    return retval;
+}
+
+int qos_delete(qos_t** qos) {
+    int retval = -1;
+
+    when_null(qos, exit);
+    when_null(*qos, exit);
+
+    qos_cleanup(*qos);
+
+    free(*qos);
+    *qos = NULL;
+    retval = 0;
 
 exit:
     return retval;
+}
 
-failed:
-    qos_instance->priv = NULL;
-    qos_delete(qos);
+//! [qos_init]
+int qos_init(qos_t* const qos, amxd_object_t* const qos_instance) {
+    int retval = -1;
+
+    when_null(qos, exit);
+    when_null(qos_instance, exit);
+
+    qos->dm_object = qos_instance;
+
+    retval = qos_module_mngr_init();
+    when_failed(retval, exit);
+
+    retval = qos_create_shapers(qos);
+    when_failed(retval, exit);
+
+    retval = qos_create_schedulers(qos);
+    when_failed(retval, exit);
+
+    retval = qos_create_queues(qos);
+    when_failed(retval, exit);
+
+    retval = qos_create_queue_stats(qos);
+    when_failed(retval, exit);
+
+    retval = qos_dm_create_nodes_relations(qos);
+    when_failed(retval, exit);
+
+    retval = qos_create_nodes(qos);
+    when_failed(retval, exit);
+
+    retval = qos_create_classifications(qos);
+    when_failed(retval, exit);
+
+    qos_instance->priv = (void*) qos;
+    retval = 0;
+
+exit:
     return retval;
 }
-int qos_deinit(qos_t* const qos) {
+//! [qos_init]
+
+int qos_cleanup(qos_t* const qos) {
     int retval = -1;
 
     retval = qos_cleanup_classifications(qos);
@@ -565,68 +620,6 @@ int qos_deinit(qos_t* const qos) {
 exit:
     return retval;
 }
-
-int qos_delete(qos_t** qos) {
-    int retval = -1;
-
-    when_null(qos, exit);
-    when_null(*qos, exit);
-
-    qos_deinit(*qos);
-
-    free(*qos);
-    *qos = NULL;
-    retval = 0;
-
-exit:
-    return retval;
-}
-
-//! [qos_init]
-int qos_init(qos_t* const qos, amxd_object_t* const qos_instance) {
-    int retval = -1;
-
-    when_null(qos, exit);
-    when_null(qos_instance, exit);
-
-    memset(qos, 0, sizeof(qos_t));
-
-    qos_instance->priv = (void*) qos;
-    qos->dm_object = qos_instance;
-
-    retval = qos_module_mngr_init();
-    when_failed(retval, exit);
-
-    retval = qos_create_shapers(qos);
-    when_failed(retval, failed);
-
-    retval = qos_create_schedulers(qos);
-    when_failed(retval, exit);
-
-    retval = qos_create_queues(qos);
-    when_failed(retval, failed);
-
-    retval = qos_create_queue_stats(qos);
-    when_failed(retval, failed);
-
-    retval = qos_dm_create_nodes_relations(qos);
-    when_failed(retval, failed);
-
-    retval = qos_create_nodes(qos);
-    when_failed(retval, exit);
-
-    retval = qos_create_classifications(qos);
-    when_failed(retval, failed);
-
-    retval = 0;
-exit:
-    return retval;
-
-failed:
-    qos->dm_object = NULL;
-    return retval;
-}
-//! [qos_init]
 
 qos_t* qos_get_dm_object_priv_data(const amxd_object_t* const object) {
     qos_t* qos_priv = NULL;

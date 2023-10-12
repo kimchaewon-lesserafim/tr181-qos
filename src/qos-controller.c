@@ -129,15 +129,16 @@ int qos_controller_init(void) {
     qos_t* qos = NULL;
 
     retval = qos_firewall_init();
-    retval = (retval ? 0 : retval); //TODO: remove when qos_firewall_init checks on IPv6.
 
-    if(retval) {
+    if(retval != 0) {
+        raise(SIGTERM); // Make sure the qos application stops.
+        // alternativly amxrt_el_stop() can be used - needs extra library dependency
         SAH_TRACEZ_ERROR(ME, "Failed to initialize firewall");
         goto exit;
     }
     qos = qos_controller_get_qos();
 
-    if(!qos) {
+    if(qos != NULL) {
         amxd_object_t* qos_object = NULL;
 
         qos_object = qos_controller_get_qos_object();
