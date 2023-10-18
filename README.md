@@ -219,14 +219,18 @@ prepared for you as a docker container.
 - libsahtrace
 - libfwrules
 - libfwinterface
+- libnetmodel
+- libqoscommon
+- libqosnode
+- libqosmodule
 
 These libraries and additional packages can be installed in the container:
 
     sudo apt-get update
     sudo apt-get install libamxc libamxo libamxp libamxd libamxm amxo-cg
-    amxo-xml-to amxrt mod_dmext mod-amxb-ubus mod-ba-cli mod-dm-cli
+    amxo-xml-to amxrt mod-dmext mod-amxb-ubus mod-ba-cli mod-dm-cli
     mod-sahtrace sah-lib-sahtrace-dev libfwrules libfwinterface libnetmodel
-    iptables iproute2
+    libqoscommon libqosnode libqosmodule iptables iproute2
 
 The `iproute2` is installed for later purposes and provides the `ip` command.
 

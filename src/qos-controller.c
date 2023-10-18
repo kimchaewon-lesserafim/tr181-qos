@@ -129,7 +129,8 @@ int qos_controller_init(void) {
     qos_t* qos = NULL;
 
     retval = qos_firewall_init();
-    
+    retval = (retval ? 0 : retval); //TODO: remove when qos_firewall_init checks on IPv6.
+
     if(retval != 0) {
         raise(SIGTERM); // Make sure the qos application stops.
         // alternativly amxrt_el_stop() can be used - needs extra library dependency

@@ -110,6 +110,13 @@ of this section is about the specific tr181-qos settings.
     </td>
   </tr>
   <tr>
+    <td>@b ip6tables_disable</td>
+    <td>
+    A config option to disable ip6tables firewall rules. Has to be implemented in tr181-qos.odl during testing. <br />
+    Type of this option is a bool, so use with true or false.
+    </td>
+  </tr>
+  <tr>
     <td>@b sahtrace, @b trace-zone</td>
     <td>
     Settings for the <a href="https://gitlab.com/prpl-foundation/components/core/modules/mod-sahtrace" target="_blank">mod-sahtrace</a> Ambiorix module.

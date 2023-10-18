@@ -91,7 +91,6 @@ static int dm_mngr_load_controllers(void) {
         load_rv = amxm_so_open(&so, name, amxc_string_get(&mod_path, 0));
         SAH_TRACEZ_INFO(ME, "Loading controller '%s' returned %d", name, retval);
         if(load_rv != 0) {
-            retval = load_rv;
             SAH_TRACEZ_ERROR(ME, "Failed to load controller '%s'", name);
         }
     }
