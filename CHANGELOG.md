@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.3.10 - 2023-10-19(12:19:36 +0000)
+
+### Other
+
+- - [tr181-qos] Plugin crashes when defaults file is empty
+
 ## Release v3.3.9 - 2023-10-18(15:06:33 +0000)
 
 ## Release v3.3.8 - 2023-10-18(14:52:38 +0000)
