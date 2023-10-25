@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.3.11 - 2023-10-25(10:34:47 +0000)
+
+### Other
+
+- - [prpl][qos] Activate child nodes only when the parent node is successfully activated
+
 ## Release v3.3.10 - 2023-10-19(12:19:36 +0000)
 
 ### Other

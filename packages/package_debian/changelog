@@ -1,3 +1,9 @@
+tr181-qos (3.3.11) unstable; urgency=medium
+
+  * - [prpl][qos] Activate child nodes only when the parent node is successfully activated
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 25 Oct 2023 10:34:47 +0000
+
 tr181-qos (3.3.10) unstable; urgency=medium
 
   * - [tr181-qos] Plugin crashes when defaults file is empty
