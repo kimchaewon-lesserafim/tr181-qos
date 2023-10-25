@@ -99,10 +99,9 @@ int qos_scheduler_activate(const qos_scheduler_t* const scheduler) {
 
     retval = qos_module_exec_api_function(QOS_MODULE_API_FUNC_ACTIVATE_SCHEDULER, scheduler_ctrl, &data, &ret);
 
-    qos_activate_children(scheduler->node);
-
     if(retval == 0) {
         qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ENABLED);
+        qos_activate_children(scheduler->node);
     } else {
         if(retval == -1) {
             qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ERROR);

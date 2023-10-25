@@ -79,10 +79,12 @@
 #include "qos-assert.h"
 #include "dm_tr181-qos.h"
 
+#include "libqosmodule_mock.h"
 #include "test_qos_node_children.h"
 #include "tr181-qos.h"
 #include <qoscommon/qos-queue.h>
 #include <qosnode/qos-node-api.h>
+#include "qos.h"
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;
@@ -141,30 +143,63 @@ void test_qos_node_children_simple_hierarchy(UNUSED void** state) {
 }
 
 void test_qos_node_children_multiple_hierarchy(UNUSED void** state) {
-    qos_node_t* queue1 = qos_node_get_node("QoS.Node.node-queue-1");
+    int retval = -1;
+    qos_node_t* queue_node = qos_node_get_node("QoS.Node.node-queue-1");
     amxc_llist_t* children;
 
-    assert_non_null(queue1);
-    assert_string_equal(qos_node_dm_get_reference(queue1), "QoS.Queue.queue-1");
+    assert_non_null(queue_node);
+    assert_string_equal(qos_node_dm_get_reference(queue_node), "QoS.Queue.queue-1");
 
-    children = qos_node_find_children_by_type(queue1, QOS_NODE_TYPE_QUEUE);
+    children = qos_node_find_children_by_type(queue_node, QOS_NODE_TYPE_QUEUE);
     assert_non_null(children);
 
     amxc_llist_it_t* it = amxc_llist_get_at(children, 0);
-    qos_node_t* queue = qos_node_llist_it_get_node(it);
+    qos_node_t* queue_node_child = qos_node_llist_it_get_node(it);
 
-    assert_non_null(queue);
-    assert_string_equal(qos_node_dm_get_alias(queue), "node-queue-2");
-    assert_string_equal(qos_node_queue_get_alias(queue), "queue-2");
-    assert_int_equal(qos_node_queue_get_precedence(queue), 1);
-    assert_ptr_equal(queue1, qos_node_find_parent_by_type(queue, QOS_NODE_TYPE_QUEUE));
+    assert_non_null(queue_node_child);
+    assert_string_equal(qos_node_dm_get_alias(queue_node_child), "node-queue-2");
+    assert_string_equal(qos_node_queue_get_alias(queue_node_child), "queue-2");
+    assert_int_equal(qos_node_queue_get_precedence(queue_node_child), 1);
+    assert_ptr_equal(queue_node, qos_node_find_parent_by_type(queue_node_child, QOS_NODE_TYPE_QUEUE));
 
     it = amxc_llist_get_at(children, 1);
-    queue = qos_node_llist_it_get_node(it);
-    assert_string_equal(qos_node_dm_get_alias(queue), "node-queue-3");
-    assert_string_equal(qos_node_queue_get_alias(queue), "queue-3");
-    assert_int_equal(qos_node_queue_get_precedence(queue), 2);
-    assert_ptr_equal(queue1, qos_node_find_parent_by_type(queue, QOS_NODE_TYPE_QUEUE));
+    queue_node_child = qos_node_llist_it_get_node(it);
+    assert_string_equal(qos_node_dm_get_alias(queue_node_child), "node-queue-3");
+    assert_string_equal(qos_node_queue_get_alias(queue_node_child), "queue-3");
+    assert_int_equal(qos_node_queue_get_precedence(queue_node_child), 2);
+    assert_ptr_equal(queue_node, qos_node_find_parent_by_type(queue_node_child, QOS_NODE_TYPE_QUEUE));
+
+    //Checking if the child gets activated if the parent activation fails.
+    //In this case for the queue
+    qos_queue_t* queue = queue_node->data.queue;
+    qos_queue_t* queue_child2 = queue_node_child->data.queue;
+
+    assert_non_null(queue);
+    assert_int_equal(qos_queue_dm_get_status(queue_child2), QOS_STATUS_DISABLED);
+
+    //__wrap_qos_module_exec_api_function fails.
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_ACTIVATE_QUEUE);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, -1);
+    retval = qos_queue_activate(queue);
+    assert_int_equal(retval, -1);
+    assert_int_equal(qos_queue_dm_get_status(queue_child2), QOS_STATUS_DISABLED);
+
+    //__wrap_qos_module_exec_api_function fails but gives a misconfigured error message. In this case 11
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_ACTIVATE_QUEUE);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 11);
+    retval = qos_queue_activate(queue);
+    assert_int_equal(retval, -1);
+    assert_int_equal(qos_queue_dm_get_status(queue_child2), QOS_STATUS_DISABLED);
+
+    //__wrap_qos_module_exec_api_function succeeds
+    expect_value_count(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_ACTIVATE_QUEUE, 3);
+    expect_any_always(__wrap_qos_module_exec_api_function, module_name);
+    will_return_always(__wrap_qos_module_exec_api_function, 0);
+    retval = qos_queue_activate(queue);
+    assert_int_equal(retval, 0);
+    assert_int_equal(qos_queue_dm_get_status(queue_child2), QOS_STATUS_ENABLED);
 
     qos_node_llist_delete(&children);
 }

@@ -96,10 +96,9 @@ int qos_queue_activate(const qos_queue_t* const queue) {
     amxc_var_set_cstring_t(&data, path);
     retval = qos_module_exec_api_function(QOS_MODULE_API_FUNC_ACTIVATE_QUEUE, queue_ctrl, &data, &ret);
 
-    qos_activate_children(queue->node);
-
     if(retval == 0) {
         qos_queue_dm_set_status(queue, QOS_STATUS_ENABLED);
+        qos_activate_children(queue->node);
     } else {
         if(retval == -1) {
             qos_queue_dm_set_status(queue, QOS_STATUS_ERROR);

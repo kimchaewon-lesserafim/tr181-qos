@@ -99,10 +99,9 @@ int qos_shaper_activate(const qos_shaper_t* const shaper) {
 
     retval = qos_module_exec_api_function(QOS_MODULE_API_FUNC_ACTIVATE_SHAPER, shaper_ctrl, &data, &ret);
 
-    qos_activate_children(shaper->node);
-
     if(retval == 0) {
         qos_shaper_dm_set_status(shaper, QOS_STATUS_ENABLED);
+        qos_activate_children(shaper->node);
     } else {
         if(retval == -1) {
             qos_shaper_dm_set_status(shaper, QOS_STATUS_ERROR);
