@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.3.12 - 2023-11-29(11:55:51 +0000)
+
+### Fixes
+
+- Fix QoS startup error when no defaults.d directory is available
+
 ## Release v3.3.11 - 2023-10-25(10:34:47 +0000)
 
 ### Other
