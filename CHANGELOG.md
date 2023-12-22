@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.3.13 - 2023-12-22(10:09:40 +0000)
+
+### Other
+
+- [QOS] Support hardware based QoS
+
 ## Release v3.3.12 - 2023-11-29(11:55:51 +0000)
 
 ### Fixes
