@@ -279,6 +279,26 @@
         }
 
         /**
+            The ClassKeyMinor is used together with the ClassKeyMajor parameter defined in
+            the QoS.Scheduler object.
+
+            It is used when a Classification instance TrafficClass parameter 
+            parameter matches with one of the the queue's TrafficClasses parameter.
+
+            Together with the ClassKeyMajor defined at QoS.Queue level they define
+            the class key (ClassKeyMajor:ClassKeyMinor) used by the iptables CLASSIFY target.
+
+            Parameter value expected is hexadecimal string: eg "AF"
+
+            @version 1.0 
+        */
+        %protected %persistent string ClassKeyMinor {
+            on action validate call matches_regexp "[0-9A-F]{0,2}";
+            default "";
+        }
+
+
+        /**
             If the Queue is active, the CurrentShapingRate must reflect the
             actual configured ShapingRate, in bits per second per second. -1
             means no rate due to do Queue not active.

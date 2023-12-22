@@ -563,11 +563,43 @@ exit:
     return retval;
 }
 
+static uint32_t qos_classification_get_classkey(qos_queue_t* queue) {
+    qos_node_t* scheduler_node = NULL;
+    uint32_t classkey_minor = 0;
+    uint32_t classkey_major = 0;
+    uint32_t classkey = 0;
+    qos_node_t* queue_node = NULL;
+    const char* classkey_minor_str = NULL;
+    const char* classkey_major_str = NULL;
+    int ret = 0;
+
+    when_null(queue, exit);
+    queue_node = queue->node;
+    when_null(queue_node, exit);
+    scheduler_node = qos_node_find_parent_by_type(queue_node, QOS_NODE_TYPE_SCHEDULER);
+    when_null(scheduler_node, exit);
+    when_null(scheduler_node->dm_object, exit);
+    when_null(scheduler_node->dm_object->priv, exit);
+    classkey_minor_str = qos_queue_dm_get_classkey_minor(queue);
+    when_str_empty(classkey_minor_str, exit);
+    classkey_major_str = qos_node_scheduler_get_classkey_major(scheduler_node);
+    when_str_empty(classkey_major_str, exit);
+    ret = sscanf(classkey_minor_str, "%x", &classkey_minor);
+    when_false((ret > 0), exit);
+    sscanf(classkey_major_str, "%x", &classkey_major);
+    when_false((ret > 0), exit);
+    classkey = ((classkey_major & 0x0000FFFF) << 16) | (classkey_minor & 0x0000FFFF);
+    SAH_TRACEZ_INFO(ME, "minor: %s major: %s classkey: %x", classkey_minor_str, classkey_major_str, classkey);
+exit:
+    return classkey;
+}
+
 static int qos_classification_activate_feature_mark(const qos_classification_t* const classification,
                                                     fw_folder_t* folder) {
 
     int retval = -1;
     uint32_t queue_key = 0;
+    uint32_t class_key = 0;
     uint32_t mask = qos_config_get_mark_mask();
     const char* traffic_classes = NULL;
     int32_t traffic_class = -1;
@@ -581,23 +613,28 @@ static int qos_classification_activate_feature_mark(const qos_classification_t* 
     retval = 0;
 
     traffic_class = qos_classification_dm_get_traffic_class(classification);
-    if(traffic_class >= 0) {
+    if(traffic_class > 0) {
         amxd_object_t* queue_object = qos_get_object(QOS_TR181_DEVICE_QOS_QUEUE_PATH);
         amxd_object_for_each(instance, it, queue_object) {
             amxd_object_t* queue_instance = amxc_container_of(it, amxd_object_t, it);
             qos_queue_t* queue = (qos_queue_t*) queue_instance->priv;
+            if(!queue) {
+                continue;
+            }
             traffic_classes = qos_queue_dm_get_traffic_classes(queue);
             queue_key = qos_queue_dm_get_queue_key(queue);
-
-            if(traffic_classes) {
+            class_key = qos_classification_get_classkey(queue);
+            if(traffic_classes && *traffic_classes) {
                 tc = (char*) traffic_classes;
                 while(tc) {
                     if(traffic_class == (int32_t) strtol(tc, &next_tc, 10)) {
                         retval |= fw_folder_set_feature(folder, FW_FEATURE_TARGET);
                         rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_TARGET);
                         retval |= fw_rule_set_target_mark(rule, queue_key, mask);
+                        if(class_key > 0) {
+                            retval |= fw_rule_set_target_classify(rule, class_key);
+                        }
                         retval |= fw_folder_push_rule(folder, rule);
-
                         break;
                     }
 
@@ -718,7 +755,6 @@ int qos_classification_activate(const qos_classification_t* const classification
     when_failed(retval, out);
 
     fw_folder_set_enabled(folder, true);
-
     fw_commit(fw_rule_callback);
     retval = fw_apply();
 

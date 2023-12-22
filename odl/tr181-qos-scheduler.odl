@@ -133,6 +133,24 @@
             default -1;
         }
 
+         /**
+            The ClassKeyMjor is used together with the ClassKeyMinor parameter of the QoS.Queue object.
+
+            It is used when a Classification instance TrafficClass parameter 
+            parameter matches with one of the the queue's TrafficClasses parameter.
+
+            Together with the ClassKeyMinor defined at QoS.Queue level they define
+            the class key (ClassKeyMajor:ClassKeyMinor) used by the iptables CLASSIFY target. 
+
+            Parameter value expected is hexadecimal string: eg "AF"
+
+            @version 1.0 
+        */
+        %protected %persistent string ClassKeyMajor {
+            on action validate call matches_regexp "[0-9A-F]{0,2}";
+            default "";
+        }
+
         /**
             The value MUST be the Path Name of a table row. If the referenced
             object is deleted, the parameter value MUST be set to an empty
