@@ -3,7 +3,7 @@
 %define {
     %persistent object QoS {
 
-        %read-only uint32 MaxClassificationEntries = 20;
+        %read-only uint32 MaxClassificationEntries = 40;
         %read-only uint32 MaxQueueEntries = 20;
         %read-only uint32 MaxShaperEntries = 20;
         %read-only uint32 MaxSchedulerEntries = 20;

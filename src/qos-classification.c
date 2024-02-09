@@ -492,14 +492,12 @@ static int qos_classification_activate_feature_interface(const qos_classificatio
     interface = qos_classification_dm_get_interface(classification);
     when_null(interface, exit);
 
-    is_real_interface &= strncmp(interface, INTERFACE_WAN, strlen(INTERFACE_WAN));
-    is_real_interface &= strncmp(interface, INTERFACE_LAN, strlen(INTERFACE_LAN));
-    is_real_interface &= strncmp(interface, INTERFACE_LOCAL, strlen(INTERFACE_LOCAL));
-    is_real_interface &= strncmp(interface, INTERFACE_FORWARD, strlen(INTERFACE_FORWARD));
-    is_real_interface &= strncmp(interface, INTERFACE_POSTROUTING, strlen(INTERFACE_POSTROUTING));
-
+    is_real_interface = is_real_interface && (bool) (strncmp(interface, INTERFACE_WAN, strlen(INTERFACE_WAN)));
+    is_real_interface = is_real_interface && (bool) (strncmp(interface, INTERFACE_LAN, strlen(INTERFACE_LAN)));
+    is_real_interface = is_real_interface && (bool) (strncmp(interface, INTERFACE_LOCAL, strlen(INTERFACE_LOCAL)));
+    is_real_interface = is_real_interface && (bool) (strncmp(interface, INTERFACE_FORWARD, strlen(INTERFACE_FORWARD)));
+    is_real_interface = is_real_interface && (bool) (strncmp(interface, INTERFACE_POSTROUTING, strlen(INTERFACE_POSTROUTING)));
     when_false(is_real_interface, exit);
-
     retval |= fw_folder_set_feature(folder, FW_FEATURE_IN_INTERFACE);
     rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_IN_INTERFACE);
     retval |= fw_rule_set_in_interface(rule, interface);
@@ -563,6 +561,31 @@ exit:
     return retval;
 }
 
+static qos_node_t* qos_classification_get_scheduler_node(qos_node_t* queue_node) {
+    qos_node_t* scheduler_node = NULL;
+    scheduler_node = qos_node_find_parent_by_type(queue_node, QOS_NODE_TYPE_SCHEDULER);
+    if(scheduler_node == NULL) {
+        qos_node_t* parent_queue_node = NULL;
+        qos_node_t* nav_queue_node = NULL;
+        qos_node_t* shaper_node = NULL;
+        nav_queue_node = queue_node;
+        parent_queue_node = queue_node;
+        while(nav_queue_node) {
+            nav_queue_node = qos_node_find_parent_by_type(queue_node, QOS_NODE_TYPE_QUEUE);
+            if(nav_queue_node) {
+                parent_queue_node = nav_queue_node;
+            }
+        }
+        shaper_node = qos_node_find_parent_by_type(parent_queue_node, QOS_NODE_TYPE_SHAPER);
+        if(shaper_node) {
+            scheduler_node = qos_node_find_parent_by_type(shaper_node, QOS_NODE_TYPE_SCHEDULER);
+        } else {
+            scheduler_node = qos_node_find_parent_by_type(parent_queue_node, QOS_NODE_TYPE_SCHEDULER);
+        }
+    }
+    return scheduler_node;
+}
+
 static uint32_t qos_classification_get_classkey(qos_queue_t* queue) {
     qos_node_t* scheduler_node = NULL;
     uint32_t classkey_minor = 0;
@@ -576,7 +599,7 @@ static uint32_t qos_classification_get_classkey(qos_queue_t* queue) {
     when_null(queue, exit);
     queue_node = queue->node;
     when_null(queue_node, exit);
-    scheduler_node = qos_node_find_parent_by_type(queue_node, QOS_NODE_TYPE_SCHEDULER);
+    scheduler_node = qos_classification_get_scheduler_node(queue_node);
     when_null(scheduler_node, exit);
     when_null(scheduler_node->dm_object, exit);
     when_null(scheduler_node->dm_object->priv, exit);
@@ -588,7 +611,7 @@ static uint32_t qos_classification_get_classkey(qos_queue_t* queue) {
     when_false((ret > 0), exit);
     sscanf(classkey_major_str, "%x", &classkey_major);
     when_false((ret > 0), exit);
-    classkey = ((classkey_major & 0x0000FFFF) << 16) | (classkey_minor & 0x0000FFFF);
+    classkey = (((classkey_major & 0x0000FFFF) << 24) | ((classkey_minor & 0x0000FFFF) << 16)) & 0xFFFF0000;
     SAH_TRACEZ_INFO(ME, "minor: %s major: %s classkey: %x", classkey_minor_str, classkey_major_str, classkey);
 exit:
     return classkey;
