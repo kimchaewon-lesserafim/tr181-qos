@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.3.15 - 2024-02-13(09:13:54 +0000)
+
+### Fixes
+
+- Multilevel node classification
+
 ## Release v3.3.14 - 2024-02-09(08:01:44 +0000)
 
 ### Other
