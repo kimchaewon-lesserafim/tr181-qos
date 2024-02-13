@@ -571,7 +571,7 @@ static qos_node_t* qos_classification_get_scheduler_node(qos_node_t* queue_node)
         nav_queue_node = queue_node;
         parent_queue_node = queue_node;
         while(nav_queue_node) {
-            nav_queue_node = qos_node_find_parent_by_type(queue_node, QOS_NODE_TYPE_QUEUE);
+            nav_queue_node = qos_node_find_parent_by_type(nav_queue_node, QOS_NODE_TYPE_QUEUE);
             if(nav_queue_node) {
                 parent_queue_node = nav_queue_node;
             }
