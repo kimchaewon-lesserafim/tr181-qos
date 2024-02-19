@@ -1,3 +1,9 @@
+tr181-qos (3.3.16) unstable; urgency=medium
+
+  * - [tr181-qos] - Remove unused functions
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 19 Feb 2024 09:12:52 +0000
+
 tr181-qos (3.3.15) unstable; urgency=medium
 
   * Multilevel node classification
