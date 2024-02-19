@@ -86,53 +86,6 @@ extern "C"
 
 int qos_module_mngr_init(void);
 
-/**
-   @ingroup qos_module_mngr
-   @brief
-   Conversion helper function to pass data to a module.
-
-   Creates a new name variant hashtable from an object.
-   The returned variant must be freed using amxc_var_delete.
-
-   @param name the name to be used a a key for that variant's hashtable.
-   @param object the data model instance.
-
-   @return
-   The new variant on success, NULL otherwise.
- */
-amxc_var_t* qos_module_build_named_variant(const char* name, amxd_object_t* object);
-
-/**
-   @ingroup qos_module_mngr
-   @brief
-   Conversion helper function to pass data to a module.
-
-   @note
-   First, call @ref qos_module_build_named_variant before calling this function.
-
-   Creates a new name variant hashtable from an object and append it to an existing variant.
-   The returned variant must be freed using amxc_var_delete.
-
-   Example:
-   @code{.c}
-   amxc_var_t* data = NULL;
-   amxd_object_t* object = get_some_object();
-   amxd_object_t* another_object = get_another_object();
-   data = qos_module_build_named_variant("example_1", object);
-   data = qos_module_build_named_variant_append("example_2", another_object, data);
-   // Do something with the variant.
-   amxc_var_delete(&data);
-   @endcode
-
-   @param name the name to be used a a key for that variant's hashtable.
-   @param object the data model instance.
-   @param data the exisitng variant where the new variant is added to.
-
-   @return
-   The pointer to @ref data is always returned.
- */
-amxc_var_t* qos_module_build_named_variant_append(const char* name, amxd_object_t* object, amxc_var_t* data);
-
 #ifdef __cplusplus
 }
 #endif
