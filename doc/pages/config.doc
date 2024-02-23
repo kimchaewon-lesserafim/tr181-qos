@@ -87,7 +87,7 @@ of this section is about the specific tr181-qos settings.
   <tr>
     <td>@b definition_file</td>
     <td>
-    The definition of the data model that must be loaded at startup, prefixed with the @b name of the component.
+    The definition of the data model that must be loaded at start-up, prefixed with the @b name of the component.
     </td>
   </tr>
   <tr>
@@ -137,7 +137,7 @@ The current configuration is shown in the snippet below.
 @b Files:
 - @ref 00_tr181-qos_defaults_example.odl
 
-On startup, the tr181-qos component must load a data model. In the
+On start-up, the tr181-qos component must load a data model. In the
 configuration file, the data model is chosen based on the following configuration
 
 @snippet odl/tr181-qos.odl snippet defaults

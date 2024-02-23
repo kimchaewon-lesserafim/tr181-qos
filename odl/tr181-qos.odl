@@ -68,9 +68,9 @@ include "${definition_file}";
     entry-point tr181-qos.qos_main;
     entry-point tr181.dmext_main;
 }
-//! [odl entry point]
 
 %populate {
     on event "*" call print_event;
     on event "app:start" call qos_app_start;
 }
+//! [odl entry point]

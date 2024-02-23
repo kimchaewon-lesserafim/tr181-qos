@@ -76,17 +76,6 @@ typedef struct _app_t {
 
 static qos_app_t qos;
 
-void _qos_app_start(UNUSED const char* const sig_name,
-                    UNUSED const amxc_var_t* const data,
-                    UNUSED void* const priv) {
-    qos_node_api_init(qos.dm);
-    netmodel_initialize();
-    if(qos_controller_init()) {
-        SAH_TRACEZ_ERROR(ME, "Failed to initialise controller");
-        raise(SIGTERM);
-    }
-}
-
 amxd_dm_t* qos_get_dm(void) {
     return qos.dm;
 }
@@ -110,6 +99,17 @@ exit:
 }
 
 //! [entry point]
+void _qos_app_start(UNUSED const char* const sig_name,
+                    UNUSED const amxc_var_t* const data,
+                    UNUSED void* const priv) {
+    qos_node_api_init(qos.dm);
+    netmodel_initialize();
+    if(qos_controller_init()) {
+        SAH_TRACEZ_ERROR(ME, "Failed to initialise controller");
+        raise(SIGTERM);
+    }
+}
+
 int _qos_main(int reason,
               amxd_dm_t* dm,
               amxo_parser_t* parser) {

@@ -2,37 +2,21 @@
 
 @page module Module API
 @brief
-Low-level module API
+Low-Level API or the QoS specific layer
 
-@section module_high_vs_low_level_api High-level vs low-level API
+@section module_high_vs_low_level_api High-level API vs Low-Level API
 
-The architecture page, section @link arch_layers Higher and lower
-layer@endlink, explained the concept of having a higher (high-level API) and
-lower layer (low-level API) in the tr181-qos component. The higher layer (this
-component) processes the TR-181 data model. The lower layer, called a @b
-module, applies the QoS configuration to the system.
+The architecture page, section @link arch_layers QoS specific layer@endlink,
+explained the concept of having a High-Level (this component) and Low-Level API in the tr181-qos
+component.
 
-The high-level API must interact with the low-level API and vice versa. To
-achieve this, an interface must be defined. In the high-level API, this
-interface is called the @b controller, while the low-level API (module) calls
-this interface the @b data @b model @b manager interface.
+- High-Level API: processes the TR-181 data model.
+- Low-Level API: applies the QoS configuration to the system. How it does that depends on the chipset.
 
-A module is a shared object (.so) file that is loaded in the tr181-qos
-component at startup. This module can be written for a specific platform or can
-make leverage from open-source components, like Linux TC.
-
-Both interfaces depend on the following Ambiorix libraries:
-- <a
-  href="https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxc#c-generic-data-containers"
-  target="_blank">libamxc</a>: C generic data containers.
-- <a
-  href="https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxm#generic-modularity-api"
-  target="_blank">libamxm</a>: generic modularity API.
-
-A module uses the <a
-href="https://prpl-foundation.gitlab.io/components/ambiorix/libraries/libamxm/doxygen/d2/de7/a00014.html"
-target="_blank">libamxm API</a> to define the interface the tr181-qos component
-must use to interact with the module.
+A Low-Level API is provided by the implementation of a @b module. A module is a
+shared object (.so) file that is loaded in the tr181-qos component at start-up.
+This module can be written for a specific platform or can leverage open-source
+components, like Linux Traffic Control (TC).
 
 The remainder of this page describes the interface defined between the
 tr181-qos component and the low-level modules. Further, a basic implementation
@@ -41,20 +25,50 @@ Control (TC) module is also available.
 
 @section modules_interface Interface
 
-The prototype for each interface function is:
+The High-Level API uses `libqosmodule` to interface with the Low-Level API.
+Basically, two actions must happen to set up the interface properly.
+
+- The Low-Level consist of one or multiple modules. Each module has a specific
+  implementation of the Low-Level API functions, required to make QoS work for
+  a particular chipset. A module must register the function it provides to
+  `libqosmodule`. After registration, the High-Level API can call these
+  functions via `libqosmodule`.
+- The High-Level API reads the ODL file for a particular object, like a queue.
+  Each object has a `Controller` parameter that defines which Low-Level API
+  module must be used. When an object must be activated, the `libqosmodule`
+  function qos_module_exec_api_function() is called. The most important
+  parameters for this function are the module name for this function must be
+  executed, the function itself, which is chosen by an enumerator value and the
+  Node path to the object's instance.
+
+The next image shows the interface between the High-Level and Low-Level API.
+
+@image html tr181-qos-modules.svg "Interface between the High-Level and Low-Level API
+
+A module can implement this list of Low-Level API functions:
+
+- activate-shaper
+- deactivate-shaper
+- activate-scheduler
+- deactivate-scheduler
+- activate-queue
+- deactivate-queue
+- retrieve-stats
+- retrieve-queue-stats
+
+The prototype for each API function is:
 
 @code{.c}
 typedef int (* amxm_callback_t)(const char* const function_name, amxc_var_t* args, amxc_var_t* ret);
 @endcode
 
 Arguments:
-- @c function_name[in]: the name of the interface function as defined in <a
-  href="https://prpl-foundation.gitlab.io/components/ambiorix/libraries/libamxm/doxygen/d2/de7/a00014.html#gacdea44d2aff080a41375fafcbf97d4d6"
-  target="_blank">amxm_module_add_function</a>.
-- @c args[in]: variant structure of the dynamic list of arguments. This variant is
-  defined in the high-level tr181-qos component.
-- @c ret[out]: variant structure of the dynamic list of return values, which is sent
-  back to the high-level tr181-qos component.
+- @c function_name[in]: the name of the API interface function. There is no need to use this parameter.
+- @c var_node_path[in]: variant of type cstring_t. This variant contains the
+  Device.QoS.Node.{i} instance that must handled.
+- @c ret[out]: variant structure of the dynamic list of return values, which is
+  sent back to the high-level tr181-qos component. Only used by the
+  retrieve-stats and retrieve-queue-stats functions.
 
 The current interface is self-explanatory.
 
@@ -103,235 +117,279 @@ For queue statistics, the Node path of the queue is used. This is normal.
 "QoS.Node.node-queue-home-data"
 @endverbatim
 
-@section modules_head_start  Implementing a module
+@section modules_head_start  How to implement a Low-Level API module?
 
-This section is a small guide to quickly get a module up and running. First,
-create a new directory to put the module in. The directory layout follows the
-same structure as the tr181-qos component.
+This section explains how to quickly get a module up and running. In order to
+reduce your development time, a dummy module has been prepared. This module contains:
 
+- Source code:
+    - Register the API functions via libqosmodule.
+    - Provide stubs for these API functions.
+- Unit tests:
+    - Basic unit tests are provided for each API function.
+    - Other library functions, like the ones for libqosmodule and libqosnode are mocked.
+- Documentation:
+    - Limited documentation is added, including a diagram to situate this
+      module in the entire QoS subsystem.
+
+The module can be found here: https://gitlab.com/prpl-foundation/components/core/modules/mod-qos-dummy
+
+Consult the <a
+href="https://gitlab.com/prpl-foundation/components/core/modules/mod-qos-dummy#mod_qos-dummy"
+target=" _blank">README</a> of mod-qos-dummy for compile instructions.
+
+@subsection modules_custom_module Create a new module
+
+In this section, we start from mod-qos-dummy to create a new module named mod-qos-example.
+
+<h3>1. Download mod-qos-dummy</h3>
 @verbatim
-mkdir mod_qos_example
-cd mod_qos_example
-mkdir -p src
-touch makefile makefile.inc src/makefile src/mod_qos_example.c
+mkdir ~/amx/qos/modules
+cd ~/amx/qos/modules
+git clone https://gitlab.com/prpl-foundation/components/core/modules/mod-qos-dummy.git mod-qos-example
+cd mod-qos-example
 @endverbatim
 
-@b makefile.inc stores variables referring to application binaries.
-
+<h3>2. Change all references from dummy to example</h3>
 @verbatim
-# verify executables
-EXECUTABLES = install mkdir
-K := $(foreach exec,$(EXECUTABLES),\
-        $(if $(shell which $(exec)),some string,$(error "No $(exec) in PATH")))
-
-# tools used
-INSTALL = $(shell which install)
-MKDIR = $(shell which mkdir)
-
-# the processor architecture
-MACHINE ?= $(shell $(CC) -dumpmachine)
-CC_PARTS = $(subst -, ,$(CC))
-CC_NAME = $(word $(words $(CC_PARTS)),$(CC_PARTS))
-
-# Target
-COMPONENT = mod-qos-example
+sed -i 's/dummy/example/g' $(grep -rl dummy --exclude-dir=.git)
+sed -i 's/DUMMY/example/g' $(grep -rl DUMMY --exclude-dir=.git)
 @endverbatim
 
-@b makefile contains targets all, clean and install, used to build the module.
-
-@note
-The module must be installed in /usr/lib/amx/tr181-qos/modules/<COMPONENT>.so
-
+<h3>3. Rename all files that contains dummy to example</h3>
 @verbatim
-include makefile.inc
-
-all:
-	$(MAKE) -C src all
-
-clean:
-	$(MAKE) -C src clean
-
-install: all
-	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(1)/usr/lib/amx/tr181-qos/modules/$(COMPONENT).so
-
-.PHONY: all clean install
+for f in $(find . -type d -name "*dummy*"); do mv $f $(echo $f | sed 's/dummy/example/g'); done
+for f in $(find . -name "*dummy*"); do mv $f $(echo $f | sed 's/dummy/example/g'); done
 @endverbatim
 
-@b src/mod_qos_example.c contains the implementation. First, define a
-constructor and destructor function. These functions are called when the module
-is loaded or unloaded. In the constructor, add the interface API functions
-described in the section above and assign a function to them.
-
-@attention
-The module must be registered with name **qos-ctrl**.
-
-@code{.c}
-static amxm_module_t* module = NULL;
-
-static AMXM_CONSTRUCTOR mod_start(void) {
-    int retval = -1;
-
-    qos_module_api_funcs_t funcs = {
-        .activate_shaper = activate_shaper,
-        .activate_scheduler = activate_scheduler,
-        .activate_queue = activate_queue,
-        .deactivate_shaper = deactivate_shaper,
-        .deactivate_scheduler = deactivate_scheduler,
-        .deactivate_queue = deactivate_queue,
-        .retrieve_statistics = retrieve_stats,
-        .retrieve_queue_statistics = NULL
-    };
-    retval = qos_module_register(&module, &funcs);
-    //when retval is not 0, go to exit and return the failed retval value
-    if(retval != 0){
-        retval = -1; //set the retval to the failed value
-    }
-
-    exit:
-        return retval;
-}
-
-static AMXM_DESTRUCTOR mod_stop(void) {
-    qos_module_deregister(&module);
-}
-@endcode
-
-Implement each interface function. The @link modules_interface
-prototype@endlink is shown in the section above. As an example, the @b
-activate-scheduler interface is shown. One log line is printed
-(SAH_TRACEZ_INFO) with log name @c mod-example.
-
-@code{.c}
-static int qos_scheduler_activate(const qos_scheduler_t* const scheduler) {
-    amxc_var_t data; //will contain function specific data about some path to be know etc.
-    amxc_var_t ret;
-    const char* scheduler_ctrl = NULL; //will contain the name of the function so that the module can be found again.
-    char* path; // will contain path that is put in the data variable.
-
-    //Some checks on the received variable.
-    when_null(scheduler, exit);
-    when_null(scheduler->node, exit);
-    when_failed(amxc_var_init(&ret), exit);
-    when_failed(amxc_var_init(&data), exit);
-
-    //get the correct string in scheduler_ctrl
-    scheduler_ctrl = qos_get_scheduler_ctrl(scheduler);
-
-    path = amxd_object_get_path(scheduler->node->dm_object, 0);
-    amxc_var_set_cstring_t(&data, path);
-
-    //Execute the function that corresponds to the enum variable QOS_MODULE_API_FUNC_ACTIVATE_SCHEDULER.
-    retval = qos_module_exec_api_function(QOS_MODULE_API_FUNC_ACTIVATE_SCHEDULER, scheduler_ctrl, &data, &ret);
-
-    //Check the return path to fht function qos_module_exec_api_function.
-    if(retval == 0) {
-        qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ENABLED);
-        qos_activate_children(scheduler->node);
-    } else {
-        if(retval == -1) {
-            qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ERROR);
-        } else {
-            qos_scheduler_dm_set_status(scheduler, QOS_STATUS_ERROR_MISCONFIGURED);
-            retval = -1;
-        }
-    }
-
-    free(path);
-    amxc_var_clean(&ret);
-    amxc_var_clean(&data);
-
-exit:
-    //returns 0 on success, otherwise -1
-    return retval;
-
-}
-@endcode
-
-@b src/makefile is used to build the module.
+<h3>4. Compile the code</h3>
 
 @verbatim
-include ../makefile.inc
-
-# build destination directories
-OUTPUTDIR = ../output/$(MACHINE)
-OBJDIR = $(OUTPUTDIR)/object
-
-# TARGETS
-TARGET_SO = $(OBJDIR)/$(COMPONENT).so
-
-# directories
-# source directories
-SRCDIR = .
-INCDIR_PRIV = ../include_priv
-INCDIRS = $(INCDIR_PRIV) $(if $(wildcard $(STAGINGDIR)/include), $(STAGINGDIR)/include)
-STAGING_LIBDIR = $(if $(STAGINGDIR), -L$(STAGINGDIR)/lib) $(if $(STAGINGDIR), -L$(STAGINGDIR)/usr/lib)
-
-SOURCES = $(wildcard $(SRCDIR)/*.c)
-OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.c=.o)))
-
-# compilation and linking flags
-CFLAGS += -Werror -Wall -Wextra \
-          -Wformat=2 -Wshadow \
-          -Wwrite-strings -Wredundant-decls \
-          -Wmissing-declarations -Wno-attributes \
-          -Wno-format-nonliteral \
-          -fPIC -g3 $(addprefix -I ,$(INCDIRS)) \
-          -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500 -D_GNU_SOURCE
-
-ifeq ($(CC_NAME),g++)
-    CFLAGS += -std=c++2a
-else
-	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=c11
-endif
-
-LDFLAGS += -shared -fPIC $(STAGING_LIBDIR) \
-           -lamxc -lamxp -lamxd -lamxo -lamxm -lsahtrace -lfwrules -lfwinterface -lqosmodule -lqosnode -lqoscommon -lnetmodel
-
-# targets
-all: $(TARGET_SO)
-
-$(TARGET_SO): $(OBJECTS)
-	$(CC) -Wl,-soname,$(COMPONENT).so -o $@ $(OBJECTS) $(LDFLAGS)
-
--include $(OBJECTS:.o=.d)
-
-$(OBJDIR)/%.o: $(SRCDIR)/%.c | $(OBJDIR)/
-	$(CC) $(CFLAGS) -c -o $@ $<
-	@$(CC) $(CFLAGS) -MM -MP -MT '$(@) $(@:.o=.d)' -MF $(@:.o=.d) $(<)
-
-$(OBJDIR)/:
-	$(MKDIR) -p $@
-
-clean:
-	rm -rf ../output/ ../$(COMPONENT)-*.* ../$(COMPONENT)_*.*
-
-.PHONY: all clean
+user@0490cd0b2fc5:~/amx/qos/modules/mod-qos-example$ make
+make -C src all
+make[1]: Entering directory '/home/user/amx/qos/modules/mod-qos-example/src'
+/usr/bin/mkdir -p ../output/x86_64-linux-gnu/
+cc -Werror -Wall -Wextra -Wformat=2 -Wshadow -Wwrite-strings -Wredundant-decls
+-Wmissing-declarations -Wno-format-nonliteral -fPIC -g3 -I ../include -I
+../include_priv -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500 -Wstrict-prototypes
+-Wold-style-definition -Wnested-externs -std=c11 -c -o
+../output/x86_64-linux-gnu/mod.o mod.c
+cc -Werror -Wall -Wextra -Wformat=2 -Wshadow -Wwrite-strings -Wredundant-decls
+-Wmissing-declarations -Wno-format-nonliteral -fPIC -g3 -I ../include -I
+../include_priv -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500 -Wstrict-prototypes
+-Wold-style-definition -Wnested-externs -std=c11 -c -o
+../output/x86_64-linux-gnu/qos_example.o qos_example.c
+cc -Wl,-soname,mod-qos-example.so.0 -o
+../output/x86_64-linux-gnu/mod-qos-example.so.0.0.5
+../output/x86_64-linux-gnu/mod.o ../output/x86_64-linux-gnu/qos_example.o
+-shared -fPIC -lsahtrace -lamxc -lqosmodule -lqosnode
+ar rcs ../output/x86_64-linux-gnu/mod-qos-example.a
+../output/x86_64-linux-gnu/mod.o ../output/x86_64-linux-gnu/qos_example.o
+make[1]: Leaving directory '/home/user/amx/qos/modules/mod-qos-example/src'
 @endverbatim
 
-Use @b make and @b make @b install to build and install the module to the
-system, @b make @b clean is used to remove the object files. All compiled files
-are written to an output directory.
-
-After building, the directory's tree structure is:
+<h3>5. Run the unit tests</h3>
 
 @verbatim
-$ tree
-.
-├── makefile
-├── makefile.inc
-├── output
-│   └── x86_64-linux-gnu
-│       ├── mod_qos_example.d
-│       ├── mod_qos_example.o
-│       └── mod-qos-example.so
-└── src
-    ├── makefile
-    └── mod_qos_example.c
-
-3 directories, 7 files
+user@0490cd0b2fc5:~/amx/qos/modules/mod-qos-example$ make test
+make -C test run
+make[1]: Entering directory '/home/user/amx/qos/modules/mod-qos-example/test'
+mkdir -p ../output/x86_64-linux-gnu/coverage/
+make[2]: Entering directory '/home/user/amx/qos/modules/mod-qos-example/test/test_mod_qos_example'
+...
+==736== Memcheck, a memory error detector
+==736== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
+==736== Using Valgrind-3.16.1 and LibVEX; rerun with -h for copyright info
+==736== Command: ./run_test
+==736==
+[==========] Running 10 test(s).
+[ RUN      ] test_mod_start
+[       OK ] test_mod_start
+[ RUN      ] test_mod_stop
+[       OK ] test_mod_stop
+[ RUN      ] test_activate_queue
+[       OK ] test_activate_queue
+[ RUN      ] test_deactivate_queue
+[       OK ] test_deactivate_queue
+[ RUN      ] test_activate_scheduler
+[       OK ] test_activate_scheduler
+[ RUN      ] test_deactivate_scheduler
+[       OK ] test_deactivate_scheduler
+[ RUN      ] test_activate_shaper
+[       OK ] test_activate_shaper
+[ RUN      ] test_deactivate_shaper
+[       OK ] test_deactivate_shaper
+[ RUN      ] test_retrieve_stats
+[       OK ] test_retrieve_stats
+[ RUN      ] test_retrieve_queue_stats
+[       OK ] test_retrieve_queue_stats
+[==========] 10 test(s) run.
+[  PASSED  ] 10 test(s).
+==736==
+==736== HEAP SUMMARY:
+==736==     in use at exit: 0 bytes in 0 blocks
+==736==   total heap usage: 352 allocs, 352 frees, 27,401 bytes allocated
+==736==
+==736== All heap blocks were freed -- no leaks are possible
+==736==
+==736== For lists of detected and suppressed errors, rerun with: -s
+==736== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+make[2]: Leaving directory '/home/user/amx/qos/modules/mod-qos-example/test/test_mod_qos_example'
+make[1]: Leaving directory '/home/user/amx/qos/modules/mod-qos-example/test'
+make -C test coverage
+make[1]: Entering directory '/home/user/amx/qos/modules/mod-qos-example/test'
+mkdir -p ../output/x86_64-linux-gnu/coverage/report/
+cd ../output/x86_64-linux-gnu/coverage && gcovr -k -p -r ../../.. -s -g --html --html-details -o ./report/index.html
+lines: 100.0% (110 out of 110)
+branches: 95.5% (42 out of 44)
+cd ../output/x86_64-linux-gnu/coverage && gcovr -k -p -r ../../.. -s -g | tee ./report/gcovr_summary.txt
+------------------------------------------------------------------------------
+                           GCC Code Coverage Report
+Directory: ../../..
+------------------------------------------------------------------------------
+File                                       Lines    Exec  Cover   Missing
+------------------------------------------------------------------------------
+src/qos_example.c                             99      99   100%
+src/mod.c                                     11      11   100%
+------------------------------------------------------------------------------
+TOTAL                                        110     110   100%
+------------------------------------------------------------------------------
+lines: 100.0% (110 out of 110)
+branches: 95.5% (42 out of 44)
+make[1]: Leaving directory '/home/user/amx/qos/modules/mod-qos-example/test'
 @endverbatim
 
-@section modules_tr181_qos Integrate a module in tr181-qos
+<h3>6. Generate the documentation</h3>
+
+@verbatim
+user@0490cd0b2fc5:~/amx/qos/modules/mod-qos-example$ make doc
+mkdir -p output/doc
+VERSION=0.0.5 doxygen doc/mod-qos-example.doxy
+Doxygen version used: 1.9.1
+Searching for include files...
+Searching for example files...
+warning: source 'doc/examples' is not a readable file or directory... skipping.
+Searching for images...
+Searching for files in directory /home/user/amx/qos/modules/mod-qos-example/doc/images
+Parsing files
+Reading /home/user/amx/qos/modules/mod-qos-example/README.md...
+Preprocessing /home/user/amx/qos/modules/mod-qos-example/doc/pages/examples.doc...
+Parsing file /home/user/amx/qos/modules/mod-qos-example/doc/pages/examples.doc...
+Preprocessing /home/user/amx/qos/modules/mod-qos-example/doc/pages/tr181-mapping.doc...
+Parsing file /home/user/amx/qos/modules/mod-qos-example/doc/pages/tr181-mapping.doc...
+Preprocessing /home/user/amx/qos/modules/mod-qos-example/include_priv/mod-qos-example.h...
+Parsing file /home/user/amx/qos/modules/mod-qos-example/include_priv/mod-qos-example.h...
+Preprocessing /home/user/amx/qos/modules/mod-qos-example/include_priv/mod.h...
+Parsing file /home/user/amx/qos/modules/mod-qos-example/include_priv/mod.h...
+Building macro definition list...
+Building group list...
+Building directory list...
+Building namespace list...
+Building file list...
+Building class list...
+Computing nesting relations for classes...
+Associating documentation with classes...
+Building example list...
+Searching for enumerations...
+Searching for documented typedefs...
+Searching for members imported via using declarations...
+Searching for included using directives...
+Searching for documented variables...
+Building interface member list...
+Building member list...
+Searching for friends...
+Searching for documented defines...
+Computing class inheritance relations...
+Computing class usage relations...
+Flushing cached template relations that have become invalid...
+Computing class relations...
+Add enum values to enums...
+Searching for member function documentation...
+Creating members for template instances...
+Building page list...
+Search for main page...
+Computing page relations...
+Determining the scope of groups...
+Sorting lists...
+Determining which enums are documented
+Computing member relations...
+Building full member lists recursively...
+Adding members to member groups.
+Distributing member group documentation.
+Computing member references...
+Inheriting documentation...
+Generating disk names...
+Adding source references...
+Adding xrefitems...
+Sorting member lists...
+Setting anonymous enum type...
+...
+finished...
+@endverbatim
+
+Check the result in the browser.
+
+@verbatim
+firefox ./output/doc/doxy-html/index.html
+@endverbatim
+
+@image html mod_qos-example-doc.png "Generated documentation for mod-qos-example"
+
+<h3>7. Customize the implementation</h3>
+
+Up until now, mod-qos-dummy has been renamed to mod-qos-example. It is possible
+to compile the code, run the unit test and generate the documentation. In this
+final step, the implemenation can be changed. Some files that require
+attention:
+
+- <b>src/qos_example.c</b>: this file contains a basic implementation of the low-level API functions.
+    - activate-shaper
+    - deactivate-shaper
+    - activate-scheduler
+    - deactivate-scheduler
+    - activate-queue
+    - deactivate-queue
+    - retrieve-stats
+    - retrieve-queue-stats
+
+    All functions should be expanded behind the comment 'Do something to (de)activate the <object>".
+
+- <b>src/mod.c</b>: this file contains the module's start and stop function.
+  The API functions are registered in mod_start() and deregistered in
+  mod_stop(). In case you want to omit an API functions, set the appropriate
+  function to NULL in mod_start() and remove it from src/qos_example.c.
+  Alternatively, register all functions, but let them return -1 to notify
+  tr181-qos that the function is not supported. In this case, the unit test must be changed.
+
+  Example:
+  @code{.c}
+  int retrieve_queue_stats(UNUSED const char* const function_name, UNUSED amxc_var_t*
+                        var_node_path, UNUSED amxc_var_t* ret) {
+    return -1;
+  }
+  @endcode
+
+- <b>test/test_mod_qos-example/test_mod_qos_example.c</b>: for each API function, a unit test is added.
+    - test_activate_queue
+    - test_deactivate_queue
+    - test_activate_scheduler
+    - test_deactivate_scheduler
+    - test_activate_shaper
+    - test_deactivate_shaper
+    - test_retrieve_stats
+    - test_retrieve_queue_stats
+
+    Each test ends with a function call to amxc_var_clean(&node_path). Expand
+    the tests before this function is called.
+
+    In case you want to change the module's start and stop function, change these tests:
+    - test_mod_start
+    - test_mod_stop
+
+After the customization is finished, the next step is to integrate
+mod-qos-example in tr181-qos. This is described in the next section.
+
+@subsection modules_tr181_qos Integrate a module in tr181-qos
 
 Now that the example module from the section above is built, it is necessary to
 add the module to the tr181-qos component. The name of the module is defined by
@@ -393,8 +451,7 @@ Configuration 2:
 Do not insert any spaces in the comma-separated `SupportedControllers` list.
 
 Each TR-181 Device.QoS object (Queue, Shaper, Scheduler, QueueStats) has a
-custom @c Controller parameter to define which low-level interface must be used
-for that particular object.
+custom @c Controller parameter to define the low-level module that must be used.
 
 @code{.odl}
 %persistent string Controller {
@@ -458,6 +515,6 @@ USER - ubus: - [ubus-cli] (0)
  Jan 31 13:31:11 df62a8ccc682 tr181-qos[8011]: mod-exa - [i]Interface function activate-scheduler, scheduler enabled: 1
 @endverbatim
 
-These were the basics to get a module up and running.
+Great. You have reached the end. These were the basics to get a module up and running.
 
 */

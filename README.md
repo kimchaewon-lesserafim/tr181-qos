@@ -4,24 +4,22 @@
 
 # Introduction
 
-`tr181-qos` implements the TR-181 Device.QoS data model. The data model is
-based on *TR-181 Issue: 2 Amendment 16* and the specification can be found on the
-[BroadBand Forum](https://www.broadband-forum.org/)'s website. The data model
-is supported by protocols like
-[CWMP](https://cwmp-data-models.broadband-forum.org/) or
+`tr181-qos` implements the TR-181 Device.QoS data model. The data model is based on *TR-181
+Issue: 2 Amendment 16* and the specification can be found on the [BroadBand
+Forum](https://www.broadband-forum.org/)'s website. The data model is supported by protocols
+like [CWMP](https://cwmp-data-models.broadband-forum.org/) or
 [USP](https://usp-data-models.broadband-forum.org/).
 
-TR-181 Device.QoS defines objects and parameters to describe Quality of Service
-(QoS) configurations on the CPE. These objects and parameters form a subset of
-the *Device:2* root data model and can be consulted:
+TR-181 Device.QoS defines objects and parameters to describe Quality of Service (QoS)
+configurations on the CPE. These objects and parameters form a subset of the *Device:2* root
+data model and can be consulted:
 - [Root data model for
   CWMP](https://cwmp-data-models.broadband-forum.org/#Device:2)
 - [Root data model for
   USP](https://usp-data-models.broadband-forum.org/#Device:2)
 
-Different parts of a QoS configuration can be described using the data model.
-These parts are divided into classifications, queues, shapers, schedulers,
-etc.
+Different parts of a QoS configuration can be described using the data model.  These parts are
+divided into classifications, queues, shapers, schedulers, etc.
 
 TR-181 Device.QoS defines the following objects:
 
@@ -48,79 +46,104 @@ The use of all objects is described futher in this documentation.
 
 # Overview
 
-The next image shows a high level overview of tr181-qos. From top to bottom,
-four layers exist:
+The next diagram shows a layer overview of the QoS subsystem. To facilitate QoS, several layers have
+been implemented:
  - Data model layer.
- - Core.
- - Modules.
- - Libraries.
+ - Ambiorix layer.
+ - QoS common layer (this component).
+ - QoS specific layer.
+ - QoS library layer.
+ - Firewall library layer.
+ - Userspace library layer.
+ - Operating System (OS) or Board Support Package (BSP) layer.
+ - Hardware layer.
 
-The layers are explained briefly below the image. For more details, check the
-[architecture](@ref architecture) page.
+![High level simple_layer diagram](doc/images/architecture_simple_layered_diagram.svg)
 
-![High level overview](doc/images/high_level_overview.svg)
+By expanding the layers, a high level view of the components can be
+shown in the next diagram. The layers are explained briefly below the image.
+For more details, check the [architecture](@ref architecture) page.
+
+![High level layer diagram](doc/images/architecture_layered_diagram.svg)
 
 ## Data model layer
 
-A subset of the TR-181 Device.QoS data model specification as described by the
-BroadBand Forum. The data model is defined by the Object Definition Language
-(ODL). In general, one ODL file exists for each object. E.g.
+The data model layer often provides a multitude of Object Definition Language (ODL) files.
+This group of ODL files describes the data model, which is imported by this component.
+
+An ODL file features a subset of the TR-181 Device.QoS data model specification as described by
+the BroadBand Forum. In general, one ODL file exists for each object. E.g.
 Device.QoS.Classification, Device.QoS.Queue, etc.
 
-## Core
+## Ambiorix layer
 
-The core refers to tr181-qos, the component described in this documentation.
-The core can be split in several parts:
+The Ambiorix layer, abbreviated by **amx**, is the reference framework in prplOS to build
+applications.  Ambiorix consists of several libraries, providing data collections, data model
+parsers and the ability to connect to different bus systems. For example, the ODL files from
+the data model layer are parsed and validated by amx. A good comprehension of amx is required
+to leverage all of its features. Consult the Ambiorix documentation for more info.
 
-- **Ambiorix framework**: the core is built on top of the `Ambiorix (AMX)
-  framework`.  Ambiorix consists of several libraries, providing data
-  collections, data model parsers and the ability to connect to different bus
-  systems. A good comprehension of AMX is required to leverage all of its
-  features. Consult the Ambiorix documentation for more info.
+## QoS common layer
 
-* **QoS manager**: this block is at the heart of the core application,
-  interacting with the data model via Ambiorix and the lower level layers.  The
-  QoS manager has several responsibilities:
+The QoS common layer refers to tr181-qos, the component described in this documentation. The
+[architecture](@ref architecture) page describes this component in more detail. In essence,
+this is what it consists of:
 
-    - Data model event handling, e.g. addition/deletion/altering of data model
-      instances.
-    - Update the data model's state.
-    - Convert the data model's parameters into a set of parameters that can
-      be used by the lower level layers.
-    - Network event handling via `libnetmodel`. E.g., an interface can
-      disappear and as as consequence, a particular classification, queue can
-      be disabled.
+* **Core component**: the heart of the tr181-qos application and interacts with the data model
+  layer via Ambiorix libraries. The core has several responsibilities:
 
-- **Classification**: the classification block performs the translation from a
-  Device.QoS.Classification.{i} instance to lower level firewall parameters,
-  which is used to update firewall rules. To achieve this, two additional
-  libraries, `libfwrules` and `libfwinterface` are used. Both libraries are not
-  drawn in the image, but can be found at the [architecture](@ref architecture)
-  page.
+    - Data model layer event handling, e.g. addition/deletion/altering of data model instances.
+    - Update the data model layer state.
+    - Convert the data model layer parameters into a set of parameters that can be used by the
+      lower level layers.
+    - Network event handling via `libnetmodel`. E.g., a network interface state transitions to
+      down and as consequence, a particular QoS instance, like a classification or queue, has
+      to be disabled.
 
-- **Queue/Shaper/Scheduler/QueueStats**: this block can be split in
-  multiple blocks, but in essence, they share the same tasks:
-    - Convert the data model instance parameters to a format, suitable to be
-      processed by the lower layer modules.
-    - Dispatch tasks to the lower layer modules, for example, to activate a
-      queue, reconfigure a shaper or query queue statistics.
-    - Notify the QoS manager about the status of an object to update the data
-      model accordingly.
+- **Classification component**: the classification component performs the translation from a
+  Device.QoS.Classification.{i} instance to lower level firewall parameters, which are used to
+  add, delete or update firewall rules. To achieve this, the libraries provided by the Firewall
+  library layer are used.
 
-- **libqoscommon**: library grouping common functionality for Shapers,
-  Schedulers, Queues and QueueStats.
+- **Queue/QueueStats/Shaper/Scheduler components**: these components process the following data
+  model instances:
 
-- **libqosnode**: library providing an abstraction layer for Shapers,
-  Schedulers, Queues and QueueStats, and the possibility to have a hierarchical
-  QoS configuration.
+    - Device.QoS.Queue.{i}
+    - Device.QoS.QueueStats.{i}
+    - Device.QoS.Shaper.{i}
+    - Device.QoS.Scheduler.{i}
 
-## Modules
+  The commonalities between the components are:
+    - Convert the data model instance parameters to a format, suitable to be processed by the
+      QoS specific layer and QoS library layer.
+    - Dispatch tasks to the QoS specific layer, for example, activate a queue, reconfigure a
+      shaper or query queue statistics.
+    - Notify the core component about the status of an object and update the data model
+      accordingly.
 
-Modules are standalone plugins (shared object files) and are loaded at startup.
-A module implements the low-level API, used to apply QoS to the system. A
-default module for Linux Traffic Control is available. Other modules can be
-developed as well, which can, for example, implement a proprietary interface
-for QoS. Multiple modules can run next to each other. There are no limitations.
+## QoS library layer
+
+The QoS library layer provides a set of libraries that the QoS common layer and the QoS
+specific layer can use to interact with each other.
+
+- **libqoscommon**: a library grouping common functionality for Shapers, Schedulers, Queues and
+  QueueStats.
+
+- **libqosnode**: a library providing an abstraction layer for Shapers, Schedulers, Queues and
+  QueueStats, and the possibility to have a hierarchical QoS configuration.
+
+- **libqosmodule**: a library providing an abstraction layer between the QoS common and QoS
+  specific layer. The core component asks the specific layer to execute a function via this
+  library.
+
+## QoS specific layer
+
+The QoS specific layer is characterized by one or more modules. Modules are standalone plugins
+(shared object files), loaded at startup.  A module implements the low-level API, used to
+execute QoS operations to the operating system and hardware. A default module for Linux Traffic
+Control, **mod-qos-tc**, is available. Other modules can be developed when required. Suppose a
+vendor does not (yet) support Linux Traffic Control. In that case, a new module can implement
+this vendor interface for QoS. Multiple modules can run in parallel. There are no limitations.
 
 The list of modules to load at startup can be set by the comma-separated
 `SupportedControllers` parameter, found in the configuration ODL defaults file.
@@ -132,11 +155,25 @@ parameter list.
 
 More info can be found at the [module](@ref module) page.
 
-## Libraries
+## Userspace library layer
 
-The grey blocks represent the libraries, provided by the open source community
-or the hardware vendor. The modules leverage these libraries to interface with
-the operating system and the underlying hardware.
+The userspace library layer represent the libraries, provided by the open source community or
+the hardware vendor. The QoS specific layer and Firewall library layer leverage these libraries
+to interface with the operating system and the hardware.
+
+## OS layer
+
+The OS layer or operating system layer, often Linux, receives instructions from the userspace
+library layer via IOCTLs, netlink, sysfs, procfs or any other interface. The instructions are
+verified in the kernel and forwarded to the hardware via the drivers.
+
+## Hardware layer
+
+The hardware layer represents the physical hardware or System-on-Chip (SoC)
+that features WAN interfaces, like xPON or xDSL. The hardware usually contains
+some sort of packet accelerator, used to offload network packets from the CPU.
+The operating system layer is the only layer that directly interfaces with the
+hardware.
 
 # Building, installing and testing
 
@@ -227,9 +264,9 @@ prepared for you as a docker container.
 These libraries and additional packages can be installed in the container:
 
     sudo apt-get update
-    sudo apt-get install libamxc libamxo libamxp libamxd libamxm amxo-cg
-    amxo-xml-to amxrt mod-dmext mod-amxb-ubus mod-ba-cli mod-dm-cli
-    mod-sahtrace sah-lib-sahtrace-dev libfwrules libfwinterface libnetmodel
+    sudo apt-get install libamxc libamxo libamxp libamxd libamxm amxo-cg \
+    amxo-xml-to amxrt mod-dmext mod-amxb-ubus mod-ba-cli mod-dm-cli \
+    mod-sahtrace sah-lib-sahtrace-dev libfwrules libfwinterface libnetmodel \
     libqoscommon libqosnode libqosmodule iptables iproute2
 
 The `iproute2` is installed for later purposes and provides the `ip` command.
@@ -300,7 +337,7 @@ You can run the tests by executing the following command:
 
 Or this command if you also want the coverage tests to run:
 
-    cd ~/amx/qos/applications/tr181-qos/tests
+    cd ~/amx/qos/applications/tr181-qos/test
     make run coverage
 
 You can combine both commands:
@@ -390,7 +427,7 @@ Use the following urls to access the reports:
 
 - Doxygen documentation:
 
-        http://<IP ADDRESS OF YOUR CONTAINER>:8080/qos/applications/tr181-qos/output/doc/html/index.html
+        http://<IP ADDRESS OF YOUR CONTAINER>:8080/qos/applications/tr181-qos/output/doc/doxy-html/index.html
 
 - TR-181 data model documentation:
 
@@ -409,7 +446,7 @@ Example:
 
 In this case the ip address of the container is `172.17.0.3`.  So the url you
 should use is
-`http://172.17.0.3:8080/qos/applications/tr181-qos/output/doc/html/index.html`
+`http://172.17.0.3:8080/qos/applications/tr181-qos/output/doc/doxy-html/index.html`
 or
 `http://172.17.0.3:8080/qos/applications/tr181-qos/output/html/index.html`
 
