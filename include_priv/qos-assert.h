@@ -96,6 +96,10 @@ extern "C"
 #define when_str_empty_status(x, l, c) if(x == NULL || x[0] == '\0') { c; goto l; }
 #endif
 
+#ifndef when_str_not_empty
+#define when_str_not_empty(x, l) if((x) != NULL && *(x) != 0) {  goto l; }
+#endif
+
 #endif
 
 #ifdef __cplusplus

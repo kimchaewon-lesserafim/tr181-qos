@@ -112,6 +112,7 @@ int qos_classification_init(qos_classification_t* const classification, amxd_obj
     fw_folder_new(&classification->folder6);
     classification_instance->priv = (void*) classification;
     classification->dm_object = classification_instance;
+    classification->ip_based = true;
     retval = 0;
 
 exit:
@@ -125,7 +126,6 @@ int qos_classification_deinit(qos_classification_t* const classification) {
 
     classification->dm_object->priv = NULL;
 
-
     fw_folder_delete(&classification->folder4);
     fw_folder_delete(&classification->folder6);
     fw_commit(fw_rule_callback);
@@ -136,15 +136,24 @@ exit:
     return retval;
 }
 
+// IP based classification is done based on IPVersion, device based classification is done based on DHCPType.
 fw_folder_t* qos_classification_get_folder(const qos_classification_t* const classification) {
     fw_folder_t* folder = NULL;
 
     when_null(classification, exit);
 
-    if(qos_classification_dm_get_ip_version(classification) == 6) {
-        folder = classification->folder6;
+    if(classification->ip_based) {
+        if(qos_classification_dm_get_ip_version(classification) == 6) {
+            folder = classification->folder6;
+        } else {
+            folder = classification->folder4;
+        }
     } else {
-        folder = classification->folder4;
+        if(qos_classification_dhcp_type_is_dhcpv4(classification)) {
+            folder = classification->folder4;
+        } else {
+            folder = classification->folder6;
+        }
     }
 
 exit:
@@ -230,20 +239,24 @@ exit:
     return retval;
 }
 
-static int qos_classification_activate_set_destination(const qos_classification_t* const classification,
-                                                       fw_rule_t* rule) {
-
+static int qos_classification_activate_set_destination(const qos_classification_t* const classification) {
     int retval = -1;
     const char* dest_ip = NULL;
     const char* dest_mask = NULL;
+    fw_folder_t* folder = NULL;
+    fw_rule_t* rule = NULL;
 
     when_null(classification, exit);
-    when_null(rule, exit);
 
     retval = 0;
-
     dest_ip = qos_classification_dm_get_dest_ip(classification);
     when_null(dest_ip, exit);
+
+    folder = qos_classification_get_folder(classification);
+    when_null(folder, exit);
+
+    rule = fw_folder_fetch_default_rule(folder);
+    when_null(rule, exit);
 
     retval |= fw_rule_set_destination(rule, dest_ip);
     retval |= fw_rule_set_destination_excluded(rule,
@@ -256,24 +269,31 @@ static int qos_classification_activate_set_destination(const qos_classification_
         retval |= fw_rule_set_destination_mask(rule, "255.255.255.255");
     }
 
+    retval |= fw_folder_push_rule(folder, rule);
+    when_failed(retval, exit);
+
 exit:
     return retval;
 }
 
-static int qos_classification_activate_set_source(const qos_classification_t* const classification,
-                                                  fw_rule_t* rule) {
-
+static int qos_classification_activate_set_source(const qos_classification_t* const classification) {
     int retval = -1;
     const char* source_ip = NULL;
     const char* source_mask = NULL;
+    fw_folder_t* folder = NULL;
+    fw_rule_t* rule = NULL;
 
     when_null(classification, exit);
-    when_null(rule, exit);
 
     retval = 0;
-
     source_ip = qos_classification_dm_get_source_ip(classification);
     when_null(source_ip, exit);
+
+    folder = qos_classification_get_folder(classification);
+    when_null(folder, exit);
+
+    rule = fw_folder_fetch_default_rule(folder);
+    when_null(rule, exit);
 
     retval |= fw_rule_set_source(rule, source_ip);
     retval |= fw_rule_set_source_excluded(rule, qos_classification_dm_get_source_ip_exclude(classification));
@@ -284,6 +304,9 @@ static int qos_classification_activate_set_source(const qos_classification_t* co
     } else if(qos_classification_dm_get_ip_version(classification) != 6) {
         retval |= fw_rule_set_source_mask(rule, "255.255.255.255");
     }
+
+    retval |= fw_folder_push_rule(folder, rule);
+    when_failed(retval, exit);
 
 exit:
     return retval;
@@ -436,7 +459,6 @@ exit:
     return retval;
 }
 
-
 static int qos_classification_activate_set_default_rule(const qos_classification_t* const classification) {
     int retval = -1;
     fw_folder_t* folder = NULL;
@@ -461,8 +483,6 @@ static int qos_classification_activate_set_default_rule(const qos_classification
     retval |= fw_rule_set_ip_max_length(rule, qos_classification_dm_get_ip_length_max(classification));
 
     retval |= qos_classification_activate_set_chain(classification, rule);
-    retval |= qos_classification_activate_set_destination(classification, rule);
-    retval |= qos_classification_activate_set_source(classification, rule);
     retval |= qos_classification_activate_set_protocol(classification, rule);
     retval |= qos_classification_activate_set_destination_port(classification, rule);
     retval |= qos_classification_activate_set_source_port(classification, rule);
@@ -471,6 +491,71 @@ static int qos_classification_activate_set_default_rule(const qos_classification
     retval |= qos_classification_activate_set_dscp_check(classification, rule);
 
     retval |= fw_folder_push_rule(folder, rule);
+
+exit:
+    return retval;
+}
+
+static bool qos_classification_check_device_based_src(const qos_classification_t* const classification) {
+    bool retval = true;
+    const char* id = NULL;
+
+    if(qos_classification_dhcp_type_is_dhcpv4(classification)) {
+        id = qos_classification_dm_get_source_vendor_class_id(classification);
+        when_str_not_empty(id, exit);
+    } else {
+        id = qos_classification_dm_get_source_vendor_class_id_v6(classification);
+        when_str_not_empty(id, exit);
+    }
+
+    id = qos_classification_dm_get_source_user_class_id(classification);
+    when_str_not_empty(id, exit);
+
+    retval = false;
+
+exit:
+    return retval;
+}
+
+static bool qos_classification_check_device_based_dst(const qos_classification_t* const classification) {
+    bool retval = true;
+    const char* id = NULL;
+
+    if(qos_classification_dhcp_type_is_dhcpv4(classification)) {
+        id = qos_classification_dm_get_dest_vendor_class_id(classification);
+        when_str_not_empty(id, exit);
+    } else {
+        id = qos_classification_dm_get_dest_vendor_class_id_v6(classification);
+        when_str_not_empty(id, exit);
+    }
+
+    id = qos_classification_dm_get_dest_user_class_id(classification);
+    when_str_not_empty(id, exit);
+
+    retval = false;
+
+exit:
+    return retval;
+}
+
+
+static int qos_classification_activate_set_ip_rule(const qos_classification_t* const classification) {
+    int retval = -1;
+    bool device_based_classification_dst = false;
+    bool device_based_classification_src = false;
+
+    when_null(classification, exit);
+
+    device_based_classification_dst = qos_classification_check_device_based_dst(classification);
+    device_based_classification_src = qos_classification_check_device_based_src(classification);
+
+    retval = 0;
+    if(!device_based_classification_dst) {
+        retval |= qos_classification_activate_set_destination(classification);
+    }
+    if(!device_based_classification_src) {
+        retval |= qos_classification_activate_set_source(classification);
+    }
 
 exit:
     return retval;
@@ -774,6 +859,9 @@ int qos_classification_activate(const qos_classification_t* const classification
     retval = qos_classification_activate_set_default_rule(classification);
     when_failed(retval, out);
 
+    retval = qos_classification_activate_set_ip_rule(classification);
+    when_failed(retval, out);
+
     retval = qos_classification_activate_set_feature_rules(classification);
     when_failed(retval, out);
 
@@ -784,12 +872,10 @@ int qos_classification_activate(const qos_classification_t* const classification
 out:
 
     if(retval) {
-        fw_folder_delete_rules(qos_classification_get_folder(classification));
-        qos_classification_dm_set_status(classification, QOS_STATUS_ERROR_MISCONFIGURED);
-        SAH_TRACEZ_ERROR(ME, "Activating classfication %s failed", qos_classification_dm_get_alias(classification));
+        qos_classification_activate_failed(classification);
     } else {
         qos_classification_dm_set_status(classification, QOS_STATUS_ENABLED);
-        SAH_TRACEZ_INFO(ME, "Activated classfication %s", qos_classification_dm_get_alias(classification));
+        SAH_TRACEZ_INFO(ME, "Activated classification %s", qos_classification_dm_get_alias(classification));
     }
 
 exit:
@@ -962,6 +1048,23 @@ int qos_classification_dm_set_dest_ip_exclude(const qos_classification_t* const 
     when_failed(status, exit);
 
     retval = 0;
+
+exit:
+    return retval;
+}
+
+int qos_classification_activate_failed(const qos_classification_t* const classification) {
+    int retval = -1;
+    fw_folder_t* folder = NULL;
+
+    when_null(classification, exit);
+
+    folder = qos_classification_get_folder(classification);
+    when_null(folder, exit);
+
+    fw_folder_delete_rules(folder);
+    retval = qos_classification_dm_set_status(classification, QOS_STATUS_ERROR_MISCONFIGURED);
+    SAH_TRACEZ_ERROR(ME, "Activating classification %s failed", qos_classification_dm_get_alias(classification));
 
 exit:
     return retval;

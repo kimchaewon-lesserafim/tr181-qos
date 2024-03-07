@@ -45,3 +45,7 @@ PROCMONDIR ?= $(PREFIX)lib/processmonitor/scripts
 
 # default config options
 CONFIG_SAH_AMX_TR181_QOS_ORDER ?= 49
+ifeq ($(DEFINE_ALL_BOOLEANS),y)
+CONFIG_SAH_AMX_TR181_QOS_DEVICE_BASED_CLASSIFICATION ?= y
+endif
+

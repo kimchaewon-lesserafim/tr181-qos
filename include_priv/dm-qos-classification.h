@@ -86,6 +86,14 @@ amxd_status_t _dm_qos_classification_action_on_destroy(amxd_object_t* const clas
                                                        const amxc_var_t* const args,
                                                        amxc_var_t* const action_retval,
                                                        void* priv);
+
+amxd_status_t _dm_qos_classification_action_validate(amxd_object_t* const classification_instance,
+                                                     amxd_param_t* const param,
+                                                     amxd_action_t reason,
+                                                     const amxc_var_t* const args,
+                                                     amxc_var_t* const action_retval,
+                                                     void* priv);
+
 #ifdef __cplusplus
 }
 #endif

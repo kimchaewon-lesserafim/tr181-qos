@@ -135,6 +135,8 @@ int test_qos_classification_setup(UNUSED void** state) {
                                             AMXO_FUNC(_dm_qos_classification_evt_instance_changed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "dm_qos_classification_action_on_destroy",
                                             AMXO_FUNC(_dm_qos_classification_action_on_destroy)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "dm_qos_classification_action_validate",
+                                            AMXO_FUNC(_dm_qos_classification_action_validate)), 0);
 
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
 
@@ -638,4 +640,56 @@ void test_dm_qos_classification_activate_feature_mark_traffic_classes(UNUSED voi
     assert_string_equal(traffic_classes, expected_traffic_classes);
 }
 
+void test_dm_qos_classification_cannot_mix_ip_and_device_classification(UNUSED void** state) {
+    amxd_object_t* classification_object = NULL;
+    amxc_var_t args;
+    amxc_var_t ret;
+    amxc_var_t* params = NULL;
+    const char* ip = "192.168.1.1";
+    const char* id = "STB";
 
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+
+    classification_object = amxd_dm_findf(qos_get_dm(), QOS_TR181_DEVICE_QOS_CLASSIFICATION_PATH);
+    assert_non_null(classification_object);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "SourceIP", ip);
+    amxc_var_add_key(cstring_t, params, "SourceVendorClassID", id);
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_add", &args, &ret), amxd_status_invalid_arg);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "SourceIP", ip);
+    amxc_var_add_key(cstring_t, params, "SourceVendorClassIDv6", id);
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_add", &args, &ret), amxd_status_invalid_arg);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "SourceIP", ip);
+    amxc_var_add_key(cstring_t, params, "SourceUserClassID", id);
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_add", &args, &ret), amxd_status_invalid_arg);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "DestIP", ip);
+    amxc_var_add_key(cstring_t, params, "DestVendorClassID", id);
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_add", &args, &ret), amxd_status_invalid_arg);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "DestIP", ip);
+    amxc_var_add_key(cstring_t, params, "DestVendorClassIDv6", id);
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_add", &args, &ret), amxd_status_invalid_arg);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "DestIP", ip);
+    amxc_var_add_key(cstring_t, params, "DestUserClassID", id);
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_add", &args, &ret), amxd_status_invalid_arg);
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+}

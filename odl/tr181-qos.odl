@@ -70,7 +70,7 @@ include "${definition_file}";
 }
 
 %populate {
-    on event "*" call print_event;
+    // on event "*" call print_event;
     on event "app:start" call qos_app_start;
 }
 //! [odl entry point]

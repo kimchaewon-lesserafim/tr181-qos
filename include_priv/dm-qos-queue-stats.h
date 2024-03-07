@@ -60,8 +60,8 @@
 **
 ****************************************************************************/
 
-#if !defined(__DM_QOS_QUEUE_H__)
-#define __DM_QOS_QUEUE_H__
+#if !defined(__DM_QOS_QUEUE_STATS_H__)
+#define __DM_QOS_QUEUE_STATS_H__
 
 #ifdef __cplusplus
 extern "C"
@@ -106,4 +106,4 @@ amxd_status_t _dm_qos_queue_stats_action_on_destroy(amxd_object_t* const queue_s
 }
 #endif
 
-#endif // __DM_QOS_QUEUE_H__
+#endif // __DM_QOS_QUEUE_STATS_H__

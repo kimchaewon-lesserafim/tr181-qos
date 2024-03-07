@@ -1,3 +1,4 @@
+-include $(STAGINGDIR)/components.config
 include ../makefile.inc
 
 # build destination directories

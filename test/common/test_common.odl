@@ -1,0 +1,25 @@
+%config {
+    include-dirs = [
+        "../../odl/",
+        "."
+    ];
+
+    iptables = {
+        prerouting-target = "test_PREROUTING_class",
+        forward-target = "test_FORWARD_class",
+        postrouting-target = "test_POSTROUTING_class",
+        output-target = "test_OUTPUT_class"
+    };
+
+    ip6tables = {
+        prerouting6-target = "test_PREROUTING6_class",
+        forward6-target = "test_FORWARD6_class",
+        postrouting6-target = "test_POSTROUTING6_class",
+        output6-target = "test_OUTPUT6_class"
+    };
+
+}
+
+#include "mod_sahtrace.odl";
+
+include "../../odl/tr181-qos_definition.odl";

@@ -69,6 +69,7 @@ extern "C"
 #endif
 
 #include <stdint.h>
+#include <string.h>
 
 #include <amxc/amxc.h>
 #include <amxp/amxp.h>
@@ -82,11 +83,13 @@ extern "C"
 #define QOS_TR181_DEVICE_QOS_CLASSIFICATION_INSTANCE "QoS.Classification."
 #define QOS_TR181_DEVICE_QOS_CLASSIFICATION_OBJECT_NAME "Classification"
 
+
 //! [architecture classification struct]
 typedef struct _qos_classification {
     amxd_object_t* dm_object; /**< The data model object */
     fw_folder_t* folder4;
     fw_folder_t* folder6;
+    bool ip_based;            /**< Default true; set to false if device based classification */
 } qos_classification_t;
 //! [architecture classification struct]
 
@@ -194,6 +197,48 @@ static inline bool qos_classification_dm_get_stoptraverse(const qos_classificati
 static inline uint32_t qos_classification_dm_get_classification_key(const qos_classification_t* const classification) {
     return classification == NULL ? 1 : amxd_object_get_value(uint32_t, classification->dm_object, "ClassificationKey", NULL);
 }
+static inline const char* qos_classification_dm_get_dhcp_type(const qos_classification_t* const classification) {
+    return classification == NULL ? NULL : amxc_var_constcast(cstring_t, amxd_object_get_param_value(classification->dm_object, "DHCPType"));
+}
+static inline const char* qos_classification_dm_get_source_vendor_class_id(const qos_classification_t* const classification) {
+    return classification == NULL ? NULL : amxc_var_constcast(cstring_t, amxd_object_get_param_value(classification->dm_object, "SourceVendorClassID"));
+}
+static inline const char* qos_classification_dm_get_source_vendor_class_id_v6(const qos_classification_t* const classification) {
+    return classification == NULL ? NULL : amxc_var_constcast(cstring_t, amxd_object_get_param_value(classification->dm_object, "SourceVendorClassIDv6"));
+}
+static inline bool qos_classification_dm_get_source_vendor_class_id_exclude(const qos_classification_t* const classification) {
+    return classification == NULL ? false : amxd_object_get_value(bool, classification->dm_object, "SourceVendorClassIDExclude", NULL);
+}
+static inline const char* qos_classification_dm_get_source_vendor_class_id_mode(const qos_classification_t* const classification) {
+    return classification == NULL ? NULL : amxc_var_constcast(cstring_t, amxd_object_get_param_value(classification->dm_object, "SourceVendorClassIDMode"));
+}
+static inline const char* qos_classification_dm_get_dest_vendor_class_id(const qos_classification_t* const classification) {
+    return classification == NULL ? NULL : amxc_var_constcast(cstring_t, amxd_object_get_param_value(classification->dm_object, "DestVendorClassID"));
+}
+static inline const char* qos_classification_dm_get_dest_vendor_class_id_v6(const qos_classification_t* const classification) {
+    return classification == NULL ? NULL : amxc_var_constcast(cstring_t, amxd_object_get_param_value(classification->dm_object, "DestVendorClassIDv6"));
+}
+static inline bool qos_classification_dm_get_dest_vendor_class_id_exclude(const qos_classification_t* const classification) {
+    return classification == NULL ? false : amxd_object_get_value(bool, classification->dm_object, "DestVendorClassIDExclude", NULL);
+}
+static inline const char* qos_classification_dm_get_dest_vendor_class_id_mode(const qos_classification_t* const classification) {
+    return classification == NULL ? NULL : amxc_var_constcast(cstring_t, amxd_object_get_param_value(classification->dm_object, "DestVendorClassIDMode"));
+}
+static inline const char* qos_classification_dm_get_source_user_class_id(const qos_classification_t* const classification) {
+    return classification == NULL ? NULL : amxc_var_constcast(cstring_t, amxd_object_get_param_value(classification->dm_object, "SourceUserClassID"));
+}
+static inline bool qos_classification_dm_get_source_user_class_id_exclude(const qos_classification_t* const classification) {
+    return classification == NULL ? false : amxd_object_get_value(bool, classification->dm_object, "SourceUserClassIDExclude", NULL);
+}
+static inline const char* qos_classification_dm_get_dest_user_class_id(const qos_classification_t* const classification) {
+    return classification == NULL ? NULL : amxc_var_constcast(cstring_t, amxd_object_get_param_value(classification->dm_object, "DestUserClassID"));
+}
+static inline bool qos_classification_dm_get_dest_user_class_id_exclude(const qos_classification_t* const classification) {
+    return classification == NULL ? false : amxd_object_get_value(bool, classification->dm_object, "DestUserClassIDExclude", NULL);
+}
+static inline bool qos_classification_dhcp_type_is_dhcpv4(const qos_classification_t* const classification) {
+    return classification == NULL ? true : (strncmp(qos_classification_dm_get_dhcp_type(classification), "DHCPv4", strlen("DHCPv4")) == 0);
+}
 
 int qos_classification_new(qos_classification_t** classification, amxd_object_t* classification_instance);
 int qos_classification_init(qos_classification_t* const classification, amxd_object_t* const classification_instance);
@@ -208,6 +253,8 @@ int qos_classification_deactivate(const qos_classification_t* const classificati
 int qos_classification_dm_set_enable(const qos_classification_t* classification, const bool enable);
 int qos_classification_dm_set_order(const qos_classification_t* const classification, const uint32_t order);
 int qos_classification_dm_set_dest_ip_exclude(const qos_classification_t* const classification, const bool destipexclude);
+
+int qos_classification_activate_failed(const qos_classification_t* const classification);
 
 #ifdef __cplusplus
 }

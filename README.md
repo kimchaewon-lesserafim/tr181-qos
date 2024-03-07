@@ -271,6 +271,7 @@ These libraries and additional packages can be installed in the container:
 
 The `iproute2` is installed for later purposes and provides the `ip` command.
 
+
 ### Build tr181-qos
 
 1. Clone the git repository
@@ -293,6 +294,12 @@ The `iproute2` is installed for later purposes and provides the `ip` command.
 
         cd ~/amx/qos/applications/tr181-qos
         make
+<!-- BEGIN-INTERNAL -->
+    Alternatively, you can compile it with support for device based
+    classification by using an extra configuration variable
+
+      CONFIG_SAH_AMX_TR181_QOS_DEVICE_BASED_CLASSIFICATION=y make
+<!-- BEGIN-INTERNAL -->
 
 ## Installing
 
@@ -454,4 +461,3 @@ or
 
 Consult the full documentation for a complete description of the architecture,
 the module API, example configurations, etc.
-

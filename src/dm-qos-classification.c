@@ -73,6 +73,32 @@
 #include "qos-assert.h"
 #include "qos-controller.h"
 
+static amxd_status_t dm_qos_classification_action_validate_src(amxc_var_t* params) {
+    amxd_status_t status = amxd_status_invalid_arg;
+
+    when_str_empty_status(GET_CHAR(params, "SourceIP"), exit, status = amxd_status_ok);
+    when_str_not_empty(GET_CHAR(params, "SourceVendorClassID"), exit);
+    when_str_not_empty(GET_CHAR(params, "SourceVendorClassIDv6"), exit);
+    when_str_not_empty(GET_CHAR(params, "SourceUserClassID"), exit);
+
+    status = amxd_status_ok;
+exit:
+    return status;
+}
+
+static amxd_status_t dm_qos_classification_action_validate_dst(amxc_var_t* params) {
+    amxd_status_t status = amxd_status_invalid_arg;
+
+    when_str_empty_status(GET_CHAR(params, "DestIP"), exit, status = amxd_status_ok);
+    when_str_not_empty(GET_CHAR(params, "DestVendorClassID"), exit);
+    when_str_not_empty(GET_CHAR(params, "DestVendorClassIDv6"), exit);
+    when_str_not_empty(GET_CHAR(params, "DestUserClassID"), exit);
+
+    status = amxd_status_ok;
+exit:
+    return status;
+}
+
 void _dm_qos_classification_evt_instance_added(const char* const event_name UNUSED,
                                                const amxc_var_t* const data,
                                                void* const priv UNUSED) {
@@ -120,5 +146,34 @@ amxd_status_t _dm_qos_classification_action_on_destroy(amxd_object_t* const clas
     status = amxd_status_ok;
 
 exit:
+    return status;
+}
+
+amxd_status_t _dm_qos_classification_action_validate(amxd_object_t* const classification_instance,
+                                                     amxd_param_t* const param,
+                                                     amxd_action_t reason,
+                                                     const amxc_var_t* const args,
+                                                     amxc_var_t* const action_retval,
+                                                     void* priv) {
+    amxd_status_t status = amxd_status_ok;
+    amxc_var_t params;
+
+    amxc_var_init(&params);
+
+    when_true(classification_instance->type == amxd_object_template, exit);
+
+    amxd_object_get_params(classification_instance, &params, amxd_dm_access_protected);
+
+    status = dm_qos_classification_action_validate_src(&params);
+    when_failed(status, exit);
+
+    status = dm_qos_classification_action_validate_dst(&params);
+    when_failed(status, exit);
+
+    status = amxd_action_object_validate(classification_instance, param, reason, args, action_retval, priv);
+    when_true(status != amxd_status_ok, exit);
+
+exit:
+    amxc_var_clean(&params);
     return status;
 }

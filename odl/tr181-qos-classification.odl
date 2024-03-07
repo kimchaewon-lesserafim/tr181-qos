@@ -27,6 +27,7 @@
         on action destroy call dm_qos_classification_action_on_destroy;
         on action add-inst call add_ordered_instance;
         on action destroy call remove_ordered_instance;
+        on action validate call dm_qos_classification_action_validate;
 
         /**
             Enables or disables this classifier.

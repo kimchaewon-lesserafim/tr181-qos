@@ -3,8 +3,6 @@
         object Classification {
 
             instance add (0, "class-icmp-dscp-cs6") {
-                extend with mib class_basic;
-                parameter Flags = "class_basic";
                 parameter Enable = true;
                 parameter Interface = "IP.Interface.eth0";
 
@@ -18,8 +16,6 @@
             }
 
             instance add (0, "class-lansubnet1") {
-                extend with mib class_basic;
-                parameter Flags = "class_basic";
                 parameter Enable = true;
                 parameter Interface = "IP.Interface.bridge";
 
