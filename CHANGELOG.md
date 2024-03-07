@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.4.0 - 2024-03-07(19:15:53 +0000)
+
+### New
+
+- [QoS][Classification] It must be possible to allow QoS classification based on UserClassID, VendorClassID
+
 ## Release v3.3.17 - 2024-02-23(15:55:59 +0000)
 
 ### Other

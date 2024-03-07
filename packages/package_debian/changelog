@@ -1,3 +1,9 @@
+tr181-qos (3.4.0) unstable; urgency=medium
+
+  * [QoS][Classification] It must be possible to allow QoS classification based on UserClassID, VendorClassID
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 07 Mar 2024 19:15:53 +0000
+
 tr181-qos (3.3.17) unstable; urgency=medium
 
   * - [tr181-qos] - Update documentation
