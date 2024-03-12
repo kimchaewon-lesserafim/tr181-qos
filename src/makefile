@@ -16,7 +16,6 @@ INCDIRS = $(INCDIR_PRIV) $(if $(wildcard $(STAGINGDIR)/include), $(STAGINGDIR)/i
 STAGING_LIBDIR = $(if $(STAGINGDIR), -L$(STAGINGDIR)/lib) $(if $(STAGINGDIR), -L$(STAGINGDIR)/usr/lib)
 
 SOURCES = $(wildcard $(SRCDIR)/*.c)
-OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.c=.o)))
 
 # compilation and linking flags
 CFLAGS += -Werror -Wall -Wextra \
@@ -35,6 +34,8 @@ endif
 
 LDFLAGS += -shared -fPIC $(STAGING_LIBDIR) \
            -lamxc -lamxp -lamxd -lamxo -lamxm -lsahtrace -lfwrules -lfwinterface -lqosmodule -lqosnode -lqoscommon -lnetmodel
+
+OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.c=.o)))
 
 # targets
 all: $(TARGET_SO)
