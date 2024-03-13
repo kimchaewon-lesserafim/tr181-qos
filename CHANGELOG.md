@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.4.2 - 2024-03-13(10:13:07 +0000)
+
+### Fixes
+
+- Device based QoS is not always supported
+
 ## Release v3.4.1 - 2024-03-08(08:11:59 +0000)
 
 ### Other
