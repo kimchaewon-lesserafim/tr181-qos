@@ -91,6 +91,9 @@ int main(void) {
         cmocka_unit_test(test_dm_qos_classification_action_on_destroy),
         cmocka_unit_test(test_dm_qos_classification_activate_feature_mark_traffic_classes),
         cmocka_unit_test(test_dm_qos_classification_cannot_mix_ip_and_device_classification),
+        cmocka_unit_test(test_dm_qos_classification_with_in_out_interfaces),
+        cmocka_unit_test(test_dm_qos_classification_with_different_directions),
+        cmocka_unit_test(test_dm_qos_classification_order_bug),
     };
     return cmocka_run_group_tests(tests, test_qos_classification_setup, test_qos_classification_teardown);
 }

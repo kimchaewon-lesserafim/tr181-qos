@@ -4,27 +4,42 @@
 
             instance add (0, "class-icmp-dscp-cs6") {
                 parameter Enable = true;
-                parameter Interface = "IP.Interface.eth0";
 
                 //Criteria
                 parameter Protocol = 1;
                 parameter IPVersion = 4;
 
                 //Result
+                parameter X_PRPL-COM_Direction = "Output";
                 parameter DSCPMark = 48;
                 parameter TrafficClass = 2;
             }
 
             instance add (0, "class-lansubnet1") {
                 parameter Enable = true;
-                parameter Interface = "IP.Interface.bridge";
 
                 //Criteria
+                parameter Interface = "Device.IP.Interface.1";
                 parameter DestIP = "192.168.25.0";
                 parameter DestMask = "255.255.255.0";
                 parameter IPVersion = 4;
 
                 //Result
+                parameter X_PRPL-COM_Direction = "Prerouting";
+                parameter TrafficClass = 3;
+            }
+
+            instance add (0, "class-forwarding") {
+                parameter Enable = true;
+
+                //Criteria
+                parameter Interface = "Device.IP.Interface.3";
+                parameter X_PRPL-COM_OutputInterface = "Device.IP.Interface.2";
+                parameter IPVersion = 4;
+
+                //Result
+                parameter X_PRPL-COM_Direction = "Forward";
+                parameter DSCPMark = 8;
                 parameter TrafficClass = 3;
             }
         }

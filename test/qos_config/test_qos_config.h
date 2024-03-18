@@ -68,5 +68,7 @@ int test_qos_config_teardown(void** state);
 
 void test_qos_config_get_iptables_target(void** state);
 void test_qos_config_get_ip6tables_target(void** state);
+void test_qos_config_get_prefixed_parameter(void** state);
+void test_qos_config_get_name(void** state);
 
 #endif // __TEST_QOS_H__

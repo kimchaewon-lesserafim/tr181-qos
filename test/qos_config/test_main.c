@@ -71,6 +71,8 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_qos_config_get_iptables_target),
         cmocka_unit_test(test_qos_config_get_ip6tables_target),
+        cmocka_unit_test(test_qos_config_get_prefixed_parameter),
+        cmocka_unit_test(test_qos_config_get_name),
     };
     return cmocka_run_group_tests(tests, test_qos_config_setup, test_qos_config_teardown);
 }

@@ -314,9 +314,7 @@ void test_qos_classification_activate_deactivate(UNUSED void** state) {
     classification = (qos_classification_t*) classification_instance->priv;
     assert_non_null(classification);
 
-    retval = qos_classification_activate(classification);
-    assert_int_equal(retval, 0);
-
+    // Classification is already activated after loading defaults
     status = qos_classification_dm_get_status(classification);
     assert_int_equal(status, QOS_STATUS_ENABLED);
 
@@ -325,6 +323,12 @@ void test_qos_classification_activate_deactivate(UNUSED void** state) {
 
     status = qos_classification_dm_get_status(classification);
     assert_int_equal(status, QOS_STATUS_DISABLED);
+
+    retval = qos_classification_activate(classification);
+    assert_int_equal(retval, 0);
+
+    status = qos_classification_dm_get_status(classification);
+    assert_int_equal(status, QOS_STATUS_ENABLED);
 }
 
 void test_qos_classification_dm_get_enable(UNUSED void** state) {
@@ -601,7 +605,7 @@ void test_qos_classification_dm_get_interface(UNUSED void** state) {
     assert_non_null(classification);
     interface = qos_classification_dm_get_interface(classification);
     assert_non_null(interface);
-    assert_string_equal(interface, "eth0");
+    assert_string_equal(interface, "Device.Logical.Interface.1");
 }
 
 void test_dm_qos_classification_activate_feature_mark_traffic_classes(UNUSED void** state) {
@@ -689,6 +693,190 @@ void test_dm_qos_classification_cannot_mix_ip_and_device_classification(UNUSED v
     amxc_var_add_key(cstring_t, params, "DestIP", ip);
     amxc_var_add_key(cstring_t, params, "DestUserClassID", id);
     assert_int_equal(amxd_object_invoke_function(classification_object, "_add", &args, &ret), amxd_status_invalid_arg);
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+}
+
+void test_dm_qos_classification_with_in_out_interfaces(UNUSED void** state) {
+    amxd_object_t* classification_object = NULL;
+    qos_classification_t* classification = NULL;
+    const char* alias = "class-interfaces";
+    amxc_var_t* params = NULL;
+    amxc_var_t args;
+    amxc_var_t ret;
+    amxc_var_t data_input_intf;
+    amxc_var_t data_output_intf;
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+    amxc_var_init(&data_input_intf);
+    amxc_var_init(&data_output_intf);
+
+    classification_object = amxd_dm_findf(qos_get_dm(), QOS_TR181_DEVICE_QOS_CLASSIFICATION_PATH);
+    assert_non_null(classification_object);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "Alias", alias);
+    amxc_var_add_key(bool, params, "Enable", true);
+    amxc_var_add_key(cstring_t, params, "Interface", "Device.IP.Interface.1");
+    amxc_var_add_key(cstring_t, params, "OutputInterface", "Device.IP.Interface.2");
+    amxc_var_add_key(cstring_t, params, "Direction", "Forward");
+    amxc_var_add_key(int32_t, params, "DSCPMark", 8);
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_add", &args, &ret), 0);
+    handle_events();
+
+    classification_object = amxd_dm_findf(qos_get_dm(), "%s", GET_CHAR(&ret, "path"));
+    assert_non_null(classification_object);
+
+    // Adding instance will create Netmodel queries
+    // but firewall rules are NULL until Netmodel cbs are called (with non-NULL data)
+    classification = (qos_classification_t*) classification_object->priv;
+    assert_non_null(classification);
+    assert_non_null(classification->class_intf);
+    assert_non_null(classification->class_intf->query_input_interface);
+    assert_non_null(classification->class_intf->query_output_interface);
+    assert_null(classification->class_intf->rule_input_interface);
+    assert_null(classification->class_intf->rule_output_interface);
+
+    // Call Netmodel callback functions and check whether the rules are created
+    amxc_var_set(cstring_t, &data_input_intf, "eth1");
+    qos_classification_input_interface_netdevname_changed(NULL, &data_input_intf, classification);
+    assert_non_null(classification->class_intf->rule_input_interface);
+
+    amxc_var_set(cstring_t, &data_output_intf, "eth2");
+    qos_classification_output_interface_netdevname_changed(NULL, &data_output_intf, classification);
+    assert_non_null(classification->class_intf->rule_output_interface);
+
+    // Clean up
+    classification_object = amxd_dm_findf(qos_get_dm(), QOS_TR181_DEVICE_QOS_CLASSIFICATION_PATH);
+    assert_non_null(classification_object);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "name", alias);
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_del", &args, &ret), 0);
+    handle_events();
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+    amxc_var_clean(&data_input_intf);
+    amxc_var_clean(&data_output_intf);
+}
+
+void test_dm_qos_classification_with_different_directions(UNUSED void** state) {
+    amxd_object_t* classification_object = NULL;
+    const char* alias = "class-direction";
+    amxc_var_t* params = NULL;
+    amxc_var_t args;
+    amxc_var_t ret;
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+
+    classification_object = amxd_dm_findf(qos_get_dm(), QOS_TR181_DEVICE_QOS_CLASSIFICATION_PATH);
+    assert_non_null(classification_object);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "Alias", alias);
+    amxc_var_add_key(bool, params, "Enable", true);
+    amxc_var_add_key(cstring_t, params, "Direction", "Prerouting");
+    amxc_var_add_key(int32_t, params, "DSCPMark", 8);
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_add", &args, &ret), 0);
+    handle_events();
+
+    classification_object = amxd_dm_findf(qos_get_dm(), "%s", GET_CHAR(&ret, "path"));
+    assert_non_null(classification_object);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "Direction", "Input");
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_set", &args, &ret), 0);
+    handle_events();
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "Direction", "Output");
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_set", &args, &ret), 0);
+    handle_events();
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "Direction", "Postrouting");
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_set", &args, &ret), 0);
+    handle_events();
+
+    classification_object = amxd_dm_findf(qos_get_dm(), QOS_TR181_DEVICE_QOS_CLASSIFICATION_PATH);
+    assert_non_null(classification_object);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "name", alias);
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_del", &args, &ret), 0);
+    handle_events();
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+}
+
+void test_dm_qos_classification_order_bug(UNUSED void** state) {
+    amxd_object_t* classification_object = NULL;
+    amxc_var_t* params = NULL;
+    amxc_var_t args;
+    amxc_var_t ret;
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+
+    classification_object = amxd_dm_findf(qos_get_dm(), QOS_TR181_DEVICE_QOS_CLASSIFICATION_PATH);
+    assert_non_null(classification_object);
+
+    // Add 3 instances
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "Alias", "one");
+    amxc_var_add_key(bool, params, "Enable", true);
+    amxc_var_add_key(cstring_t, params, "Direction", "Prerouting");
+    amxc_var_add_key(int32_t, params, "DSCPMark", 8);
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_add", &args, &ret), 0);
+    handle_events();
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "Alias", "two");
+    amxc_var_add_key(bool, params, "Enable", true);
+    amxc_var_add_key(cstring_t, params, "Direction", "Prerouting");
+    amxc_var_add_key(int32_t, params, "DSCPMark", 8);
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_add", &args, &ret), 0);
+    handle_events();
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "Alias", "three");
+    amxc_var_add_key(bool, params, "Enable", true);
+    amxc_var_add_key(cstring_t, params, "Direction", "Prerouting");
+    amxc_var_add_key(int32_t, params, "DSCPMark", 8);
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_add", &args, &ret), 0);
+    handle_events();
+
+    // Delete instance one
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "name", "one");
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_del", &args, &ret), 0);
+    handle_events();
+
+    classification_object = amxd_dm_findf(qos_get_dm(), "QoS.Classification.two.");
+    assert_non_null(classification_object);
+
+    // Set Order of instance two (which is now 1) to 2
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(uint32_t, params, "Order", 2);
+    assert_int_equal(amxd_object_invoke_function(classification_object, "_set", &args, &ret), 0);
+    handle_events();
+
+    // Outside of unit test this leads to qos_classification_activate_failed, because something
+    // goes wrong in qos_classification_activate_set_order
 
     amxc_var_clean(&args);
     amxc_var_clean(&ret);

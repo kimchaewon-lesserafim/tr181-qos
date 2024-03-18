@@ -32,7 +32,9 @@ MOCK_SRC_DIR := $(realpath ../mocks)
 MOCK_SOURCES = $(wildcard $(MOCK_SRC_DIR)/*.c)
 
 # libqosmodule wraps
-MOCK_WRAP = qos_module_exec_api_function
+MOCK_WRAP = qos_module_exec_api_function \
+            netmodel_openQuery_getFirstParameter \
+            netmodel_closeQuery
 
 LDFLAGS += -g $(addprefix $(WRAP_FUNC),$(MOCK_WRAP))
 SOURCES += $(MOCK_SOURCES)

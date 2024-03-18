@@ -64,6 +64,8 @@
 #include <string.h>
 #include <stdio.h>
 
+#include <netmodel/common_api.h>
+
 #include "qos-assert.h"
 #include "qos.h"
 #include "tr181-qos.h"
@@ -74,12 +76,6 @@
 #include <debug/sahtrace.h>
 
 #define ME "class"
-
-#define INTERFACE_LOCAL "Local"
-#define INTERFACE_FORWARD "Forward"
-#define INTERFACE_POSTROUTING "Postrouting"
-#define INTERFACE_WAN "WAN"
-#define INTERFACE_LAN "LAN"
 
 int qos_classification_delete(qos_classification_t** classification) {
     int retval = -1;
@@ -101,6 +97,21 @@ exit:
     return retval;
 }
 
+static int qos_classification_interface_new(qos_classification_interface_t** const class_intf) {
+    int retval = -1;
+
+    when_null(class_intf, exit);
+    when_not_null(*class_intf, exit);
+
+    *class_intf = (qos_classification_interface_t*) calloc(1, sizeof(qos_classification_interface_t));
+    when_null(*class_intf, exit);
+
+    retval = 0;
+
+exit:
+    return retval;
+}
+
 int qos_classification_init(qos_classification_t* const classification, amxd_object_t* const classification_instance) {
     int retval = -1;
 
@@ -108,11 +119,30 @@ int qos_classification_init(qos_classification_t* const classification, amxd_obj
     when_null(classification_instance, exit);
 
     memset(classification, 0, sizeof(qos_classification_t));
-    fw_folder_new(&classification->folder4);
-    fw_folder_new(&classification->folder6);
+    when_failed(fw_folder_new(&classification->folder4), exit);
+    when_failed(fw_folder_new(&classification->folder6), exit);
+    when_failed(qos_classification_interface_new(&classification->class_intf), exit);
+
     classification_instance->priv = (void*) classification;
     classification->dm_object = classification_instance;
     classification->ip_based = true;
+    retval = 0;
+
+exit:
+    return retval;
+}
+
+static int qos_classification_interface_delete(qos_classification_interface_t** const class_intf) {
+    int retval = -1;
+
+    when_null(class_intf, exit);
+    when_null(*class_intf, exit);
+
+    netmodel_closeQuery((*class_intf)->query_input_interface);
+    netmodel_closeQuery((*class_intf)->query_output_interface);
+
+    free(*class_intf);
+    *class_intf = NULL;
     retval = 0;
 
 exit:
@@ -124,8 +154,8 @@ int qos_classification_deinit(qos_classification_t* const classification) {
 
     when_null(classification, exit);
 
+    qos_classification_interface_delete(&classification->class_intf);
     classification->dm_object->priv = NULL;
-
     fw_folder_delete(&classification->folder4);
     fw_folder_delete(&classification->folder6);
     fw_commit(fw_rule_callback);
@@ -200,33 +230,38 @@ static int qos_classification_activate_set_chain(const qos_classification_t* con
                                                  fw_rule_t* rule) {
 
     int retval = -1;
-    const char* interface = NULL;
+    const char* direction = NULL;
     const char* chain_target = NULL;
     const char* chain = NULL;
     bool ipv4 = true;
+    uint32_t i = 0;
+    const char* directions[] = {
+        "Prerouting", "Input", "Forward", "Output", "Postrouting", NULL
+    };
+    qos_config_iptables_target targets[] = {
+        { QOS_CONFIG_IPTABLES_PREROUTING_TARGET, QOS_CONFIG_IP6TABLES_PREROUTING_TARGET },
+        { QOS_CONFIG_IPTABLES_INPUT_TARGET, QOS_CONFIG_IP6TABLES_INPUT_TARGET },
+        { QOS_CONFIG_IPTABLES_FORWARD_TARGET, QOS_CONFIG_IP6TABLES_FORWARD_TARGET },
+        { QOS_CONFIG_IPTABLES_OUTPUT_TARGET, QOS_CONFIG_IP6TABLES_OUTPUT_TARGET },
+        { QOS_CONFIG_IPTABLES_POSTROUTING_TARGET, QOS_CONFIG_IP6TABLES_POSTROUTING_TARGET },
+        { NULL, NULL },
+    };
 
     when_null(classification, exit);
     when_null(rule, exit);
 
     ipv4 = !(qos_classification_dm_get_ip_version(classification) == 6);
 
-    interface = qos_classification_dm_get_interface(classification);
+    direction = qos_classification_dm_get_direction(classification);
+    when_str_empty(direction, exit);
 
-    if(!interface) {
-        chain_target = (ipv4 ? QOS_CONFIG_IPTABLES_OUTPUT_TARGET : QOS_CONFIG_IP6TABLES_OUTPUT_TARGET);
-
-    } else if(strncmp(interface, INTERFACE_LOCAL, strlen(INTERFACE_LOCAL)) == 0) {
-        chain_target = (ipv4 ? QOS_CONFIG_IPTABLES_OUTPUT_TARGET : QOS_CONFIG_IP6TABLES_OUTPUT_TARGET);
-
-    } else if(strncmp(interface, INTERFACE_FORWARD, strlen(INTERFACE_FORWARD)) == 0) {
-        chain_target = (ipv4 ? QOS_CONFIG_IPTABLES_FORWARD_TARGET : QOS_CONFIG_IP6TABLES_FORWARD_TARGET);
-
-    } else if(strncmp(interface, INTERFACE_POSTROUTING, strlen(INTERFACE_POSTROUTING)) == 0) {
-        chain_target = (ipv4 ? QOS_CONFIG_IPTABLES_POSTROUTING_TARGET : QOS_CONFIG_IP6TABLES_POSTROUTING_TARGET);
-
-    } else {
-        chain_target = (ipv4 ? QOS_CONFIG_IPTABLES_PREROUTING_TARGET : QOS_CONFIG_IP6TABLES_PREROUTING_TARGET);
+    while((directions[i] != NULL) && (targets[i].ipv4_target != NULL)) {
+        if(strncmp(direction, directions[i], strlen(directions[i])) == 0) {
+            chain_target = ipv4 ? targets[i].ipv4_target : targets[i].ipv6_target;
+        }
+        i++;
     }
+    when_str_empty(chain_target, exit);
 
     chain = (ipv4 ? qos_config_get_iptables_target(chain_target) : qos_config_get_ip6tables_target(chain_target));
     when_null(chain, exit);
@@ -561,13 +596,86 @@ exit:
     return retval;
 }
 
-static int qos_classification_activate_feature_interface(const qos_classification_t* const classification,
-                                                         fw_folder_t* folder) {
+static int qos_classification_set_query_input_interface(const qos_classification_t* const classification, netmodel_query_t* query) {
+    int retval = -1;
 
+    when_null(classification, exit);
+    when_null(classification->class_intf, exit);
+
+    ((qos_classification_t* const) classification)->class_intf->query_input_interface = query;
+    retval = 0;
+
+exit:
+    return retval;
+}
+
+static fw_rule_t* qos_classification_input_interface_get_rule(qos_classification_t* const classification) {
+    fw_rule_t* rule = NULL;
+
+    when_null(classification, exit);
+    when_null(classification->class_intf, exit);
+
+    rule = classification->class_intf->rule_input_interface;
+
+exit:
+    return rule;
+}
+
+static int qos_classification_input_interface_set_rule(qos_classification_t* const classification, fw_rule_t* rule) {
+    int retval = -1;
+
+    when_null(classification, exit);
+    when_null(classification->class_intf, exit);
+    when_null(rule, exit);
+
+    classification->class_intf->rule_input_interface = rule;
+    retval = 0;
+
+exit:
+    return retval;
+}
+
+void qos_classification_input_interface_netdevname_changed(UNUSED const char* sig_name, const amxc_var_t* data, void* classification_userdata) {
+    int retval = 0;
+    fw_rule_t* rule = NULL;
+    fw_folder_t* folder = NULL;
+    qos_classification_t* classification = (qos_classification_t*) classification_userdata;
+    const char* intf = amxc_var_constcast(cstring_t, data);
+
+    when_null(classification, exit);
+    when_str_empty(intf, exit);
+
+    folder = qos_classification_get_folder(classification);
+    when_null(folder, exit);
+
+    // Delete rule if it was previously created for a different interface name
+    rule = qos_classification_input_interface_get_rule(classification);
+    if(rule != NULL) {
+        fw_folder_delete_rule(folder, rule);
+    }
+
+    rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_IN_INTERFACE);
+    retval |= fw_rule_set_in_interface(rule, intf);
+    retval |= fw_folder_push_rule(folder, rule);
+    retval |= fw_commit(fw_rule_callback);
+    retval |= fw_apply();
+    if(retval != 0) {
+        qos_classification_activate_failed(classification);
+        rule = NULL;
+    }
+
+    qos_classification_input_interface_set_rule(classification, rule);
+
+exit:
+    return;
+}
+
+static int qos_classification_activate_feature_input_interface(const qos_classification_t* const classification,
+                                                               fw_folder_t* folder) {
     int retval = -1;
     const char* interface = NULL;
-    fw_rule_t* rule = NULL;
-    bool is_real_interface = 1;
+    amxc_var_t* intf_name = NULL;
+    netmodel_query_t* query = NULL;
 
     when_null(classification, exit);
     when_null(folder, exit);
@@ -575,20 +683,122 @@ static int qos_classification_activate_feature_interface(const qos_classificatio
     retval = 0;
 
     interface = qos_classification_dm_get_interface(classification);
-    when_null(interface, exit);
+    when_str_empty(interface, exit);
 
-    is_real_interface = is_real_interface && (bool) (strncmp(interface, INTERFACE_WAN, strlen(INTERFACE_WAN)));
-    is_real_interface = is_real_interface && (bool) (strncmp(interface, INTERFACE_LAN, strlen(INTERFACE_LAN)));
-    is_real_interface = is_real_interface && (bool) (strncmp(interface, INTERFACE_LOCAL, strlen(INTERFACE_LOCAL)));
-    is_real_interface = is_real_interface && (bool) (strncmp(interface, INTERFACE_FORWARD, strlen(INTERFACE_FORWARD)));
-    is_real_interface = is_real_interface && (bool) (strncmp(interface, INTERFACE_POSTROUTING, strlen(INTERFACE_POSTROUTING)));
-    when_false(is_real_interface, exit);
+    // Set feature if Interface is not empty
     retval |= fw_folder_set_feature(folder, FW_FEATURE_IN_INTERFACE);
-    rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_IN_INTERFACE);
-    retval |= fw_rule_set_in_interface(rule, interface);
-    retval |= fw_folder_push_rule(folder, rule);
+
+    query = netmodel_openQuery_getFirstParameter(interface, qos_config_get_name(), "NetDevName", "netdev-bound", "down",
+                                                 qos_classification_input_interface_netdevname_changed, (qos_classification_t*) classification);
+    when_null_status(query, exit, retval = -1);
+
+    qos_classification_set_query_input_interface(classification, query);
 
 exit:
+    amxc_var_delete(&intf_name);
+    return retval;
+}
+
+static int qos_classification_set_query_output_interface(const qos_classification_t* const classification, netmodel_query_t* query) {
+    int retval = -1;
+
+    when_null(classification, exit);
+    when_null(classification->class_intf, exit);
+
+    ((qos_classification_t* const) classification)->class_intf->query_output_interface = query;
+    retval = 0;
+
+exit:
+    return retval;
+}
+
+static fw_rule_t* qos_classification_output_interface_get_rule(qos_classification_t* const classification) {
+    fw_rule_t* rule = NULL;
+
+    when_null(classification, exit);
+    when_null(classification->class_intf, exit);
+
+    rule = classification->class_intf->rule_output_interface;
+
+exit:
+    return rule;
+}
+
+static int qos_classification_output_interface_set_rule(qos_classification_t* const classification, fw_rule_t* rule) {
+    int retval = -1;
+
+    when_null(classification, exit);
+    when_null(classification->class_intf, exit);
+    when_null(rule, exit);
+
+    classification->class_intf->rule_output_interface = rule;
+    retval = 0;
+
+exit:
+    return retval;
+}
+
+void qos_classification_output_interface_netdevname_changed(UNUSED const char* sig_name, const amxc_var_t* data, void* classification_userdata) {
+    int retval = 0;
+    fw_rule_t* rule = NULL;
+    fw_folder_t* folder = NULL;
+    qos_classification_t* classification = (qos_classification_t*) classification_userdata;
+    const char* intf = amxc_var_constcast(cstring_t, data);
+
+    when_null(classification, exit);
+    when_str_empty(intf, exit);
+
+    folder = qos_classification_get_folder(classification);
+    when_null(folder, exit);
+
+    // Delete rule if it was previously created for a different interface name
+    rule = qos_classification_output_interface_get_rule(classification);
+    if(rule != NULL) {
+        fw_folder_delete_rule(folder, rule);
+    }
+
+    rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_OUT_INTERFACE);
+    retval |= fw_rule_set_out_interface(rule, intf);
+    retval |= fw_folder_push_rule(folder, rule);
+    retval |= fw_commit(fw_rule_callback);
+    retval |= fw_apply();
+    if(retval != 0) {
+        qos_classification_activate_failed(classification);
+        rule = NULL;
+    }
+
+    qos_classification_output_interface_set_rule(classification, rule);
+
+exit:
+    return;
+}
+
+static int qos_classification_activate_feature_output_interface(const qos_classification_t* const classification,
+                                                                fw_folder_t* folder) {
+    int retval = -1;
+    const char* interface = NULL;
+    amxc_var_t* intf_name = NULL;
+    netmodel_query_t* query = NULL;
+
+    when_null(classification, exit);
+    when_null(folder, exit);
+
+    retval = 0;
+
+    interface = qos_classification_dm_get_output_interface(classification);
+    when_str_empty(interface, exit);
+
+    // Set feature if OutputInterface is not empty
+    retval |= fw_folder_set_feature(folder, FW_FEATURE_OUT_INTERFACE);
+
+    query = netmodel_openQuery_getFirstParameter(interface, qos_config_get_name(), "NetDevName", "netdev-bound", "down",
+                                                 qos_classification_output_interface_netdevname_changed, (qos_classification_t*) classification);
+    when_null_status(query, exit, retval = -1);
+
+    qos_classification_set_query_output_interface(classification, query);
+
+exit:
+    free(intf_name);
     return retval;
 }
 
@@ -796,7 +1006,8 @@ static int qos_classification_activate_set_feature_rules(const qos_classificatio
 
     retval = 0;
 
-    retval |= qos_classification_activate_feature_interface(classification, folder);
+    retval |= qos_classification_activate_feature_input_interface(classification, folder);
+    retval |= qos_classification_activate_feature_output_interface(classification, folder);
     retval |= qos_classification_activate_feature_dscp(classification, folder);
     retval |= qos_classification_activate_feature_pbit(classification, folder);
     retval |= qos_classification_activate_feature_mark(classification, folder);
@@ -900,6 +1111,12 @@ int qos_classification_deactivate(const qos_classification_t* const classificati
     fw_folder_delete_rules(classification->folder6);
     fw_commit(fw_rule_callback);
     retval = fw_apply();
+
+    when_null(classification->class_intf, out);
+    netmodel_closeQuery(classification->class_intf->query_input_interface);
+    qos_classification_set_query_input_interface(classification, NULL);
+    netmodel_closeQuery(classification->class_intf->query_output_interface);
+    qos_classification_set_query_output_interface(classification, NULL);
 
 out:
     if(retval) {
@@ -1067,5 +1284,37 @@ int qos_classification_activate_failed(const qos_classification_t* const classif
     SAH_TRACEZ_ERROR(ME, "Activating classification %s failed", qos_classification_dm_get_alias(classification));
 
 exit:
+    return retval;
+}
+
+const char* qos_classification_dm_get_output_interface(const qos_classification_t* const classification) {
+    amxc_string_t* param = NULL;
+    const char* retval = NULL;
+
+    when_null(classification, exit);
+
+    param = qos_config_get_prefixed_parameter("OutputInterface");
+    when_null(param, exit);
+
+    retval = amxc_var_constcast(cstring_t, amxd_object_get_param_value(classification->dm_object, amxc_string_get(param, 0)));
+
+exit:
+    amxc_string_delete(&param);
+    return retval;
+}
+
+const char* qos_classification_dm_get_direction(const qos_classification_t* const classification) {
+    amxc_string_t* param = NULL;
+    const char* retval = NULL;
+
+    when_null(classification, exit);
+
+    param = qos_config_get_prefixed_parameter("Direction");
+    when_null(param, exit);
+
+    retval = amxc_var_constcast(cstring_t, amxd_object_get_param_value(classification->dm_object, amxc_string_get(param, 0)));
+
+exit:
+    amxc_string_delete(&param);
     return retval;
 }

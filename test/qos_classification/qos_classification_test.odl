@@ -27,7 +27,7 @@ include "../../odl/tr181-qos_definition.odl";
 %populate {
     object QoS.Classification {
         instance add (1, "test_classification_default") {
-            parameter Interface = "eth0";
+            parameter Interface = "Device.Logical.Interface.1";
             parameter Enable = true;
             parameter Order = 3;
             parameter DestIP = "192.168.0.2";
@@ -48,14 +48,14 @@ include "../../odl/tr181-qos_definition.odl";
         }
         instance add(2, "test_classification_activate_deactivate"){
             parameter Enable = true;
-            parameter Interface = "Postrouting";
+            parameter Interface = "Device.Logical.Interface.1";
             parameter DSCPMark = 48;
             parameter Protocol = 1;
             parameter IPVersion = 4;
         }
         instance add(3, "test_classification_traffic_class"){
             parameter Enable = false;
-            parameter Interface = "Postrouting";
+            parameter Interface = "Device.Logical.Interface.1";
             parameter DSCPMark = 48;
             parameter Protocol = 1;
             parameter IPVersion = 4;
@@ -64,17 +64,17 @@ include "../../odl/tr181-qos_definition.odl";
     }
     object QoS.Queue {
         instance add (1, "test_queue") {
-            parameter Interface = "eth0";
+            parameter Interface = "Device.Logical.Interface.1";
             parameter Enable = true;
             parameter TrafficClasses = "1 , 2, 3";
         }
         instance add (2, "test_queue_activate_deactivate") {
-            parameter Interface = "eth0";
+            parameter Interface = "Device.Logical.Interface.1";
             parameter Enable = true;
             parameter TrafficClasses = "4";
         }
         instance add (3, "test_queue_traffic_classes") {
-            parameter Interface = "eth0";
+            parameter Interface = "Device.Logical.Interface.1";
             parameter Enable = true;
             parameter TrafficClasses = "5400,125,92,847";
         }

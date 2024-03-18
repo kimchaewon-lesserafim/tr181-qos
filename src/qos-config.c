@@ -88,3 +88,16 @@ const char* qos_config_get_ip6tables_target(const char* param) {
 exit:
     return target;
 }
+
+amxc_string_t* qos_config_get_prefixed_parameter(const char* param) {
+    amxc_string_t* result = NULL;
+    const char* prefix = GET_CHAR(qos_get_config(), "prefix_");
+
+    when_str_empty(param, exit);
+
+    amxc_string_new(&result, 0);
+    amxc_string_setf(result, "%s%s", prefix == NULL ? "" : prefix, param);
+
+exit:
+    return result;
+}

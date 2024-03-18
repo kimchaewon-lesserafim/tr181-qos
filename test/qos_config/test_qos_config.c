@@ -179,3 +179,22 @@ void test_qos_config_get_ip6tables_target(UNUSED void** state) {
     assert_string_equal(target, "OUTPUT6_class");
 }
 
+void test_qos_config_get_prefixed_parameter(UNUSED void** state) {
+    amxc_string_t* result = NULL;
+
+    result = qos_config_get_prefixed_parameter(NULL);
+    assert_null(result);
+
+    result = qos_config_get_prefixed_parameter("");
+    assert_null(result);
+
+    result = qos_config_get_prefixed_parameter("Direction");
+    assert_non_null(result);
+    assert_string_equal(amxc_string_get(result, 0), "X_PRPL-COM_Direction");
+
+    amxc_string_delete(&result);
+}
+
+void test_qos_config_get_name(UNUSED void** state) {
+    assert_string_equal(qos_config_get_name(), "tr181-qos");
+}

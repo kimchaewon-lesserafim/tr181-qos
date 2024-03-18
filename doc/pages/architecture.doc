@@ -225,7 +225,7 @@ The component itself resides in a shared object file, tr181-qos.so.
 - @ref qos-controller.c
 
 The controller, as the name implies, controls the component by delegating tasks
-to other entities, like classifications, queues, shapers, etc. It's main tasks
+to other entities, like classifications, queues, shapers, etc. Its main tasks
 are:
 
 - Initialize the @link arch_tr181_qos_component_qos Device.QoS @endlink data

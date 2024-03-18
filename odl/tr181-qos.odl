@@ -3,9 +3,12 @@
 %config {
     name = "tr181-qos";
 
+    prefix_ = "X_PRPL-COM_";
+
 //! [firewall chains]
     iptables = {
         prerouting-target = "PREROUTING_class",
+        input-target = "INPUT_class",
         forward-target = "FORWARD_class",
         postrouting-target = "POSTROUTING_class",
         output-target = "OUTPUT_class"
@@ -13,6 +16,7 @@
 
     ip6tables = {
         prerouting6-target = "PREROUTING6_class",
+        input6-target = "INPUT6_class",
         forward6-target = "FORWARD6_class",
         postrouting6-target = "POSTROUTING6_class",
         output6-target = "OUTPUT6_class"

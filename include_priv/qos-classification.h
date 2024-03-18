@@ -78,11 +78,24 @@ extern "C"
 #include <fwrules/fw_rule.h>
 #include <fwrules/fw.h>
 #include <fwinterface/interface.h>
+#include <netmodel/common_api.h>
+
+#include "qos-config.h"
 
 #define QOS_TR181_DEVICE_QOS_CLASSIFICATION_PATH "QoS.Classification"
 #define QOS_TR181_DEVICE_QOS_CLASSIFICATION_INSTANCE "QoS.Classification."
 #define QOS_TR181_DEVICE_QOS_CLASSIFICATION_OBJECT_NAME "Classification"
+#define MAX_ALIAS_LEN 64
 
+
+// Struct to track interace queries and interface rules that may need to be updated when interfaces
+// are updated
+typedef struct _qos_classification_interface {
+    netmodel_query_t* query_input_interface;       /**< Netmodel query for input interface */
+    netmodel_query_t* query_output_interface;      /**< Netmodel query for output interface */
+    fw_rule_t* rule_input_interface;               /**< Firewall rule for input interface */
+    fw_rule_t* rule_output_interface;              /**< Firewall rule for output interface */
+} qos_classification_interface_t;
 
 //! [architecture classification struct]
 typedef struct _qos_classification {
@@ -90,6 +103,7 @@ typedef struct _qos_classification {
     fw_folder_t* folder4;
     fw_folder_t* folder6;
     bool ip_based;            /**< Default true; set to false if device based classification */
+    qos_classification_interface_t* class_intf;
 } qos_classification_t;
 //! [architecture classification struct]
 
@@ -240,6 +254,9 @@ static inline bool qos_classification_dhcp_type_is_dhcpv4(const qos_classificati
     return classification == NULL ? true : (strncmp(qos_classification_dm_get_dhcp_type(classification), "DHCPv4", strlen("DHCPv4")) == 0);
 }
 
+const char* qos_classification_dm_get_output_interface(const qos_classification_t* const classification);
+const char* qos_classification_dm_get_direction(const qos_classification_t* const classification);
+
 int qos_classification_new(qos_classification_t** classification, amxd_object_t* classification_instance);
 int qos_classification_init(qos_classification_t* const classification, amxd_object_t* const classification_instance);
 int qos_classification_delete(qos_classification_t** classification);
@@ -255,6 +272,9 @@ int qos_classification_dm_set_order(const qos_classification_t* const classifica
 int qos_classification_dm_set_dest_ip_exclude(const qos_classification_t* const classification, const bool destipexclude);
 
 int qos_classification_activate_failed(const qos_classification_t* const classification);
+
+void qos_classification_input_interface_netdevname_changed(const char* sig_name, const amxc_var_t* data, void* priv);
+void qos_classification_output_interface_netdevname_changed(const char* sig_name, const amxc_var_t* data, void* priv);
 
 #ifdef __cplusplus
 }

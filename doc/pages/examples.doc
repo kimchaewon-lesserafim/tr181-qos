@@ -36,18 +36,38 @@ In the first example, the criteria to match packets are:
 - The `Procotol` must be ICMP (1).
 - The IP version must be IPv4 (4).
 
-The DSCP value (`DSCPMark`) for a matched packet is altered to 48. Further, the
-packets are sent to the queue, which has a `TrafficClasses` parameter that
-matches with `TrafficClass` parameter value 2.
+The DSCP value (`DSCPMark`) for a matched packet is altered to 48 when it is an
+outgoing packet. Note that with the default configuration, this marking rule is
+added to the `OUTPUT_class` firewall chain. Because the `Direction` parameter
+is missing in the TR-181 data model, it contains a vendor prefix.
+Further, the packets are sent to the queue, which has a `TrafficClasses`
+parameter that matches with `TrafficClass` parameter value 2.
 
 The second example redirects network packets from a LAN subnet to a particular
 queue. The criteria are:
+- The packets are coming from the interface that corresponds with
+  `Device.IP.Interface.1.`
 - The destination address (`DestIP`) is 192.168.25.0, with netmask (`DestMask`)
   255.255.255.0. So all packets for subnet 192.168.25.0/24.
 - The IP version must be IPv4 (4).
 
 All matching packets are sent to the queue, which matches with `TrafficClass`
-value 3.
+value 3. With the default configuration and `Direction` set to `Prerouting`,
+this classification is done in the `PREROUTING_class` chain.
+
+The third example shows how to mark packets that need to be forwarded from one
+interface to another. The criteria are:
+- The packets are coming from the interface that corresponds with
+  `Device.IP.Interface.3.`
+- The packets are going to the interface that corresponds with
+  `Device.IP.Interface.2.`
+- The IP version must be IPv4 (4).
+
+All matching packets get DSCP value 8 and are sent to the queue, which matches
+with `TrafficClass` value 3.
+Note that TR-181 defines an ingress interface parameter Interface, but lacks an
+egress parameter, which is why we defined an OutputInterface ourselves. It is
+again vendor prefixed because it not a standard parameter.
 
 @include examples/example_qos_classification.odl
 

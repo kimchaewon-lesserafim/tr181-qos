@@ -70,12 +70,19 @@ extern "C"
 
 #include "tr181-qos.h"
 
+typedef struct _qos_config_iptables_target {
+    const char* ipv4_target;
+    const char* ipv6_target;
+} qos_config_iptables_target;
+
 #define QOS_CONFIG_IPTABLES_PREROUTING_TARGET "prerouting-target"
+#define QOS_CONFIG_IPTABLES_INPUT_TARGET "input-target"
 #define QOS_CONFIG_IPTABLES_FORWARD_TARGET "forward-target"
 #define QOS_CONFIG_IPTABLES_POSTROUTING_TARGET "postrouting-target"
 #define QOS_CONFIG_IPTABLES_OUTPUT_TARGET "output-target"
 
 #define QOS_CONFIG_IP6TABLES_PREROUTING_TARGET "prerouting6-target"
+#define QOS_CONFIG_IP6TABLES_INPUT_TARGET "input6-target"
 #define QOS_CONFIG_IP6TABLES_FORWARD_TARGET "forward6-target"
 #define QOS_CONFIG_IP6TABLES_POSTROUTING_TARGET "postrouting6-target"
 #define QOS_CONFIG_IP6TABLES_OUTPUT_TARGET "output6-target"
@@ -86,6 +93,12 @@ const char* qos_config_get_ip6tables_target(const char* param);
 static inline uint32_t qos_config_get_mark_mask(void) {
     return GETP_UINT32(qos_get_config(), "mark_mask");
 }
+
+static inline const char* qos_config_get_name(void) {
+    return GET_CHAR(qos_get_config(), "name");
+}
+
+amxc_string_t* qos_config_get_prefixed_parameter(const char* param);
 
 #ifdef __cplusplus
 }

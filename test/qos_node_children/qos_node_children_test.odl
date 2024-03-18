@@ -13,7 +13,7 @@ include "../../odl/tr181-qos_definition.odl";
         instance add (0,"queue-1") {
             parameter Enable = true;
             parameter Precedence = 0;
-            parameter Interface = "eth0";
+            parameter Interface = "Device.Logical.Interface.1";
             parameter Children = "QoS.Queue.queue-2,QoS.Queue.queue-3";
         }
 
