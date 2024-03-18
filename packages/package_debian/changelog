@@ -1,3 +1,9 @@
+tr181-qos (4.0.0) unstable; urgency=medium
+
+  * [QoS] Interface and direction are needed for correct classifications
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 18 Mar 2024 12:21:07 +0000
+
 tr181-qos (3.4.2) unstable; urgency=medium
 
   * Device based QoS is not always supported
