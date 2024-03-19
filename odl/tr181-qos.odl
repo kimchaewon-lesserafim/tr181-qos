@@ -57,9 +57,10 @@
         "scheduler" = "${default_trace_zone_level}"
     };
 
-    wan = "Device.IP.Interface.2.";
-
+    // default value(s) for Device.IP.Interface reference
+    ip_intf_wan = "Device.IP.Interface.2.";
 }
+#include "global_ip_interfaces.odl";
 
 
 import "mod-dmext.so" as tr181;
