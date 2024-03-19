@@ -1,3 +1,9 @@
+tr181-qos (4.0.1) unstable; urgency=medium
+
+  * Rework TR-181 interface stacks indexing number
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 19 Mar 2024 07:43:38 +0000
+
 tr181-qos (4.0.0) unstable; urgency=medium
 
   * [QoS] Interface and direction are needed for correct classifications
