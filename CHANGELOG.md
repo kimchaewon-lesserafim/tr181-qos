@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.0.2 - 2024-03-20(06:51:03 +0000)
+
+### Other
+
+- Add missing odl file for device based QoS
+
 ## Release v4.0.1 - 2024-03-19(07:43:38 +0000)
 
 ### Other
