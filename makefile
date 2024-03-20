@@ -35,6 +35,9 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos_definition.odl $(DEST)/etc/amx/tr181-qos/tr181-qos_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-scheduler.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-scheduler.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-node.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-node.odl
+ifeq ($(CONFIG_SAH_AMX_TR181_QOS_DEVICE_BASED_CLASSIFICATION),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)-classification-device.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)-classification-device.odl
+endif
 	$(INSTALL) -d -m 0755 $(D)//etc/amx/tr181-qos/defaults.d
 	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(DEST)$(ACLDIR)/admin/$(COMPONENT).json
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/object/tr181-qos.so $(DEST)/usr/lib/amx/tr181-qos/tr181-qos.so
@@ -51,6 +54,9 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos_definition.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-scheduler.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-scheduler.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-node.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-node.odl
+ifeq ($(CONFIG_SAH_AMX_TR181_QOS_DEVICE_BASED_CLASSIFICATION),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)-classification-device.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)-classification-device.odl
+endif
 	$(INSTALL) -d -m 0755 $(D)//etc/amx/tr181-qos/defaults.d
 	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(PKGDIR)$(ACLDIR)/admin/$(COMPONENT).json
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/object/tr181-qos.so $(PKGDIR)/usr/lib/amx/tr181-qos/tr181-qos.so
