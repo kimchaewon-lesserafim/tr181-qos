@@ -33,6 +33,7 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-queuestats.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-queuestats.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-shaper.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-shaper.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos_definition.odl $(DEST)/etc/amx/tr181-qos/tr181-qos_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(DEST)/etc/amx/tr181-device/extensions/01_device-qos_mapping.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-scheduler.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-scheduler.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-node.odl $(DEST)/etc/amx/tr181-qos/tr181-qos-node.odl
 ifeq ($(CONFIG_SAH_AMX_TR181_QOS_DEVICE_BASED_CLASSIFICATION),y)
@@ -52,6 +53,7 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-queuestats.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-queuestats.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-shaper.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-shaper.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos_definition.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(PKGDIR)/etc/amx/tr181-device/extensions/01_device-qos_mapping.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-scheduler.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-scheduler.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos-node.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos-node.odl
 ifeq ($(CONFIG_SAH_AMX_TR181_QOS_DEVICE_BASED_CLASSIFICATION),y)
