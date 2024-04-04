@@ -86,6 +86,7 @@ extern "C"
 #define QOS_TR181_DEVICE_QOS_CLASSIFICATION_INSTANCE "QoS.Classification."
 #define QOS_TR181_DEVICE_QOS_CLASSIFICATION_OBJECT_NAME "Classification"
 #define MAX_ALIAS_LEN 64
+#define MAX_IP_LEN 39
 
 
 // Struct to track interace queries and interface rules that may need to be updated when interfaces
@@ -264,6 +265,7 @@ int qos_classification_deinit(qos_classification_t* const classification);
 
 bool fw_rule_callback(const fw_rule_t* const rule, const fw_rule_flag_t flag, const char* chain, const char* table, int index);
 
+int qos_classification_reset_folders(const qos_classification_t* const classification);
 int qos_classification_activate(const qos_classification_t* const classification);
 int qos_classification_deactivate(const qos_classification_t* const classification);
 

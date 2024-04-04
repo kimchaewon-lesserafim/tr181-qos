@@ -648,10 +648,14 @@ void qos_classification_input_interface_netdevname_changed(UNUSED const char* si
     folder = qos_classification_get_folder(classification);
     when_null(folder, exit);
 
-    // Delete rule if it was previously created for a different interface name
+    // Recreate classification if it was previously created for a different interface name
+    // since we cannot delete specific rules from the folder.
+    // Interface names barely ever change so reactivating the folder should have a minimal impact.
     rule = qos_classification_input_interface_get_rule(classification);
     if(rule != NULL) {
-        fw_folder_delete_rule(folder, rule);
+        qos_classification_deactivate(classification);
+        qos_classification_activate(classification);
+        goto exit;
     }
 
     rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_IN_INTERFACE);
@@ -751,10 +755,14 @@ void qos_classification_output_interface_netdevname_changed(UNUSED const char* s
     folder = qos_classification_get_folder(classification);
     when_null(folder, exit);
 
-    // Delete rule if it was previously created for a different interface name
+    // Recreate classification if it was previously created for a different interface name
+    // since we cannot delete specific rules from the folder.
+    // Interface names barely ever change so reactivating the folder should have a minimal impact.
     rule = qos_classification_output_interface_get_rule(classification);
     if(rule != NULL) {
-        fw_folder_delete_rule(folder, rule);
+        qos_classification_deactivate(classification);
+        qos_classification_activate(classification);
+        goto exit;
     }
 
     rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_OUT_INTERFACE);
@@ -1093,6 +1101,22 @@ exit:
     return retval;
 }
 
+int qos_classification_reset_folders(const qos_classification_t* const classification) {
+    int retval = -1;
+
+    when_null(classification, exit);
+
+    fw_folder_set_enabled(classification->folder4, 0);
+    fw_folder_set_enabled(classification->folder6, 0);
+    fw_folder_delete_rules(classification->folder4);
+    fw_folder_delete_rules(classification->folder6);
+    fw_commit(fw_rule_callback);
+    retval = fw_apply();
+
+exit:
+    return retval;
+}
+
 int qos_classification_deactivate(const qos_classification_t* const classification) {
     int retval = -1;
 
@@ -1105,12 +1129,7 @@ int qos_classification_deactivate(const qos_classification_t* const classificati
         goto out;
     }
 
-    fw_folder_set_enabled(classification->folder4, 0);
-    fw_folder_set_enabled(classification->folder6, 0);
-    fw_folder_delete_rules(classification->folder4);
-    fw_folder_delete_rules(classification->folder6);
-    fw_commit(fw_rule_callback);
-    retval = fw_apply();
+    retval = qos_classification_reset_folders(classification);
 
     when_null(classification->class_intf, out);
     netmodel_closeQuery(classification->class_intf->query_input_interface);
@@ -1280,6 +1299,7 @@ int qos_classification_activate_failed(const qos_classification_t* const classif
     when_null(folder, exit);
 
     fw_folder_delete_rules(folder);
+    fw_folder_set_enabled(folder, 0);
     retval = qos_classification_dm_set_status(classification, QOS_STATUS_ERROR_MISCONFIGURED);
     SAH_TRACEZ_ERROR(ME, "Activating classification %s failed", qos_classification_dm_get_alias(classification));
 
