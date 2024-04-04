@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.1.0 - 2024-04-04(07:48:53 +0000)
+
+### Fixes
+
+- [QOS]classification instance with vendorClassId is not always applied
+
 ## Release v4.0.3 - 2024-03-23(13:22:22 +0000)
 
 ### New
