@@ -30,7 +30,10 @@ The mark is applied to the network packet's internal kernel socket buffer
 There are two methods to classify packets:
 
 - IP based. A packet is classified based on the information found in the layer 2 and 3 header.
-- Device based. Currently not supported.
+- Device based. The device is identified based on DHCP options and packets to or from the
+  device are classified based on the IP addresses of the device.
+
+@section example_classification_ip IP Based Classifications
 
 In the first example, the criteria to match packets are:
 - The `Procotol` must be ICMP (1).
@@ -70,6 +73,37 @@ egress parameter, which is why we defined an OutputInterface ourselves. It is
 again vendor prefixed because it not a standard parameter.
 
 @include examples/example_qos_classification.odl
+
+@section example_classification_device Device Based Classifications
+
+Besides IP based classification, it is also possible to create Classifications
+based on device identifiers. The currently supported device identifiers are
+UserClassID and VendorClassID, which are both identifiers that are obtained via
+the DHCP Discover message when a device tries to obtain an IP address.
+
+@warning
+It is not allowed to configure a Classification instance with both a `SourceIP`
+and `SourceXXXID` as this can give conflicts. The same rules apply for the
+equivalent `Dest` parameters.
+
+In the first example, the criteria to match packets are:
+- Packets are coming from devices with UserClassID set to "Voice"
+- The DHCP version must be DHCPv4.
+
+The DSCPMark for a matched packet is altered to 56.
+
+In the second example, the criteria to match packets are:
+- Packets are going to devices where the VendorClassID ends with STB
+- The DHCP version must be DHCPv4.
+
+The DSCPMark for a matched packet is altered to 48.
+
+@include examples/example_qos_classification_device.odl
+
+Note that when device based classifications are used, the IP addresses of the
+matching devices are used to create the necessary firewall rules. In other words
+you won't see the device identifiers in the firewall rules, but you will see
+the IP addresses that correspond to the devices.
 
 @section example_queue Queues
 

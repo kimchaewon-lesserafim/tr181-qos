@@ -34,6 +34,12 @@ endif
 
 LDFLAGS += -shared -fPIC $(STAGING_LIBDIR) \
            -lamxc -lamxp -lamxd -lamxo -lamxm -lsahtrace -lfwrules -lfwinterface -lqosmodule -lqosnode -lqoscommon -lnetmodel
+ifeq ($(CONFIG_SAH_AMX_TR181_QOS_DEVICE_BASED_CLASSIFICATION),y)
+    CFLAGS += -DDEVICE_BASED_QOS
+    LDFLAGS += -lamxb -lgmap-client
+else
+    SOURCES := $(filter-out ./qos-classification-device.c, $(SOURCES))
+endif
 
 OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.c=.o)))
 

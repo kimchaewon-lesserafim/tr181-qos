@@ -271,6 +271,11 @@ These libraries and additional packages can be installed in the container:
 
 The `iproute2` is installed for later purposes and provides the `ip` command.
 
+When tr181-qos is used, it is possible to compile it with support for
+device based classification. This requires the installation of `libgmap-client`,
+which is also available as a debian package:
+
+    sudo apt-get install libgmap-client
 
 ### Build tr181-qos
 
@@ -294,12 +299,10 @@ The `iproute2` is installed for later purposes and provides the `ip` command.
 
         cd ~/amx/qos/applications/tr181-qos
         make
-<!-- BEGIN-INTERNAL -->
     Alternatively, you can compile it with support for device based
     classification by using an extra configuration variable
 
-      CONFIG_SAH_AMX_TR181_QOS_DEVICE_BASED_CLASSIFICATION=y make
-<!-- BEGIN-INTERNAL -->
+        CONFIG_SAH_AMX_TR181_QOS_DEVICE_BASED_CLASSIFICATION=y make
 
 ## Installing
 

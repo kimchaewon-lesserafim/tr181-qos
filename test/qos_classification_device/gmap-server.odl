@@ -1,0 +1,48 @@
+%define {
+    object Devices {
+        object Device[] {
+            %unique %key string Alias;
+            object IPv4Address[] {
+                string Address;
+            }
+            object IPv6Address[] {
+                string Address;
+            }
+        }
+    }
+}
+
+%populate {
+    object Devices.Device {
+        instance add(1, "single-ip") {
+            object IPv4Address {
+                instance add(0, "") {
+                    parameter Address = "192.168.1.10";
+                }
+            }
+            object IPv6Address {
+                instance add(0, "") {
+                    parameter Address = "fd9d:c996:ca46:fb02:f197:ef67:d110:bcd3";
+                }
+            }
+        }
+        instance add(2, "multi-ip") {
+            object IPv4Address {
+                instance add(0, "") {
+                    parameter Address = "192.168.1.10";
+                }
+                instance add(0, "") {
+                    parameter Address = "192.168.1.11";
+                }
+            }
+            object IPv6Address {
+                instance add(0, "") {
+                    parameter Address = "fd9d:c996:ca46:fb02:f197:ef67:d110:bcd3";
+                }
+                instance add(0, "") {
+                    parameter Address = "6086:a0e1:05bc:3dbf:31c7:701f:2108:ed35";
+                }
+            }
+        }
+    }
+}

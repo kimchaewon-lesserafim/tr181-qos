@@ -88,6 +88,7 @@ extern "C"
 #define MAX_ALIAS_LEN 64
 #define MAX_IP_LEN 39
 
+typedef struct _qos_classification_device qos_classification_device_t;
 
 // Struct to track interace queries and interface rules that may need to be updated when interfaces
 // are updated
@@ -105,6 +106,7 @@ typedef struct _qos_classification {
     fw_folder_t* folder6;
     bool ip_based;            /**< Default true; set to false if device based classification */
     qos_classification_interface_t* class_intf;
+    qos_classification_device_t* class_device;
 } qos_classification_t;
 //! [architecture classification struct]
 

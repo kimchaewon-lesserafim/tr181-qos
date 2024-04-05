@@ -1,0 +1,29 @@
+%populate {
+    object QoS {
+        object Classification {
+            instance add (0, "class-source-user-class-id") {
+                parameter Enable = true;
+
+                //Criteria
+                parameter DHCPType = "DHCPv4";
+                parameter SourceUserClassID = "Voice";
+
+                //Result
+                parameter DSCPMark = 56;
+            }
+
+            instance add (0, "class-suffix-vendor-class-id") {
+                parameter Enable = true;
+
+                //Criteria
+                parameter DHCPType = "DHCPv4";
+                parameter DestVendorClassID = "STB";
+                parameter DestVendorClassIDMode = "Suffix";
+
+                //Result
+                parameter DSCPMark = 48;
+            }
+        }
+    }
+}
+

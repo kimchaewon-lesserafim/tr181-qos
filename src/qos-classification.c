@@ -73,6 +73,10 @@
 #include "qos-config.h"
 #include "qos-firewall.h"
 
+#if defined(DEVICE_BASED_QOS)
+#include "qos-classification-device.h"
+#endif
+
 #include <debug/sahtrace.h>
 
 #define ME "class"
@@ -84,6 +88,9 @@ int qos_classification_delete(qos_classification_t** classification) {
     when_null(*classification, exit);
 
     //first deactivate the classification
+#if defined(DEVICE_BASED_QOS)
+    qos_classification_device_based_deactivate(*classification);
+#endif
     qos_classification_deactivate(*classification);
 
     //cleanup internals
@@ -573,6 +580,20 @@ exit:
     return retval;
 }
 
+#if defined(DEVICE_BASED_QOS)
+static int qos_classification_set_ip_based(const qos_classification_t* const classification, bool ip_based) {
+    int retval = -1;
+
+    when_null(classification, exit);
+
+    ((qos_classification_t* const) classification)->ip_based = ip_based;
+
+    retval = 0;
+
+exit:
+    return retval;
+}
+#endif
 
 static int qos_classification_activate_set_ip_rule(const qos_classification_t* const classification) {
     int retval = -1;
@@ -591,6 +612,12 @@ static int qos_classification_activate_set_ip_rule(const qos_classification_t* c
     if(!device_based_classification_src) {
         retval |= qos_classification_activate_set_source(classification);
     }
+#if defined(DEVICE_BASED_QOS)
+    if(device_based_classification_dst || device_based_classification_src) {
+        retval |= qos_classification_set_ip_based(classification, false);
+        retval |= qos_classification_device_based_activate(classification);
+    }
+#endif
 
 exit:
     return retval;

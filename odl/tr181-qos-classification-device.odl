@@ -1,0 +1,5 @@
+requires "Devices.";
+
+%define {
+    entry-point tr181-qos.qos_classification_device_entrypoint;
+}
