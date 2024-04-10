@@ -1,3 +1,9 @@
+tr181-qos (4.1.2) unstable; urgency=medium
+
+  * Make amxb timeouts configurable
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 10 Apr 2024 07:11:32 +0000
+
 tr181-qos (4.1.1) unstable; urgency=medium
 
   * [QoS] Make device based QoS available on open source
