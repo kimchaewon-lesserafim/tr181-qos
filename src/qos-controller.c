@@ -68,8 +68,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <netmodel/common_api.h>
-
 #include <debug/sahtrace.h>
 
 #include "tr181-qos.h"
@@ -88,13 +86,17 @@ inline qos_t* qos_controller_get_qos(void) {
     return qos_get_dm_object_priv_data(qos_controller_get_qos_object());
 }
 
+inline netmodel_query_t* qos_controller_get_query(netmodel_callback_t func, void* qos_type, const char* intf_name) {
+    return netmodel_openQuery_getFirstParameter(intf_name, "tr181-qos", "NetDevName", "netdev-bound && ( eth_intf || xpon )", "down", func, qos_type);
+}
+
 static inline void qos_controller_activate_shapers(void) {
 
     amxd_object_for_each(instance, it, qos_get_object(QOS_TR181_DEVICE_QOS_SHAPER_PATH)) {
         amxd_object_t* shaper_instance = amxc_container_of(it, amxd_object_t, it);
         qos_shaper_t* shaper = (qos_shaper_t*) shaper_instance->priv;
 
-        shaper->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(shaper_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound && eth_intf", "down", qos_shaper_interface_netdevname_changed, shaper);
+        shaper->query = qos_controller_get_query(qos_shaper_interface_netdevname_changed, shaper, qos_shaper_dm_get_interface(shaper));
     }
 }
 
@@ -104,7 +106,7 @@ static inline void qos_controller_activate_schedulers(void) {
         amxd_object_t* scheduler_instance = amxc_container_of(it, amxd_object_t, it);
         qos_scheduler_t* scheduler = (qos_scheduler_t*) scheduler_instance->priv;
 
-        scheduler->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(scheduler_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound && eth_intf", "down", qos_scheduler_interface_netdevname_changed, scheduler);
+        scheduler->query = qos_controller_get_query(qos_scheduler_interface_netdevname_changed, scheduler, qos_scheduler_dm_get_interface(scheduler));
     }
 }
 
@@ -114,7 +116,7 @@ static inline void qos_controller_activate_queues(void) {
         amxd_object_t* queue_instance = amxc_container_of(it, amxd_object_t, it);
         qos_queue_t* queue = (qos_queue_t*) queue_instance->priv;
 
-        queue->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(queue_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound && eth_intf", "down", qos_queue_interface_netdevname_changed, queue);
+        queue->query = qos_controller_get_query(qos_queue_interface_netdevname_changed, queue, qos_queue_dm_get_interface(queue));
     }
 }
 
@@ -180,7 +182,7 @@ int qos_controller_dm_queue_added(amxd_object_t* queue_instance) {
     retval = qos_queue_new(&queue, queue_instance);
     when_failed(retval, exit);
 
-    queue->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(queue_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound && eth_intf", "down", qos_queue_interface_netdevname_changed, queue);
+    queue->query = qos_controller_get_query(qos_queue_interface_netdevname_changed, queue, qos_queue_dm_get_interface(queue));
     retval = (queue->query != NULL) ? 0 : -1;
 
 exit:
@@ -242,7 +244,7 @@ int qos_controller_dm_shaper_added(amxd_object_t* shaper_instance) {
     retval = qos_shaper_new(&shaper, shaper_instance);
     when_failed(retval, exit);
 
-    shaper->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(shaper_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound && eth_intf", "down", qos_shaper_interface_netdevname_changed, shaper);
+    shaper->query = qos_controller_get_query(qos_shaper_interface_netdevname_changed, shaper, qos_shaper_dm_get_interface(shaper));
     retval = (shaper->query != NULL) ? 0 : -1;
 
 exit:
@@ -306,7 +308,7 @@ int qos_controller_dm_scheduler_added(amxd_object_t* scheduler_instance) {
     retval = qos_scheduler_new(&scheduler, scheduler_instance);
     when_failed(retval, exit);
 
-    scheduler->query = netmodel_openQuery_getFirstParameter(amxc_var_constcast(cstring_t, amxd_object_get_param_value(scheduler_instance, "Interface")), "tr181-qos", "NetDevName", "netdev-bound && eth_intf", "down", qos_scheduler_interface_netdevname_changed, scheduler);
+    scheduler->query = qos_controller_get_query(qos_scheduler_interface_netdevname_changed, scheduler, qos_scheduler_dm_get_interface(scheduler));
     retval = (scheduler->query != NULL) ? 0 : -1;
 
 exit:

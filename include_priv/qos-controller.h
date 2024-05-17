@@ -72,10 +72,13 @@ extern "C"
 #include "fwinterface/interface.h"
 #include "qos-firewall.h"
 
+#include <netmodel/common_api.h>
+
 #include <amxc/amxc.h>
 #include <amxp/amxp.h>
 #include <amxd/amxd_object.h>
 
+netmodel_query_t* qos_controller_get_query(netmodel_callback_t func, void* qos_type, const char* intf_name);
 amxd_object_t* qos_controller_get_qos_object(void);
 qos_t* qos_controller_get_qos(void);
 
