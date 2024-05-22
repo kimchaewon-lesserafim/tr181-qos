@@ -95,6 +95,8 @@ typedef struct _qos_classification_device qos_classification_device_t;
 typedef struct _qos_classification_interface {
     netmodel_query_t* query_input_interface;       /**< Netmodel query for input interface */
     netmodel_query_t* query_output_interface;      /**< Netmodel query for output interface */
+    char* netdev_input_interface;                  /**< NetDevName for input interface */
+    char* netdev_output_interface;                 /**< NetDevName for output interface */
     fw_rule_t* rule_input_interface;               /**< Firewall rule for input interface */
     fw_rule_t* rule_output_interface;              /**< Firewall rule for output interface */
 } qos_classification_interface_t;

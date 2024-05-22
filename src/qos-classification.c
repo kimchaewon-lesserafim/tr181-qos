@@ -81,6 +81,9 @@
 
 #define ME "class"
 
+static int qos_classification_set_query_input_interface(const qos_classification_t* const classification, netmodel_query_t* query);
+static int qos_classification_set_query_output_interface(const qos_classification_t* const classification, netmodel_query_t* query);
+
 int qos_classification_delete(qos_classification_t** classification) {
     int retval = -1;
 
@@ -101,6 +104,57 @@ int qos_classification_delete(qos_classification_t** classification) {
     retval = 0;
 
 exit:
+    return retval;
+}
+
+static int qos_classification_input_interface_init(qos_classification_t* const classification) {
+    int retval = -1;
+    const char* interface = NULL;
+    netmodel_query_t* query = NULL;
+
+    when_null(classification, exit);
+
+    retval = 0;
+
+    interface = qos_classification_dm_get_interface(classification);
+    when_str_empty(interface, exit);
+
+    query = netmodel_openQuery_getFirstParameter(interface, qos_config_get_name(), "NetDevName", "netdev-bound", "down",
+                                                 qos_classification_input_interface_netdevname_changed, (qos_classification_t*) classification);
+    when_null_status(query, exit, retval = -1);
+
+    retval = qos_classification_set_query_input_interface(classification, query);
+
+exit:
+    return retval;
+}
+
+static int qos_classification_output_interface_init(qos_classification_t* const classification) {
+    int retval = -1;
+    const char* interface = NULL;
+    netmodel_query_t* query = NULL;
+
+    when_null(classification, exit);
+
+    retval = 0;
+
+    interface = qos_classification_dm_get_output_interface(classification);
+    when_str_empty(interface, exit);
+
+    query = netmodel_openQuery_getFirstParameter(interface, qos_config_get_name(), "NetDevName", "netdev-bound", "down",
+                                                 qos_classification_output_interface_netdevname_changed, (qos_classification_t*) classification);
+    when_null_status(query, exit, retval = -1);
+
+    retval = qos_classification_set_query_output_interface(classification, query);
+
+exit:
+    return retval;
+}
+
+static int qos_classification_interface_init(qos_classification_t* const classification) {
+    int retval = 0;
+    retval |= qos_classification_input_interface_init(classification);
+    retval |= qos_classification_output_interface_init(classification);
     return retval;
 }
 
@@ -126,13 +180,15 @@ int qos_classification_init(qos_classification_t* const classification, amxd_obj
     when_null(classification_instance, exit);
 
     memset(classification, 0, sizeof(qos_classification_t));
-    when_failed(fw_folder_new(&classification->folder4), exit);
-    when_failed(fw_folder_new(&classification->folder6), exit);
-    when_failed(qos_classification_interface_new(&classification->class_intf), exit);
-
     classification_instance->priv = (void*) classification;
     classification->dm_object = classification_instance;
     classification->ip_based = true;
+
+    when_failed(fw_folder_new(&classification->folder4), exit);
+    when_failed(fw_folder_new(&classification->folder6), exit);
+    when_failed(qos_classification_interface_new(&classification->class_intf), exit);
+    when_failed(qos_classification_interface_init(classification), exit);
+
     retval = 0;
 
 exit:
@@ -147,6 +203,8 @@ static int qos_classification_interface_delete(qos_classification_interface_t** 
 
     netmodel_closeQuery((*class_intf)->query_input_interface);
     netmodel_closeQuery((*class_intf)->query_output_interface);
+    free((*class_intf)->netdev_input_interface);
+    free((*class_intf)->netdev_output_interface);
 
     free(*class_intf);
     *class_intf = NULL;
@@ -636,7 +694,34 @@ exit:
     return retval;
 }
 
-static fw_rule_t* qos_classification_input_interface_get_rule(qos_classification_t* const classification) {
+
+static const char* qos_classification_input_interface_get_netdev(const qos_classification_t* const classification) {
+    const char* netdev = NULL;
+
+    when_null(classification, exit);
+    when_null(classification->class_intf, exit);
+
+    netdev = ((qos_classification_t* const) classification)->class_intf->netdev_input_interface;
+
+exit:
+    return netdev;
+}
+
+static int qos_classification_input_interface_set_netdev(const qos_classification_t* const classification, const char* netdev) {
+    int retval = -1;
+
+    when_null(classification, exit);
+    when_null(classification->class_intf, exit);
+
+    free(((qos_classification_t* const) classification)->class_intf->netdev_input_interface);
+    ((qos_classification_t* const) classification)->class_intf->netdev_input_interface = netdev ? strdup(netdev) : NULL;
+    retval = 0;
+
+exit:
+    return retval;
+}
+
+static fw_rule_t* qos_classification_input_interface_get_rule(const qos_classification_t* const classification) {
     fw_rule_t* rule = NULL;
 
     when_null(classification, exit);
@@ -648,12 +733,11 @@ exit:
     return rule;
 }
 
-static int qos_classification_input_interface_set_rule(qos_classification_t* const classification, fw_rule_t* rule) {
+static int qos_classification_input_interface_set_rule(const qos_classification_t* const classification, fw_rule_t* rule) {
     int retval = -1;
 
     when_null(classification, exit);
     when_null(classification->class_intf, exit);
-    when_null(rule, exit);
 
     classification->class_intf->rule_input_interface = rule;
     retval = 0;
@@ -670,7 +754,9 @@ void qos_classification_input_interface_netdevname_changed(UNUSED const char* si
     const char* intf = amxc_var_constcast(cstring_t, data);
 
     when_null(classification, exit);
-    when_str_empty(intf, exit);
+
+    retval = qos_classification_input_interface_set_netdev(classification, intf);
+    when_failed(retval, exit);
 
     folder = qos_classification_get_folder(classification);
     when_null(folder, exit);
@@ -680,7 +766,7 @@ void qos_classification_input_interface_netdevname_changed(UNUSED const char* si
     // Interface names barely ever change so reactivating the folder should have a minimal impact.
     rule = qos_classification_input_interface_get_rule(classification);
     if(rule != NULL) {
-        qos_classification_deactivate(classification);
+        qos_classification_reset_folders(classification);
         qos_classification_activate(classification);
         goto exit;
     }
@@ -695,7 +781,10 @@ void qos_classification_input_interface_netdevname_changed(UNUSED const char* si
         rule = NULL;
     }
 
-    qos_classification_input_interface_set_rule(classification, rule);
+    retval = qos_classification_input_interface_set_rule(classification, rule);
+    if(retval != 0) {
+        qos_classification_activate_failed(classification);
+    }
 
 exit:
     return;
@@ -704,9 +793,8 @@ exit:
 static int qos_classification_activate_feature_input_interface(const qos_classification_t* const classification,
                                                                fw_folder_t* folder) {
     int retval = -1;
+    fw_rule_t* rule = NULL;
     const char* interface = NULL;
-    amxc_var_t* intf_name = NULL;
-    netmodel_query_t* query = NULL;
 
     when_null(classification, exit);
     when_null(folder, exit);
@@ -716,17 +804,24 @@ static int qos_classification_activate_feature_input_interface(const qos_classif
     interface = qos_classification_dm_get_interface(classification);
     when_str_empty(interface, exit);
 
-    // Set feature if Interface is not empty
+    // Set feature if Interface parameter is not empty
     retval |= fw_folder_set_feature(folder, FW_FEATURE_IN_INTERFACE);
 
-    query = netmodel_openQuery_getFirstParameter(interface, qos_config_get_name(), "NetDevName", "netdev-bound", "down",
-                                                 qos_classification_input_interface_netdevname_changed, (qos_classification_t*) classification);
-    when_null_status(query, exit, retval = -1);
+    interface = qos_classification_input_interface_get_netdev(classification);
+    when_str_empty(interface, exit);
 
-    qos_classification_set_query_input_interface(classification, query);
+    // Set rule in interface if netdev interface is not empty
+    rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_IN_INTERFACE);
+    retval |= fw_rule_set_in_interface(rule, interface);
+    retval |= fw_folder_push_rule(folder, rule);
+    when_failed(retval, exit);
+
+    retval = qos_classification_input_interface_set_rule(classification, rule);
+    if(retval != 0) {
+        qos_classification_activate_failed(classification);
+    }
 
 exit:
-    amxc_var_delete(&intf_name);
     return retval;
 }
 
@@ -743,7 +838,33 @@ exit:
     return retval;
 }
 
-static fw_rule_t* qos_classification_output_interface_get_rule(qos_classification_t* const classification) {
+static const char* qos_classification_output_interface_get_netdev(const qos_classification_t* const classification) {
+    const char* netdev = NULL;
+
+    when_null(classification, exit);
+    when_null(classification->class_intf, exit);
+
+    netdev = ((qos_classification_t* const) classification)->class_intf->netdev_output_interface;
+
+exit:
+    return netdev;
+}
+
+static int qos_classification_output_interface_set_netdev(const qos_classification_t* const classification, const char* netdev) {
+    int retval = -1;
+
+    when_null(classification, exit);
+    when_null(classification->class_intf, exit);
+
+    free(((qos_classification_t* const) classification)->class_intf->netdev_output_interface);
+    ((qos_classification_t* const) classification)->class_intf->netdev_output_interface = netdev ? strdup(netdev) : NULL;
+    retval = 0;
+
+exit:
+    return retval;
+}
+
+static fw_rule_t* qos_classification_output_interface_get_rule(const qos_classification_t* const classification) {
     fw_rule_t* rule = NULL;
 
     when_null(classification, exit);
@@ -755,12 +876,11 @@ exit:
     return rule;
 }
 
-static int qos_classification_output_interface_set_rule(qos_classification_t* const classification, fw_rule_t* rule) {
+static int qos_classification_output_interface_set_rule(const qos_classification_t* const classification, fw_rule_t* rule) {
     int retval = -1;
 
     when_null(classification, exit);
     when_null(classification->class_intf, exit);
-    when_null(rule, exit);
 
     classification->class_intf->rule_output_interface = rule;
     retval = 0;
@@ -777,7 +897,9 @@ void qos_classification_output_interface_netdevname_changed(UNUSED const char* s
     const char* intf = amxc_var_constcast(cstring_t, data);
 
     when_null(classification, exit);
-    when_str_empty(intf, exit);
+
+    retval = qos_classification_output_interface_set_netdev(classification, intf);
+    when_failed(retval, exit);
 
     folder = qos_classification_get_folder(classification);
     when_null(folder, exit);
@@ -787,7 +909,7 @@ void qos_classification_output_interface_netdevname_changed(UNUSED const char* s
     // Interface names barely ever change so reactivating the folder should have a minimal impact.
     rule = qos_classification_output_interface_get_rule(classification);
     if(rule != NULL) {
-        qos_classification_deactivate(classification);
+        qos_classification_reset_folders(classification);
         qos_classification_activate(classification);
         goto exit;
     }
@@ -802,7 +924,10 @@ void qos_classification_output_interface_netdevname_changed(UNUSED const char* s
         rule = NULL;
     }
 
-    qos_classification_output_interface_set_rule(classification, rule);
+    retval = qos_classification_output_interface_set_rule(classification, rule);
+    if(retval != 0) {
+        qos_classification_activate_failed(classification);
+    }
 
 exit:
     return;
@@ -812,8 +937,7 @@ static int qos_classification_activate_feature_output_interface(const qos_classi
                                                                 fw_folder_t* folder) {
     int retval = -1;
     const char* interface = NULL;
-    amxc_var_t* intf_name = NULL;
-    netmodel_query_t* query = NULL;
+    fw_rule_t* rule = NULL;
 
     when_null(classification, exit);
     when_null(folder, exit);
@@ -823,17 +947,21 @@ static int qos_classification_activate_feature_output_interface(const qos_classi
     interface = qos_classification_dm_get_output_interface(classification);
     when_str_empty(interface, exit);
 
-    // Set feature if OutputInterface is not empty
+    // Set feature if OutputInterface parameter is not empty
     retval |= fw_folder_set_feature(folder, FW_FEATURE_OUT_INTERFACE);
 
-    query = netmodel_openQuery_getFirstParameter(interface, qos_config_get_name(), "NetDevName", "netdev-bound", "down",
-                                                 qos_classification_output_interface_netdevname_changed, (qos_classification_t*) classification);
-    when_null_status(query, exit, retval = -1);
+    interface = qos_classification_output_interface_get_netdev(classification);
+    when_str_empty(interface, exit);
 
-    qos_classification_set_query_output_interface(classification, query);
+    // Set rule out interface if netdev interface is not empty
+    rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_OUT_INTERFACE);
+    retval |= fw_rule_set_out_interface(rule, interface);
+    retval |= fw_folder_push_rule(folder, rule);
+    when_failed(retval, exit);
+
+    qos_classification_output_interface_set_rule(classification, rule);
 
 exit:
-    free(intf_name);
     return retval;
 }
 
@@ -1083,19 +1211,14 @@ exit:
     return retval;
 }
 
-int qos_classification_activate(const qos_classification_t* const classification) {
+static int qos_classification_activate_folders(const qos_classification_t* const classification) {
     int retval = -1;
     fw_folder_t* folder = NULL;
 
-    when_null(classification, exit);
+    when_null(classification, out);
 
     folder = qos_classification_get_folder(classification);
-    when_null(folder, exit);
-
-    if(!qos_classification_dm_get_enable(classification)) {
-        qos_classification_dm_set_status(classification, QOS_STATUS_DISABLED);
-        return 0;
-    }
+    when_null(folder, out);
 
     SAH_TRACEZ_INFO(ME, "Activating classfication %s", qos_classification_dm_get_alias(classification));
 
@@ -1116,6 +1239,20 @@ int qos_classification_activate(const qos_classification_t* const classification
     retval = fw_apply();
 
 out:
+    return retval;
+}
+
+int qos_classification_activate(const qos_classification_t* const classification) {
+    int retval = -1;
+
+    when_null(classification, exit);
+
+    if(!qos_classification_dm_get_enable(classification)) {
+        qos_classification_dm_set_status(classification, QOS_STATUS_DISABLED);
+        return 0;
+    }
+
+    retval = qos_classification_activate_folders(classification);
 
     if(retval) {
         qos_classification_activate_failed(classification);
@@ -1133,12 +1270,16 @@ int qos_classification_reset_folders(const qos_classification_t* const classific
 
     when_null(classification, exit);
 
+    retval = 0;
     fw_folder_set_enabled(classification->folder4, 0);
     fw_folder_set_enabled(classification->folder6, 0);
     fw_folder_delete_rules(classification->folder4);
     fw_folder_delete_rules(classification->folder6);
     fw_commit(fw_rule_callback);
-    retval = fw_apply();
+    retval |= fw_apply();
+
+    retval |= qos_classification_input_interface_set_rule(classification, NULL);
+    retval |= qos_classification_output_interface_set_rule(classification, NULL);
 
 exit:
     return retval;
@@ -1157,12 +1298,6 @@ int qos_classification_deactivate(const qos_classification_t* const classificati
     }
 
     retval = qos_classification_reset_folders(classification);
-
-    when_null(classification->class_intf, out);
-    netmodel_closeQuery(classification->class_intf->query_input_interface);
-    qos_classification_set_query_input_interface(classification, NULL);
-    netmodel_closeQuery(classification->class_intf->query_output_interface);
-    qos_classification_set_query_output_interface(classification, NULL);
 
 out:
     if(retval) {
@@ -1237,7 +1372,7 @@ qos_status_t qos_classification_dm_get_status(const qos_classification_t* const 
 
     when_null(classification, exit);
     object = qos_classification_get_dm_object(classification);
-    when_null(classification, exit);
+    when_null(object, exit);
 
     str_status = amxd_object_get_value(cstring_t, object, param, NULL);
     when_str_empty(str_status, exit);

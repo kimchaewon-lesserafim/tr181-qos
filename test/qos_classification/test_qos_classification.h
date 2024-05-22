@@ -90,6 +90,7 @@ void test_qos_classification_dm_get_interface(void** state);
 void test_dm_qos_classification_activate_feature_mark_traffic_classes(void** state);
 void test_dm_qos_classification_cannot_mix_ip_and_device_classification(void** state);
 void test_dm_qos_classification_with_in_out_interfaces(void** state);
+void test_dm_qos_classification_interfaces_can_change(void** state);
 void test_dm_qos_classification_with_different_directions(void** state);
 void test_dm_qos_classification_order_bug(void** state);
 
