@@ -1,3 +1,9 @@
+tr181-qos (4.1.4) unstable; urgency=medium
+
+  * - QoS crash
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 22 May 2024 20:44:18 +0000
+
 tr181-qos (4.1.3) unstable; urgency=medium
 
   * [QoS] Update licenses for device based QoS
