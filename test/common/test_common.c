@@ -127,3 +127,23 @@ int test_qos_common_teardown(void** state) {
 
     return 0;
 }
+
+int test_variant_equal_check(const LargestIntegralType value, const LargestIntegralType check_value_data) {
+    amxc_var_t* actual_variant = (amxc_var_t*) value;
+    amxc_var_t* expected_variant = (amxc_var_t*) check_value_data;
+    int result = 0;
+
+    printf("%s\nExpected variant:\n", __func__);
+    fflush(stdout);
+    amxc_var_dump(expected_variant, STDOUT_FILENO);
+    printf("Actual variant:\n");
+    fflush(stdout);
+    amxc_var_dump(actual_variant, STDOUT_FILENO);
+
+    assert_int_equal(amxc_var_compare(expected_variant, actual_variant, &result), 0);
+    assert_int_equal(result, 0);
+    printf("\n");
+
+    amxc_var_delete(&expected_variant);
+    return 1;
+}

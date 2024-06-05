@@ -377,6 +377,38 @@ exit:
     return retval;
 }
 
+static void qos_classification_device_trigger_signal(const qos_classification_t* classification,
+                                                     const char* alias,
+                                                     const amxc_var_t* const device_params,
+                                                     gmap_query_action_t action) {
+    int32_t pmark = 0;
+    const char* phys_addr = NULL;
+    amxc_var_t data;
+
+    amxc_var_init(&data);
+
+    when_null(classification, exit);
+    when_str_empty(alias, exit);
+
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &data, "action", action);
+    amxc_var_add_key(cstring_t, &data, "alias", alias);
+
+    phys_addr = GET_CHAR(device_params, "PhysAddress");
+    if(phys_addr != NULL) {
+        amxc_var_add_key(cstring_t, &data, "PhysAddress", phys_addr);
+    }
+
+    pmark = qos_classification_dm_get_ethernet_priority_mark(classification);
+    amxc_var_add_key(int32_t, &data, "EthernetPriorityMark", pmark);
+
+    amxp_sigmngr_trigger_signal(NULL, SIG_DEVICE_UPDATED, &data);
+
+exit:
+    amxc_var_clean(&data);
+    return;
+}
+
 static int qos_classification_device_activate_source_all_ips(const qos_classification_t* classification, amxc_var_t* device) {
     int retval = 0;
 
@@ -502,6 +534,7 @@ static void qos_classification_device_cb_src(gmap_query_t* query, const char* al
     }
 
     when_failed(retval, exit);
+    qos_classification_device_trigger_signal(classification, alias, device_params, action);
 
     fw_folder_set_enabled(qos_classification_get_folder(classification), true);
     fw_commit(fw_rule_callback);
@@ -575,6 +608,7 @@ static void qos_classification_device_cb_dst(gmap_query_t* query, const char* al
     }
 
     when_failed(retval, exit);
+    qos_classification_device_trigger_signal(classification, alias, device_params, action);
 
     fw_folder_set_enabled(qos_classification_get_folder(classification), true);
     fw_commit(fw_rule_callback);
@@ -729,17 +763,21 @@ exit:
     return retval;
 }
 
-static void qos_classification_device_delete(qos_classification_device_t** class_device) {
+static void qos_classification_device_delete(const qos_classification_t* const classification) {
+    qos_classification_device_t* class_device = NULL;
+
+    when_null(classification, exit);
+
+    class_device = classification->class_device;
     when_null(class_device, exit);
-    when_null(*class_device, exit);
 
-    gmap_query_close((*class_device)->query_src);
-    gmap_query_close((*class_device)->query_dst);
+    gmap_query_close(class_device->query_src);
+    gmap_query_close(class_device->query_dst);
 
-    amxc_var_clean(&(*class_device)->device_rules_src);
-    amxc_var_clean(&(*class_device)->device_rules_dst);
-    free(*class_device);
-    *class_device = NULL;
+    amxc_var_clean(&class_device->device_rules_src);
+    amxc_var_clean(&class_device->device_rules_dst);
+    free(class_device);
+    ((qos_classification_t*) classification)->class_device = NULL;
 
 exit:
     return;
@@ -761,9 +799,22 @@ exit:
     return retval;
 }
 
-void qos_classification_device_based_deactivate(qos_classification_t* classification) {
+void qos_classification_device_based_deactivate(const qos_classification_t* const classification) {
     qos_classification_device_t* class_device = qos_classification_device_get_class_device(classification);
-    qos_classification_device_delete(&class_device);
+
+    when_null(class_device, exit);
+
+    // Clean up data for mod-qos-vlan0-tag
+    amxc_var_for_each(device, &class_device->device_rules_src) {
+        qos_classification_device_trigger_signal(classification, amxc_var_key(device), NULL, gmap_query_expression_stop_matching);
+    }
+    amxc_var_for_each(device, &class_device->device_rules_dst) {
+        qos_classification_device_trigger_signal(classification, amxc_var_key(device), NULL, gmap_query_expression_stop_matching);
+    }
+    qos_classification_device_delete(classification);
+
+exit:
+    return;
 }
 
 int _qos_classification_device_entrypoint(int reason,

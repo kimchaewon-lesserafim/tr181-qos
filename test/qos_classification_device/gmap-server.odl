@@ -2,6 +2,7 @@
     object Devices {
         object Device[] {
             %unique %key string Alias;
+            string PhysAddress;
             object IPv4Address[] {
                 string Address;
             }
@@ -15,6 +16,7 @@
 %populate {
     object Devices.Device {
         instance add(1, "single-ip") {
+            parameter PhysAddress = "00:11:22:33:44:55";
             object IPv4Address {
                 instance add(0, "") {
                     parameter Address = "192.168.1.10";

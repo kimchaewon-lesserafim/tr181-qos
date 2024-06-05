@@ -79,11 +79,13 @@ extern "C"
 
 #include "qos-classification.h"
 
+#define SIG_DEVICE_UPDATED "classification-device-action"
+
 struct _qos_classification_device {
     gmap_query_t* query_src;
     gmap_query_t* query_dst;
-    amxc_var_t device_rules_src;
-    amxc_var_t device_rules_dst;
+    amxc_var_t device_rules_src;    // Variant of type htable, key is device alias, value is list of device IPs
+    amxc_var_t device_rules_dst;    // Variant of type htable, key is device alias, value is list of device IPs
 };
 
 static inline amxc_var_t* qos_classification_device_get_device_rules_src(qos_classification_device_t* const class_device) {
@@ -102,7 +104,7 @@ int _qos_classification_device_entrypoint(int reason,
 
 int qos_classification_device_based_activate(const qos_classification_t* const classification);
 
-void qos_classification_device_based_deactivate(qos_classification_t* classification);
+void qos_classification_device_based_deactivate(const qos_classification_t* const classification);
 
 #ifdef __cplusplus
 }

@@ -91,9 +91,6 @@ int qos_classification_delete(qos_classification_t** classification) {
     when_null(*classification, exit);
 
     //first deactivate the classification
-#if defined(DEVICE_BASED_QOS)
-    qos_classification_device_based_deactivate(*classification);
-#endif
     qos_classification_deactivate(*classification);
 
     //cleanup internals
@@ -1291,6 +1288,10 @@ int qos_classification_deactivate(const qos_classification_t* const classificati
     when_null(classification, exit);
 
     SAH_TRACEZ_INFO(ME, "Deactivating classfication %s", qos_classification_dm_get_alias(classification));
+
+#if defined(DEVICE_BASED_QOS)
+    qos_classification_device_based_deactivate(classification);
+#endif
 
     if(qos_classification_dm_get_status(classification) != QOS_STATUS_ENABLED) {
         retval = 0;

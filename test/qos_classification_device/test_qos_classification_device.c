@@ -806,3 +806,53 @@ void test_classification_gmap_query_error_src(UNUSED void** state) {
 void test_classification_gmap_query_error_dst(UNUSED void** state) {
     test_classification_gmap_query_error("DestVendorClassID", false);
 }
+
+static void test_classification_device_action_signal_cb(UNUSED const char* const sig_name,
+                                                        const amxc_var_t* const data,
+                                                        UNUSED void* const priv) {
+    check_expected(data);
+}
+
+static void test_classification_device_action_signal_set_expected_variant(const char* gmap_alias, uint32_t gmap_action) {
+    amxc_var_t* expected_variant = NULL;
+
+    amxc_var_new(&expected_variant);
+    amxc_var_set_type(expected_variant, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, expected_variant, "action", gmap_action);
+    amxc_var_add_key(cstring_t, expected_variant, "alias", gmap_alias);
+    amxc_var_add_key(int32_t, expected_variant, "EthernetPriorityMark", -1);
+
+    // PhysAddress is not provided when the device stops matching
+    if(gmap_action == gmap_query_expression_start_matching) {
+        amxd_object_t* object = amxd_dm_findf(amxut_bus_dm(), "Devices.Device.%s.", gmap_alias);
+        char* phys_addr = amxd_object_get_value(cstring_t, object, "PhysAddress", NULL);
+        amxc_var_add_key(cstring_t, expected_variant, "PhysAddress", phys_addr);
+        free(phys_addr);
+    }
+
+    expect_check(test_classification_device_action_signal_cb, data, test_variant_equal_check, expected_variant);
+}
+
+// Test to make sure signal SIG_DEVICE_UPDATED is triggered with the right data for the expected device
+void test_classification_triggers_device_action_signal(UNUSED void** state) {
+    uint32_t index = 0;
+    amxp_signal_t* sig = NULL;
+    const char* gmap_alias = "single-ip";
+
+    amxp_sigmngr_add_signal(NULL, SIG_DEVICE_UPDATED);
+    amxp_slot_connect(NULL, SIG_DEVICE_UPDATED, NULL, test_classification_device_action_signal_cb, NULL);
+
+    // Signal is triggered when classification instance is added and gmap query callback is called
+    test_classification_device_action_signal_set_expected_variant(gmap_alias, gmap_query_expression_start_matching);
+    expect_string(__wrap_gmap_query_open_ext, expression, "(.VendorClassID == 'test')");
+    index = classification_instance_add("SourceVendorClassID", NULL, false, 4);
+    device_based_classification_common_start(index, true, gmap_alias);
+
+    // Signal is also triggered when classfication instance is removed
+    test_classification_device_action_signal_set_expected_variant(gmap_alias, gmap_query_expression_stop_matching);
+    classification_instance_delete(index);
+
+    sig = amxp_sigmngr_find_signal(NULL, SIG_DEVICE_UPDATED);
+    amxp_sigmngr_remove_signal(NULL, SIG_DEVICE_UPDATED);
+    amxp_signal_delete(&sig);
+}

@@ -90,6 +90,7 @@ amxc_var_t* gmap_mock_device_params(const char* alias) {
     amxc_var_t* retval = NULL;
     amxc_var_t* ip_addr = NULL;
     amxd_object_t* object = NULL;
+    char* phys_addr = NULL;
 
     amxc_var_new(&retval);
     amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
@@ -103,6 +104,12 @@ amxc_var_t* gmap_mock_device_params(const char* alias) {
     ip_addr = amxc_var_add_key(amxc_llist_t, retval, "IPv6Address", NULL);
     amxd_object_for_all(object, "IPv6Address.*.", add_ip_addr, ip_addr);
 
+    phys_addr = amxd_object_get_value(cstring_t, object, "PhysAddress", NULL);
+    if(phys_addr != NULL) {
+        amxc_var_add_key(cstring_t, retval, "PhysAddress", phys_addr);
+    }
+
+    free(phys_addr);
     return retval;
 }
 

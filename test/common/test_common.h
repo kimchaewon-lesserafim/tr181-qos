@@ -58,4 +58,6 @@
 int test_qos_common_setup(void** state);
 int test_qos_common_teardown(void** state);
 
+int test_variant_equal_check(const LargestIntegralType value, const LargestIntegralType check_value_data);
+
 #endif //__TEST_COMMON_H__
