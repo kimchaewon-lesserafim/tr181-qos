@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.2.0 - 2024-06-05(13:22:23 +0000)
+
+### New
+
+- [VLAN0][STB Detection] It must be possible to Configure the switch with MAC Information
+
 ## Release v4.1.4 - 2024-05-22(20:44:17 +0000)
 
 ### Fixes
