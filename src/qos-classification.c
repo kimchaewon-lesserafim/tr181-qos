@@ -254,7 +254,7 @@ exit:
 
 bool fw_rule_callback(const fw_rule_t* const rule, const fw_rule_flag_t flag,
                       UNUSED const char* chain, UNUSED const char* table, int index) {
-    bool ret = false;
+    int ret = false;
     bool enabled = fw_rule_is_enabled(rule);
     const char* str_flag = "Unknown";
 
@@ -1232,8 +1232,8 @@ static int qos_classification_activate_folders(const qos_classification_t* const
     when_failed(retval, out);
 
     fw_folder_set_enabled(folder, true);
-    fw_commit(fw_rule_callback);
-    retval = fw_apply();
+    retval |= fw_commit(fw_rule_callback);
+    retval |= fw_apply();
 
 out:
     return retval;
