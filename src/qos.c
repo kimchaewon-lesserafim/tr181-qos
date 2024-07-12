@@ -614,9 +614,6 @@ int qos_cleanup(qos_t* const qos) {
     retval = qos_cleanup_shapers(qos);
     when_failed(retval, exit);
 
-    retval = amxm_close_all();
-    when_failed(retval, exit);
-
 exit:
     return retval;
 }

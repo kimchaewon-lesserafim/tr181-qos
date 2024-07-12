@@ -1,0 +1,70 @@
+{
+   iptc_uninitialized_data_1
+   Memcheck:Param
+   socketcall.setsockopt(optval)
+   fun:setsockopt
+   fun:iptc_commit
+   fun:iptc_apply
+   fun:fw_apply
+   fun:qos_classification_activate_folders
+   fun:qos_classification_activate
+   fun:qos_create_classifications
+   fun:qos_init
+   fun:qos_new
+   fun:qos_controller_init
+   fun:_qos_app_start
+   fun:test_qos_classification_setup
+}
+{
+   iptc_uninitialized_data_2
+   Memcheck:Param
+   socketcall.setsockopt(optval)
+   fun:setsockopt
+   fun:iptc_commit
+   fun:iptc_commit
+   fun:iptc_apply
+   fun:fw_apply
+   fun:qos_classification_activate_folders
+   fun:qos_classification_activate
+   fun:qos_create_classifications
+   fun:qos_init
+   fun:qos_new
+   fun:qos_controller_init
+   fun:_qos_app_start
+   fun:test_qos_classification_setup
+}
+{
+   iptc_uninitialized_data_3
+   Memcheck:Param
+   socketcall.setsockopt(optval)
+   fun:setsockopt
+   fun:iptc_commit
+   fun:iptc_apply
+   fun:fw_apply
+   fun:qos_classification_activate_folders
+   fun:qos_classification_activate
+   fun:qos_controller_dm_classification_changed
+   fun:qos_controller_dm_classification_added
+   fun:_dm_qos_classification_evt_instance_added
+   fun:amxp_slot_trigger
+   fun:amxp_signal_trigger
+   fun:amxp_signal_read_impl
+}
+{
+   iptc_uninitialized_data_4
+   Memcheck:Param
+   socketcall.setsockopt(optval)
+   fun:setsockopt
+   fun:iptc_commit
+   fun:iptc_commit
+   fun:iptc_apply
+   fun:fw_apply
+   fun:qos_classification_activate_folders
+   fun:qos_classification_activate
+   fun:qos_controller_dm_classification_changed
+   fun:qos_controller_dm_classification_added
+   fun:_dm_qos_classification_evt_instance_added
+   fun:amxp_slot_trigger
+   fun:amxp_signal_trigger
+   fun:amxp_signal_read_impl
+}
