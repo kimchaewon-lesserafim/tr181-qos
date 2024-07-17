@@ -1,3 +1,10 @@
+tr181-qos (4.2.1) unstable; urgency=medium
+
+  * [QoS] Crash during startup
+  * [QoS] Tests are failing after changes to lib_fwrules
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 17 Jul 2024 09:36:04 +0000
+
 tr181-qos (4.2.0) unstable; urgency=medium
 
   * [VLAN0][STB Detection] It must be possible to Configure the switch with MAC Information

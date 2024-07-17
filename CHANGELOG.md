@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.2.1 - 2024-07-17(09:36:03 +0000)
+
+### Fixes
+
+- [QoS] Crash during startup
+
+### Other
+
+- [QoS] Tests are failing after changes to libfwrules
+
 ## Release v4.2.0 - 2024-06-05(13:22:23 +0000)
 
 ### New
