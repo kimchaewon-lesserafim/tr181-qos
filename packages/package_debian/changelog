@@ -1,3 +1,8 @@
+tr181-qos (4.2.2) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 24 Jul 2024 13:18:04 +0000
+
 tr181-qos (4.2.1) unstable; urgency=medium
 
   * [QoS] Crash during startup
