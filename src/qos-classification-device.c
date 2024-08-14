@@ -348,7 +348,6 @@ static int qos_classification_device_ip_addrs_add(const qos_classification_t* co
     retval = 0;
 
 exit:
-    amxc_var_delete(&ip_addrs);
     return retval;
 }
 
