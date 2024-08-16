@@ -1,3 +1,9 @@
+tr181-qos (4.2.4) unstable; urgency=medium
+
+  * Fix problem with double gmap query callback
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 16 Aug 2024 08:05:11 +0000
+
 tr181-qos (4.2.3) unstable; urgency=medium
 
   * - [amx] Failing to restart processes with init scripts

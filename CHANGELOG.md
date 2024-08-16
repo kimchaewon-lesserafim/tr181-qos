@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.2.4 - 2024-08-16(08:05:11 +0000)
+
+### Other
+
+- Fix problem with double gmap query callback
+
 ## Release v4.2.3 - 2024-07-29(08:19:40 +0000)
 
 ### Other
