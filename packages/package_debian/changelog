@@ -1,3 +1,9 @@
+tr181-qos (4.2.5) unstable; urgency=medium
+
+  * - Prpl vendor module for QoS manager
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 21 Aug 2024 11:02:29 +0000
+
 tr181-qos (4.2.4) unstable; urgency=medium
 
   * Fix problem with double gmap query callback

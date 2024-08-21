@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.2.5 - 2024-08-21(11:02:28 +0000)
+
+### Other
+
+- - Prpl vendor module for QoS manager
+
 ## Release v4.2.4 - 2024-08-16(08:05:11 +0000)
 
 ### Other
