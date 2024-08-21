@@ -856,3 +856,87 @@ void test_classification_triggers_device_action_signal(UNUSED void** state) {
     amxp_sigmngr_remove_signal(NULL, SIG_DEVICE_UPDATED);
     amxp_signal_delete(&sig);
 }
+
+// There can be several classification instances that create the same gmap query. The real query
+// will only be created once and when a device is updated, the callback function will be called
+// multiple times with the same device data variant. There was an issue where the device data
+// variant was modified the first time the callback function was called. This test ensures that this
+// is no longer an issue.
+void test_classification_gmap_double_callback(UNUSED void** state) {
+    const char* gmap_alias = "single-ip";
+    const char* param = "SourceVendorClassID";
+    bool source = true;
+    amxc_var_t* device_params = NULL;
+    gmap_query_cb_t cb = NULL;
+    uint32_t index1 = 0;
+    uint32_t index2 = 0;
+    amxd_object_t* object1 = NULL;
+    amxd_object_t* object2 = NULL;
+    qos_classification_t* classification1 = NULL;
+    qos_classification_t* classification2 = NULL;
+    qos_classification_device_t* class_device1 = NULL;
+    qos_classification_device_t* class_device2 = NULL;
+    gmap_query_t* query1 = NULL;
+    gmap_query_t* query2 = NULL;
+
+    // Add first classification instance
+    expect_string(__wrap_gmap_query_open_ext, expression, "(.VendorClassID == 'test')");
+    index1 = classification_instance_add(param, NULL, false, 4);
+    device_based_classification_common_start(index1, source, gmap_alias);
+
+    // Add second classification instance
+    expect_string(__wrap_gmap_query_open_ext, expression, "(.VendorClassID == 'test')");
+    index2 = classification_instance_add(param, NULL, false, 4);
+    device_based_classification_common_start(index2, source, gmap_alias);
+
+    // Find first classification object
+    object1 = amxd_dm_findf(amxut_bus_dm(), "QoS.Classification.%d.", index1);
+    assert_non_null(object1);
+
+    // Find second classification object
+    object2 = amxd_dm_findf(amxut_bus_dm(), "QoS.Classification.%d.", index2);
+    assert_non_null(object2);
+
+    // Find first classification data
+    classification1 = (qos_classification_t*) object1->priv;
+    assert_non_null(classification1);
+
+    // Find second classification data
+    classification2 = (qos_classification_t*) object2->priv;
+    assert_non_null(classification2);
+
+    // Find first classification device data
+    class_device1 = qos_classification_device_get_class_device(classification1);
+    assert_non_null(class_device1);
+
+    // Find second classification device data
+    class_device2 = qos_classification_device_get_class_device(classification2);
+    assert_non_null(class_device2);
+
+    // Find first gmap query
+    query1 = source ? class_device1->query_src : class_device1->query_dst;
+
+    // Find second gmap query
+    query2 = source ? class_device2->query_src : class_device2->query_dst;
+
+    // Device params are generic for both
+    device_params = gmap_mock_device_params(gmap_alias);
+    assert_non_null(device_params);
+
+    // Get gmap cb function that will be called for each of the classifications
+    cb = gmap_mock_callback_get();
+    assert_non_null(cb);
+
+    // Call cb function for first query with device_params
+    cb(query1, gmap_alias, device_params, gmap_query_device_updated);
+
+    // Call cb function for second query with the same device_params
+    cb(query2, gmap_alias, device_params, gmap_query_device_updated);
+
+    // There should be 1 IP in the list for both classifications
+    assert_int_equal(test_check_device_rule_size(class_device1, source), 1);
+    assert_int_equal(test_check_device_rule_size(class_device2, source), 1);
+
+    amxc_var_delete(&device_params);
+    classification_instance_delete(index1);
+}
