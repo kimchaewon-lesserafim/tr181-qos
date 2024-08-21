@@ -1,3 +1,9 @@
+tr181-qos (4.2.6) unstable; urgency=medium
+
+  * Add extra unit test for double gmap query cb
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 21 Aug 2024 11:46:23 +0000
+
 tr181-qos (4.2.5) unstable; urgency=medium
 
   * - Prpl vendor module for QoS manager

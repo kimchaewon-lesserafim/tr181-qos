@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.2.6 - 2024-08-21(11:46:23 +0000)
+
+### Other
+
+- Add extra unit test for double gmap query cb
+
 ## Release v4.2.5 - 2024-08-21(11:02:28 +0000)
 
 ### Other
