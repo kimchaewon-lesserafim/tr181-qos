@@ -107,7 +107,7 @@ void _dm_qos_queue_evt_instance_changed(const char* const event_name UNUSED,
 
         when_null(queue, exit);
         netmodel_closeQuery(queue->query);
-        queue->query = qos_controller_get_query(qos_queue_interface_netdevname_changed, queue, qos_queue_dm_get_interface(queue));
+        queue->query = qos_controller_get_query(qos_queue_interface_netdevname_changed, queue, amxc_var_constcast(cstring_t, amxd_object_get_param_value(queue_instance, "Interface")));
     } else {
         qos_controller_dm_queue_changed(queue_instance);
     }

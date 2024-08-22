@@ -106,7 +106,7 @@ void _dm_qos_scheduler_evt_instance_changed(const char* const event_name UNUSED,
 
         when_null(scheduler, exit);
         netmodel_closeQuery(scheduler->query);
-        scheduler->query = qos_controller_get_query(qos_scheduler_interface_netdevname_changed, scheduler, qos_scheduler_dm_get_interface(scheduler));
+        scheduler->query = qos_controller_get_query(qos_scheduler_interface_netdevname_changed, scheduler, amxc_var_constcast(cstring_t, amxd_object_get_param_value(scheduler_instance, "Interface")));
     } else {
         qos_controller_dm_scheduler_changed(scheduler_instance);
     }
