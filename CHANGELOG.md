@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.3.0 - 2024-09-04(05:26:09 +0000)
+
+### Other
+
+- - [QoS][CHR2fB] Apply [Mxl] Add prio and tbf qdiscs support to mod-qos-tc
+
 ## Release v4.2.7 - 2024-08-22(13:43:54 +0000)
 
 ### Other

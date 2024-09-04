@@ -1,3 +1,9 @@
+tr181-qos (4.3.0) unstable; urgency=medium
+
+  * - [QoS][CHR2fB] Apply [Mxl] Add prio and tbf qdiscs support to mod-qos-tc
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 04 Sep 2024 05:26:09 +0000
+
 tr181-qos (4.2.7) unstable; urgency=medium
 
   * - Prpl vendor module for QoS manager
