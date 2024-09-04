@@ -101,19 +101,6 @@ of this section is about the specific tr181-qos settings.
     </td>
   </tr>
   <tr>
-    <td>@b mark_mask</td>
-    <td>
-    Bitmask in decimal format, defaults to 31 (0x1f) and is used to:
-    - Mask the custom Device.QoS.Queue.{i}.QueueKey value to retrieve the Queue identifier.
-    - Mask the custom Device.QoS.Queue.{i}.QueueKey value when a network packet is marked.@n@n
-    @note
-    The queue identifier is the bitwise AND operation of the QueueKey and the mark_mask value.@n
-    @verbatim Queue ID = QoS.Queue.{i}.QueueKey & mark_mask@endverbatim
-    Packet marking is done in netfilter.
-    @verbatim Mark = (QoS.Queue.{i}.QueueKey & ~mark_mask) ^ QoS.Queue.{i}.QueueKey@endverbatim
-    </td>
-  </tr>
-  <tr>
     <td>@b ip6tables_disable</td>
     <td>
     A config option to disable ip6tables firewall rules. Has to be implemented in tr181-qos.odl during testing. <br />
@@ -135,6 +122,37 @@ of this section is about the specific tr181-qos settings.
 The current configuration is shown in the snippet below.
 
 @include odl/tr181-qos.odl
+
+@section definition_file Definition file
+
+@b Files:
+- @ref tr181-qos_definition.odl
+
+<table>
+  <caption id="multi_row">tr181-qos definitions</caption>
+  <tr>
+    <td>@b MarkMask</td>
+    <td>
+    Bitmask in decimal format, defaults to 31 (0x1f) and is used to:
+    - Mask the custom Device.QoS.Queue.{i}.QueueKey value to retrieve the Queue identifier.
+    - Mask the custom Device.QoS.Queue.{i}.QueueKey value when a network packet is marked.@n@n
+    @note
+    The queue identifier is the bitwise AND operation of the QueueKey and the MarkMask value.@n
+    @verbatim Queue ID = QoS.Queue.{i}.QueueKey & MarkMask@endverbatim
+    Packet marking is done in netfilter.
+    @verbatim Mark = (QoS.Queue.{i}.QueueKey & ~MarkMask) ^ QoS.Queue.{i}.QueueKey@endverbatim
+    </td>
+  </tr>
+  <tr>
+    <td>@b BrokenQDiscPrioMap</td>
+    <td>
+    Boolean flag which affects the way mod-qos-tc controller configures the priomap parameter of
+    the prio qdisc.
+    When set to true, the first n elements of the priomap array (n being the number of bands)
+    will be set to the consecutive integer series [0 .. n-1].
+    </td>
+  </tr>
+</table>
 
 @section defaults_file Defaults file
 

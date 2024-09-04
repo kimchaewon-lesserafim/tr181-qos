@@ -75,6 +75,7 @@ extern "C"
 #include <amxd/amxd_object.h>
 #include <amxm/amxm.h>
 
+#include <qoscommon/qos.h>
 #include <qoscommon/qos-queue.h>
 #include <qoscommon/qos-scheduler.h>
 #include <qoscommon/qos-shaper.h>
@@ -87,10 +88,6 @@ extern "C"
 #define CONTROLLER "Controller"
 #define MOD_QOS_CTRL "qos-ctrl"
 #define PARAMS "Parameters"
-
-typedef struct _qos {
-    amxd_object_t* dm_object; /**< The data model object */
-} qos_t;
 
 int qos_classification_dm_set_status(const qos_classification_t* const classification, const qos_status_t status);
 qos_status_t qos_classification_dm_get_status(const qos_classification_t* const classification);

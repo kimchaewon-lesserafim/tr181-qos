@@ -1078,7 +1078,7 @@ static int qos_classification_activate_feature_mark(const qos_classification_t* 
     int retval = -1;
     uint32_t queue_key = 0;
     uint32_t class_key = 0;
-    uint32_t mask = qos_config_get_mark_mask();
+    uint32_t mask = qos_dm_get_mark_mask();
     const char* traffic_classes = NULL;
     int32_t traffic_class = -1;
     char* tc = NULL;

@@ -40,8 +40,6 @@
     };
 //! [snippet defaults]
 
-    mark_mask = 31;
-
     sahtrace = {
         type = "syslog",
         level = "${default_log_level}"

@@ -142,6 +142,10 @@ void test_qos_new_delete(UNUSED void** state) {
     amxm_module_t* mod = amxm_so_get_module(so, MOD_DM_MNGR);
     amxm_module_deregister(&mod);
 
+    //then cleanup lib_qoscommon: qos_common_init() fails when it is called twice in a raw
+    //first call being through _qos_app_start()->qos_controller_init()->qos_new()
+    qos_common_cleanup();
+
     retval = qos_new(NULL, NULL);
     assert_int_equal(retval, -1);
 

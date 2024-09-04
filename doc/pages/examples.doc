@@ -20,8 +20,8 @@ classification @a result.
 
 A packet can also be marked, by setting the `TrafficClass` parameter to a value
 that matches with one of the Queue's `TrafficClasses` value. The queue's
-`QueueKey` value is used to mark the packet. The global `mark_mask` parameter
-is used to mask the packet's mark value.
+`QueueKey` value is used to mark the packet. The QoS.MarkMask parameter is
+used to mask the packet's mark value.
 
 @note
 The mark is applied to the network packet's internal kernel socket buffer
@@ -131,7 +131,7 @@ is sent when it matches the classification criteria. The packet is marked then
 by the queue's `QueueKey` value.
 
 @note
-The mark is masked by the global `mark_mask` parameter.
+The mark is masked by the QoS.MarkMask parameter.
 
 @include examples/example_qos_queue.odl
 

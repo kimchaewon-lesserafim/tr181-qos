@@ -561,6 +561,9 @@ int qos_init(qos_t* const qos, amxd_object_t* const qos_instance) {
 
     qos->dm_object = qos_instance;
 
+    retval = qos_common_init(qos);
+    when_failed(retval, exit);
+
     retval = qos_module_mngr_init();
     when_failed(retval, exit);
 
@@ -615,6 +618,8 @@ int qos_cleanup(qos_t* const qos) {
     when_failed(retval, exit);
 
 exit:
+    qos_common_cleanup();
+
     return retval;
 }
 

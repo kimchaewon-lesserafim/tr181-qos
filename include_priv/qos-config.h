@@ -90,10 +90,6 @@ typedef struct _qos_config_iptables_target {
 const char* qos_config_get_iptables_target(const char* param);
 const char* qos_config_get_ip6tables_target(const char* param);
 
-static inline uint32_t qos_config_get_mark_mask(void) {
-    return GETP_UINT32(qos_get_config(), "mark_mask");
-}
-
 static inline const char* qos_config_get_name(void) {
     return GET_CHAR(qos_get_config(), "name");
 }

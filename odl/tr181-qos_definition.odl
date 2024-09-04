@@ -8,6 +8,9 @@
         %persistent %read-only uint32 MaxShaperEntries = 20;
         %persistent %read-only uint32 MaxSchedulerEntries = 20;
 
+        %protected %persistent %read-only uint32 MarkMask = 31;
+        %protected %persistent %read-only bool BrokenQDiscPrioMap = false;
+
         %protected %persistent csv_string SupportedControllers = "mod-qos-tc";
 //! [snippet supportedcontrollers]
 
