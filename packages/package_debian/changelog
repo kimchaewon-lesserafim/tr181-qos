@@ -1,3 +1,8 @@
+tr181-qos (4.3.1) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 05 Sep 2024 12:36:35 +0000
+
 tr181-qos (4.3.0) unstable; urgency=medium
 
   * - [QoS][CHR2fB] Apply [Mxl] Add prio and tbf qdiscs support to mod-qos-tc
