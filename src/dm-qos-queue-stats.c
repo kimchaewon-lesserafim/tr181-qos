@@ -98,7 +98,15 @@ void _dm_qos_queue_stats_evt_instance_changed(const char* const event_name UNUSE
     queue_stats_instance = amxd_dm_signal_get_object(qos_get_dm(), data);
     when_null(queue_stats_instance, exit);
 
-    qos_controller_dm_queue_stats_changed(queue_stats_instance);
+    if(GETP_ARG(data, "parameters.Interface.to")) {
+        qos_queue_stats_t* queue_stats = queue_stats_instance->priv;
+
+        when_null(queue_stats, exit);
+        netmodel_closeQuery(queue_stats->query);
+        queue_stats->query = qos_controller_get_query(qos_queue_stats_interface_netdevname_changed, queue_stats, qos_queue_stats_dm_get_interface(queue_stats));
+    } else {
+        qos_controller_dm_queue_stats_changed(queue_stats_instance);
+    }
 
 exit:
     return;

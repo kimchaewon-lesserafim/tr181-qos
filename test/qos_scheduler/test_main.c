@@ -72,6 +72,7 @@ int main(void) {
         cmocka_unit_test(test_qos_scheduler_new_delete),
         cmocka_unit_test(test_qos_scheduler_init_deinit),
         cmocka_unit_test(test_qos_scheduler_get_dm_object),
+        cmocka_unit_test(test_qos_scheduler_dm_get_interface),
         cmocka_unit_test(test_qos_scheduler_dm_get_set_enable),
         cmocka_unit_test(test_qos_scheduler_dm_get_set_rates),
         cmocka_unit_test(test_qos_scheduler_dm_get_alias),

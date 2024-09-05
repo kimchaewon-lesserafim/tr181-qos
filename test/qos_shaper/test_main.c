@@ -72,6 +72,7 @@ int main(void) {
         cmocka_unit_test(test_qos_shaper_new_delete),
         cmocka_unit_test(test_qos_shaper_init_deinit),
         cmocka_unit_test(test_qos_shaper_get_dm_object),
+        cmocka_unit_test(test_qos_shaper_dm_get_interface),
         cmocka_unit_test(test_qos_shaper_dm_get_set_status),
         cmocka_unit_test(test_dm_qos_shaper_evt_instance_changed),
         cmocka_unit_test(test_dm_qos_shaper_evt_instance_added),

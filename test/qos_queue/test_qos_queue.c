@@ -510,6 +510,25 @@ void test_qos_queue_dm_get_traffic_classes(UNUSED void** state) {
     assert_string_equal(traffic_classes, traffic_classes_dm);
 }
 
+void test_qos_queue_dm_get_interface(UNUSED void** state) {
+    uint32_t index = 1;
+    const char* intf_name;
+    amxd_object_t* queue_instance = NULL;
+    qos_queue_t* queue = NULL;
+
+    queue_instance = get_queue_instance(index);
+    assert_non_null(queue_instance->priv);
+
+    queue = (qos_queue_t*) queue_instance->priv;
+    assert_non_null(queue);
+
+    intf_name = qos_queue_dm_get_interface(NULL);
+    assert_null(intf_name);
+
+    intf_name = qos_queue_dm_get_interface(queue);
+    assert_string_equal(intf_name, "Device.IP.Interface.2.");
+}
+
 void test_qos_queue_dm_get_all_interfaces(UNUSED void** state) {
     uint32_t index = 1;
     bool all_interfaces;
@@ -761,11 +780,13 @@ void test_qos_queue_interface_netdevname_changed(UNUSED void** state) {
     qos_queue_interface_netdevname_changed(NULL, &data, queue);
 
     assert_string_equal(queue->intf_name, "");
+    assert_ptr_equal(queue->intf_name, qos_queue_get_interface_name(queue));
 
     assert_int_equal(amxc_var_set_cstring_t(&data, "eth0"), 0);
     qos_queue_interface_netdevname_changed(NULL, &data, queue);
 
     assert_string_equal(queue->intf_name, "eth0");
+    assert_ptr_equal(queue->intf_name, qos_queue_get_interface_name(queue));
 
     queue_instance = get_queue_instance(2);
     assert_non_null(queue_instance->priv);
@@ -781,11 +802,13 @@ void test_qos_queue_interface_netdevname_changed(UNUSED void** state) {
 
     qos_queue_interface_netdevname_changed(NULL, &data, queue);
     assert_string_equal(queue->intf_name, "");
+    assert_ptr_equal(queue->intf_name, qos_queue_get_interface_name(queue));
 
     assert_int_equal(amxc_var_set_cstring_t(&data, "eth0"), 0);
     qos_queue_interface_netdevname_changed(NULL, &data, queue);
 
     assert_string_equal(queue->intf_name, "eth0");
+    assert_ptr_equal(queue->intf_name, qos_queue_get_interface_name(queue));
 
     amxc_var_clean(&data);
 }

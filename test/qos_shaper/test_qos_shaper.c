@@ -328,6 +328,26 @@ void test_qos_shaper_get_dm_object(UNUSED void** state) {
     amxd_object_delete(&shaper_instance);
 }
 
+void test_qos_shaper_dm_get_interface(UNUSED void** state) {
+    int retval = -1;
+    qos_shaper_t* shaper = NULL;
+    amxd_object_t* shaper_instance = NULL;
+
+    shaper_instance = shaper_add_instance("test-shaper-3", true, "Device.Ethernet.Interface.1", 50000, 25000);
+    assert_non_null(shaper_instance);
+
+    retval = qos_shaper_new(&shaper, shaper_instance);
+    assert_int_equal(retval, 0);
+
+    assert_null(qos_shaper_dm_get_interface(NULL));
+    assert_string_equal(qos_shaper_dm_get_interface(shaper), "Device.Ethernet.Interface.1");
+
+    retval = qos_shaper_delete(&shaper);
+    assert_int_equal(retval, 0);
+
+    amxd_object_delete(&shaper_instance);
+}
+
 void test_qos_shaper_dm_get_set_status(UNUSED void** state) {
     int retval = -1;
     uint32_t index = 1;
@@ -392,11 +412,13 @@ void test_qos_shaper_interface_netdevname_changed(UNUSED void** state) {
     qos_shaper_interface_netdevname_changed(NULL, &data, shaper);
 
     assert_string_equal(shaper->intf_name, "");
+    assert_ptr_equal(shaper->intf_name, qos_shaper_get_interface_name(shaper));
 
     assert_int_equal(amxc_var_set_cstring_t(&data, "eth0"), 0);
     qos_shaper_interface_netdevname_changed(NULL, &data, shaper);
 
     assert_string_equal(shaper->intf_name, "eth0");
+    assert_ptr_equal(shaper->intf_name, qos_shaper_get_interface_name(shaper));
 
     shaper_instance = get_shaper_instance(2);
     assert_non_null(shaper_instance->priv);
@@ -412,11 +434,18 @@ void test_qos_shaper_interface_netdevname_changed(UNUSED void** state) {
     qos_shaper_interface_netdevname_changed(NULL, &data, shaper);
 
     assert_string_equal(shaper->intf_name, "");
+    assert_ptr_equal(shaper->intf_name, qos_shaper_get_interface_name(shaper));
 
     assert_int_equal(amxc_var_set_cstring_t(&data, "eth0"), 0);
     qos_shaper_interface_netdevname_changed(NULL, &data, shaper);
 
     assert_string_equal(shaper->intf_name, "eth0");
+    assert_ptr_equal(shaper->intf_name, qos_shaper_get_interface_name(shaper));
+
+    qos_shaper_set_interface_name(shaper, "pppoe-wan");
+
+    assert_string_equal(shaper->intf_name, "pppoe-wan");
+    assert_ptr_equal(shaper->intf_name, qos_shaper_get_interface_name(shaper));
 
     amxc_var_clean(&data);
 }

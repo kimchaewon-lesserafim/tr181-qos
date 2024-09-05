@@ -86,6 +86,7 @@ void test_qos_queue_dm_get_alias(void** state);
 void test_qos_queue_dm_get_set_drop_algorithm(void** state);
 void test_qos_queue_dm_get_precedence(void** state);
 void test_qos_queue_dm_get_traffic_classes(void** state);
+void test_qos_queue_dm_get_interface(void** state);
 void test_qos_queue_dm_get_all_interfaces(void** state);
 void test_qos_queue_dm_get_hardware_assisted(void** state);
 void test_qos_queue_dm_get_buffer_length(void** state);

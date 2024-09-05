@@ -93,9 +93,15 @@ static int qos_create_queue_stats(const qos_t* const qos) {
 
     amxd_object_for_each(instance, it, queue_stats_object) {
         amxd_object_t* queue_stats_instance = amxc_container_of(it, amxd_object_t, it);
-        qos_queue_stats_t* queue_stats = (qos_queue_stats_t*) queue_stats_instance->priv;
+        qos_queue_stats_t* queue_stats = NULL;
 
-        if(!queue_stats_instance || queue_stats) {
+        if(!queue_stats_instance) {
+            continue;
+        }
+
+        queue_stats = (qos_queue_stats_t*) queue_stats_instance->priv;
+
+        if(queue_stats) {
             continue;
         }
 
@@ -127,6 +133,9 @@ static int qos_cleanup_queue_stats(const qos_t* const qos) {
         if(!queue_stats) {
             continue;
         }
+
+        netmodel_closeQuery(queue_stats->query);
+        queue_stats->query = NULL;
 
         retval = qos_queue_stats_delete(&queue_stats);
         when_failed(retval, exit);

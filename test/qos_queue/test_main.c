@@ -83,6 +83,7 @@ int main(void) {
         cmocka_unit_test(test_qos_queue_dm_get_set_drop_algorithm),
         cmocka_unit_test(test_qos_queue_dm_get_precedence),
         cmocka_unit_test(test_qos_queue_dm_get_traffic_classes),
+        cmocka_unit_test(test_qos_queue_dm_get_interface),
         cmocka_unit_test(test_qos_queue_dm_get_all_interfaces),
         cmocka_unit_test(test_qos_queue_dm_get_hardware_assisted),
         cmocka_unit_test(test_qos_queue_dm_get_buffer_length),

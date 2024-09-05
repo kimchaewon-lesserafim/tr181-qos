@@ -116,6 +116,7 @@ int qos_scheduler_deactivate(const qos_scheduler_t* const scheduler);
 void qos_scheduler_interface_netdevname_changed(const char* sig_name, const amxc_var_t* data, void* priv);
 int qos_queue_stats_activate(const qos_queue_stats_t* const queue_stats);
 int qos_queue_stats_deactivate(const qos_queue_stats_t* const queue_stats);
+void qos_queue_stats_interface_netdevname_changed(const char* sig_name, const amxc_var_t* data, void* priv);
 amxd_object_t* qos_queue_stats_asked(amxd_object_t* object);
 void qos_queue_stats_update_stats(amxd_object_t* object, amxc_var_t* stats);
 amxd_object_t* qos_queue_asked(amxd_object_t* object);

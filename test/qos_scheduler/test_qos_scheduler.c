@@ -98,7 +98,7 @@ static inline amxd_object_t* get_scheduler_object(void) {
     return amxd_dm_findf(qos_get_dm(), QOS_TR181_DEVICE_QOS_SCHEDULER_PATH);
 }
 
-static amxd_object_t* scheduler_add_instance(const char* alias, const bool enable,
+static amxd_object_t* scheduler_add_instance(const char* alias, const bool enable, const char* interface,
                                              const char* scheduler_algorithm, const int32_t shaping_rate,
                                              const int32_t assured_rate, const char* default_queue) {
 
@@ -110,6 +110,10 @@ static amxd_object_t* scheduler_add_instance(const char* alias, const bool enabl
     amxc_var_new(&parameters);
     amxc_var_set_type(parameters, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(bool, parameters, "Enable", enable);
+
+    if(interface) {
+        amxc_var_add_key(cstring_t, parameters, "Interface", interface);
+    }
 
     if(scheduler_algorithm) {
         amxc_var_add_key(cstring_t, parameters, "SchedulerAlgorithm", scheduler_algorithm);
@@ -266,7 +270,7 @@ void test_qos_scheduler_new_delete(UNUSED void** state) {
     amxd_object_t* scheduler_instance = NULL;
     amxd_object_t in_use_scheduler_instance = { .priv = (void*) 0xdeadbeef };
 
-    scheduler_instance = scheduler_add_instance("test-scheduler-1", true, "SP", 50000, 35000, "QoS.Queue.test-queue-1");
+    scheduler_instance = scheduler_add_instance("test-scheduler-1", true, NULL, "SP", 50000, 35000, "QoS.Queue.test-queue-1");
     assert_non_null(scheduler_instance);
 
     retval = qos_scheduler_new(NULL, NULL);
@@ -315,7 +319,7 @@ void test_qos_scheduler_init_deinit(UNUSED void** state) {
     amxd_object_t* scheduler_instance = NULL;
     amxd_object_t in_use_scheduler_instance = { .priv = (void*) 0xdeadbeef };
 
-    scheduler_instance = scheduler_add_instance("test-scheduler-2", true, "WRR", 50000, 35000, "QoS.Queue.test-queue-2");
+    scheduler_instance = scheduler_add_instance("test-scheduler-2", true, NULL, "WRR", 50000, 35000, "QoS.Queue.test-queue-2");
     assert_non_null(scheduler_instance);
 
     retval = qos_scheduler_init(NULL, NULL);
@@ -357,7 +361,7 @@ void test_qos_scheduler_get_dm_object(UNUSED void** state) {
     qos_scheduler_t* scheduler = NULL;
     amxd_object_t* scheduler_instance = NULL;
 
-    scheduler_instance = scheduler_add_instance("test-scheduler-3", true, "WRR", 50000, 35000, "QoS.Queue.test-queue-2");
+    scheduler_instance = scheduler_add_instance("test-scheduler-3", true, NULL, "WRR", 50000, 35000, "QoS.Queue.test-queue-2");
     assert_non_null(scheduler_instance);
 
     retval = qos_scheduler_new(&scheduler, scheduler_instance);
@@ -372,12 +376,32 @@ void test_qos_scheduler_get_dm_object(UNUSED void** state) {
     amxd_object_delete(&scheduler_instance);
 }
 
+void test_qos_scheduler_dm_get_interface(UNUSED void** state) {
+    int retval = -1;
+    qos_scheduler_t* scheduler = NULL;
+    amxd_object_t* scheduler_instance = NULL;
+
+    scheduler_instance = scheduler_add_instance("test-scheduler-3", true, "Device.Ethernet.Interface.1", "WRR", 50000, 35000, "QoS.Queue.test-queue-2");
+    assert_non_null(scheduler_instance);
+
+    retval = qos_scheduler_new(&scheduler, scheduler_instance);
+    assert_int_equal(retval, 0);
+
+    assert_null(qos_scheduler_dm_get_interface(NULL));
+    assert_string_equal(qos_scheduler_dm_get_interface(scheduler), "Device.Ethernet.Interface.1");
+
+    retval = qos_scheduler_delete(&scheduler);
+    assert_int_equal(retval, 0);
+
+    amxd_object_delete(&scheduler_instance);
+}
+
 void test_qos_scheduler_dm_get_set_enable(UNUSED void** state) {
     int retval = -1;
     qos_scheduler_t* scheduler = NULL;
     amxd_object_t* scheduler_instance = NULL;
 
-    scheduler_instance = scheduler_add_instance("test-scheduler-3", true, "WRR", 50000, 35000, "QoS.Queue.test-queue-2");
+    scheduler_instance = scheduler_add_instance("test-scheduler-3", true, NULL, "WRR", 50000, 35000, "QoS.Queue.test-queue-2");
     assert_non_null(scheduler_instance);
 
     retval = qos_scheduler_new(&scheduler, scheduler_instance);
@@ -403,7 +427,7 @@ void test_qos_scheduler_dm_get_set_rates(UNUSED void** state) {
     qos_scheduler_t* scheduler = NULL;
     amxd_object_t* scheduler_instance = NULL;
 
-    scheduler_instance = scheduler_add_instance("test-scheduler-3", true, "WRR", 60000, 40000, "QoS.Queue.test-queue-2");
+    scheduler_instance = scheduler_add_instance("test-scheduler-3", true, NULL, "WRR", 60000, 40000, "QoS.Queue.test-queue-2");
     assert_non_null(scheduler_instance);
 
     retval = qos_scheduler_new(&scheduler, scheduler_instance);
@@ -439,7 +463,7 @@ void test_qos_scheduler_dm_get_alias(UNUSED void** state) {
     qos_scheduler_t* scheduler = NULL;
     amxd_object_t* scheduler_instance = NULL;
 
-    scheduler_instance = scheduler_add_instance("test-scheduler-4", true, "WFQ", 60000, 40000, "QoS.Queue.test-queue-2");
+    scheduler_instance = scheduler_add_instance("test-scheduler-4", true, NULL, "WFQ", 60000, 40000, "QoS.Queue.test-queue-2");
     assert_non_null(scheduler_instance);
 
     retval = qos_scheduler_new(&scheduler, scheduler_instance);
@@ -459,7 +483,7 @@ void test_qos_scheduler_dm_get_default_queue(UNUSED void** state) {
     qos_scheduler_t* scheduler = NULL;
     amxd_object_t* scheduler_instance = NULL;
 
-    scheduler_instance = scheduler_add_instance("test-scheduler-5", true, "WFQ", 60000, 40000, "QoS.Queue.test-queue-3");
+    scheduler_instance = scheduler_add_instance("test-scheduler-5", true, NULL, "WFQ", 60000, 40000, "QoS.Queue.test-queue-3");
     assert_non_null(scheduler_instance);
 
     retval = qos_scheduler_new(&scheduler, scheduler_instance);
@@ -500,11 +524,13 @@ void test_qos_scheduler_interface_netdevname_changed(UNUSED void** state) {
     qos_scheduler_interface_netdevname_changed(NULL, &data, scheduler);
 
     assert_string_equal(scheduler->intf_name, "");
+    assert_ptr_equal(scheduler->intf_name, qos_scheduler_get_interface_name(scheduler));
 
     assert_int_equal(amxc_var_set_cstring_t(&data, "eth0"), 0);
     qos_scheduler_interface_netdevname_changed(NULL, &data, scheduler);
 
     assert_string_equal(scheduler->intf_name, "eth0");
+    assert_ptr_equal(scheduler->intf_name, qos_scheduler_get_interface_name(scheduler));
 
     scheduler_instance = get_scheduler_instance(2);
     assert_non_null(scheduler_instance->priv);
@@ -520,11 +546,18 @@ void test_qos_scheduler_interface_netdevname_changed(UNUSED void** state) {
     qos_scheduler_interface_netdevname_changed(NULL, &data, scheduler);
 
     assert_string_equal(scheduler->intf_name, "");
+    assert_ptr_equal(scheduler->intf_name, qos_scheduler_get_interface_name(scheduler));
 
     assert_int_equal(amxc_var_set_cstring_t(&data, "eth0"), 0);
     qos_scheduler_interface_netdevname_changed(NULL, &data, scheduler);
 
     assert_string_equal(scheduler->intf_name, "eth0");
+    assert_ptr_equal(scheduler->intf_name, qos_scheduler_get_interface_name(scheduler));
+
+    qos_scheduler_set_interface_name(scheduler, "pppoe-wan");
+
+    assert_string_equal(scheduler->intf_name, "pppoe-wan");
+    assert_ptr_equal(scheduler->intf_name, qos_scheduler_get_interface_name(scheduler));
 
     amxc_var_clean(&data);
 }

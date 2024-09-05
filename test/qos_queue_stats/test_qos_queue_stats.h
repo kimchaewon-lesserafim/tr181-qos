@@ -76,7 +76,10 @@ void test_qos_queue_stats_init_deinit(void** state);
 void test_qos_queue_stats_get_dm_object(void** state);
 void test_qos_queue_stats_dm_get_set_status(void** state);
 
+void test_qos_queue_stats_dm_get_interface(void** state);
+
 void test_qos_queue_stats_update_stats(void** state);
+void test_qos_queue_stats_interface_netdevname_changed(void** state);
 
 void test_qos_queue_stats_asked(void** state);
 

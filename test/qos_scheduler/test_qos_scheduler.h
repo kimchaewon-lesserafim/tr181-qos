@@ -72,6 +72,7 @@ void test_dm_qos_scheduler_evt_instance_changed(void** state);
 void test_qos_scheduler_new_delete(void** state);
 void test_qos_scheduler_init_deinit(void** state);
 void test_qos_scheduler_get_dm_object(void** state);
+void test_qos_scheduler_dm_get_interface(void** state);
 void test_qos_scheduler_dm_get_set_enable(void** state);
 void test_qos_scheduler_dm_get_set_rates(void** state);
 void test_qos_scheduler_dm_get_alias(void** state);

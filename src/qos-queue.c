@@ -207,8 +207,7 @@ void qos_queue_interface_netdevname_changed(UNUSED const char* sig_name, const a
     if(qos_queue_dm_get_enable(queue)) {
         qos_queue_deactivate(queue);
     }
-    free(queue->intf_name);
-    queue->intf_name = (intf_name) ? strdup(intf_name) : NULL;
+    qos_queue_set_interface_name(queue, intf_name);
     qos_controller_dm_queue_changed(qos_queue_get_dm_object(queue));
 exit:
     return;

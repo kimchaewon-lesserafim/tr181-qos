@@ -72,11 +72,13 @@ int main(void) {
         cmocka_unit_test(test_qos_queue_stats_new_delete),
         cmocka_unit_test(test_qos_queue_stats_init_deinit),
         cmocka_unit_test(test_qos_queue_stats_get_dm_object),
+        cmocka_unit_test(test_qos_queue_stats_dm_get_interface),
         cmocka_unit_test(test_dm_qos_queue_stats_action_on_read),
         cmocka_unit_test(test_dm_qos_queue_stats_evt_instance_added),
         cmocka_unit_test(test_qos_queue_stats_dm_get_set_status),
         cmocka_unit_test(test_dm_qos_queue_stats_evt_instance_changed),
         cmocka_unit_test(test_dm_qos_queue_stats_action_on_destroy),
+        cmocka_unit_test(test_qos_queue_stats_interface_netdevname_changed),
         cmocka_unit_test(test_qos_queue_stats_update_stats),
         cmocka_unit_test(test_qos_queue_stats_asked),
     };

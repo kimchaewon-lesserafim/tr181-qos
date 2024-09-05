@@ -106,7 +106,7 @@ void _dm_qos_shaper_evt_instance_changed(const char* const event_name UNUSED,
 
         when_null(shaper, exit);
         netmodel_closeQuery(shaper->query);
-        shaper->query = qos_controller_get_query(qos_shaper_interface_netdevname_changed, shaper, amxc_var_constcast(cstring_t, amxd_object_get_param_value(shaper_instance, "Interface")));
+        shaper->query = qos_controller_get_query(qos_shaper_interface_netdevname_changed, shaper, qos_shaper_dm_get_interface(shaper));
     } else {
         qos_controller_dm_shaper_changed(shaper_instance);
     }

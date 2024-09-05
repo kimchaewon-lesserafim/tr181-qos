@@ -96,7 +96,7 @@ static inline void qos_controller_activate_shapers(void) {
         amxd_object_t* shaper_instance = amxc_container_of(it, amxd_object_t, it);
         qos_shaper_t* shaper = (qos_shaper_t*) shaper_instance->priv;
 
-        shaper->query = qos_controller_get_query(qos_shaper_interface_netdevname_changed, shaper, amxc_var_constcast(cstring_t, amxd_object_get_param_value(shaper_instance, "Interface")));
+        shaper->query = qos_controller_get_query(qos_shaper_interface_netdevname_changed, shaper, qos_shaper_dm_get_interface(shaper));
     }
 }
 
@@ -106,7 +106,7 @@ static inline void qos_controller_activate_schedulers(void) {
         amxd_object_t* scheduler_instance = amxc_container_of(it, amxd_object_t, it);
         qos_scheduler_t* scheduler = (qos_scheduler_t*) scheduler_instance->priv;
 
-        scheduler->query = qos_controller_get_query(qos_scheduler_interface_netdevname_changed, scheduler, amxc_var_constcast(cstring_t, amxd_object_get_param_value(scheduler_instance, "Interface")));
+        scheduler->query = qos_controller_get_query(qos_scheduler_interface_netdevname_changed, scheduler, qos_scheduler_dm_get_interface(scheduler));
     }
 }
 
@@ -116,7 +116,17 @@ static inline void qos_controller_activate_queues(void) {
         amxd_object_t* queue_instance = amxc_container_of(it, amxd_object_t, it);
         qos_queue_t* queue = (qos_queue_t*) queue_instance->priv;
 
-        queue->query = qos_controller_get_query(qos_queue_interface_netdevname_changed, queue, amxc_var_constcast(cstring_t, amxd_object_get_param_value(queue_instance, "Interface")));
+        queue->query = qos_controller_get_query(qos_queue_interface_netdevname_changed, queue, qos_queue_dm_get_interface(queue));
+    }
+}
+
+static inline void qos_controller_activate_queue_stats(void) {
+
+    amxd_object_for_each(instance, it, qos_get_object(QOS_TR181_DEVICE_QOS_QUEUE_STATS_PATH)) {
+        amxd_object_t* queue_stats_instance = amxc_container_of(it, amxd_object_t, it);
+        qos_queue_stats_t* queue_stats = (qos_queue_stats_t*) queue_stats_instance->priv;
+
+        queue_stats->query = qos_controller_get_query(qos_queue_stats_interface_netdevname_changed, queue_stats, qos_queue_stats_dm_get_interface(queue_stats));
     }
 }
 
@@ -124,6 +134,7 @@ static void qos_controller_activate(void) {
     qos_controller_activate_shapers();
     qos_controller_activate_schedulers();
     qos_controller_activate_queues();
+    qos_controller_activate_queue_stats();
 }
 
 int qos_controller_init(void) {
@@ -182,7 +193,7 @@ int qos_controller_dm_queue_added(amxd_object_t* queue_instance) {
     retval = qos_queue_new(&queue, queue_instance);
     when_failed(retval, exit);
 
-    queue->query = qos_controller_get_query(qos_queue_interface_netdevname_changed, queue, amxc_var_constcast(cstring_t, amxd_object_get_param_value(queue_instance, "Interface")));
+    queue->query = qos_controller_get_query(qos_queue_interface_netdevname_changed, queue, qos_queue_dm_get_interface(queue));
     retval = (queue->query != NULL) ? 0 : -1;
 
 exit:
@@ -244,7 +255,7 @@ int qos_controller_dm_shaper_added(amxd_object_t* shaper_instance) {
     retval = qos_shaper_new(&shaper, shaper_instance);
     when_failed(retval, exit);
 
-    shaper->query = qos_controller_get_query(qos_shaper_interface_netdevname_changed, shaper, amxc_var_constcast(cstring_t, amxd_object_get_param_value(shaper_instance, "Interface")));
+    shaper->query = qos_controller_get_query(qos_shaper_interface_netdevname_changed, shaper, qos_shaper_dm_get_interface(shaper));
     retval = (shaper->query != NULL) ? 0 : -1;
 
 exit:
@@ -276,6 +287,7 @@ exit:
 int qos_controller_dm_shaper_changed(amxd_object_t* shaper_instance) {
     int retval = -1;
     qos_shaper_t* shaper = NULL;
+    const char* intf_name;
 
     when_null(shaper_instance, exit);
 
@@ -284,7 +296,8 @@ int qos_controller_dm_shaper_changed(amxd_object_t* shaper_instance) {
 
     if(qos_shaper_dm_get_enable(shaper)) {
         qos_shaper_deactivate(shaper);
-        if(shaper->intf_name && shaper->intf_name[0]) {
+        intf_name = qos_shaper_get_interface_name(shaper);
+        if(intf_name && intf_name[0]) {
             qos_shaper_activate(shaper);
         }
     } else {
@@ -308,7 +321,7 @@ int qos_controller_dm_scheduler_added(amxd_object_t* scheduler_instance) {
     retval = qos_scheduler_new(&scheduler, scheduler_instance);
     when_failed(retval, exit);
 
-    scheduler->query = qos_controller_get_query(qos_scheduler_interface_netdevname_changed, scheduler, amxc_var_constcast(cstring_t, amxd_object_get_param_value(scheduler_instance, "Interface")));
+    scheduler->query = qos_controller_get_query(qos_scheduler_interface_netdevname_changed, scheduler, qos_scheduler_dm_get_interface(scheduler));
     retval = (scheduler->query != NULL) ? 0 : -1;
 
 exit:
@@ -421,7 +434,8 @@ int qos_controller_dm_queue_stats_added(amxd_object_t* queue_stats_instance) {
     retval = qos_queue_stats_new(&stats, queue_stats_instance);
     when_failed(retval, exit);
 
-    retval = qos_controller_dm_queue_stats_changed(queue_stats_instance);
+    stats->query = qos_controller_get_query(qos_queue_stats_interface_netdevname_changed, stats, qos_queue_stats_dm_get_interface(stats));
+    retval = (stats->query != NULL) ? 0 : -1;
 
 exit:
     return retval;
@@ -453,6 +467,7 @@ int qos_controller_dm_queue_stats_changed(amxd_object_t* queue_stats_instance) {
 exit:
     return retval;
 }
+
 int qos_controller_dm_queue_stats_removed(amxd_object_t* queue_stats_instance) {
     int retval = -1;
     qos_queue_stats_t* queue_stats = NULL;
@@ -461,6 +476,9 @@ int qos_controller_dm_queue_stats_removed(amxd_object_t* queue_stats_instance) {
 
     queue_stats = (qos_queue_stats_t*) queue_stats_instance->priv;
     when_null(queue_stats, exit);
+
+    netmodel_closeQuery(queue_stats->query);
+    queue_stats->query = NULL;
 
     retval = qos_queue_stats_delete(&queue_stats);
 

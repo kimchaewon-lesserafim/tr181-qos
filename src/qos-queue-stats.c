@@ -64,12 +64,12 @@
 #include <string.h>
 #include <stdio.h>
 
-#include <qoscommon/qos-queue-stats.h>
-#include <qosnode/qos-node.h>
-#include <qosmodule/api.h>
-
+#include "qos.h"
 #include "qos-assert.h"
+#include <qosnode/qos-node.h>
 #include "qos-module-mngr.h"
+#include "qos-controller.h"
+#include <qosmodule/api.h>
 
 int qos_queue_stats_activate(const qos_queue_stats_t* const queue_stats) {
     int retval = -1;
@@ -166,4 +166,21 @@ failed:
     amxc_var_clean(&data);
     amxc_var_clean(&ret);
     return object;
+}
+
+void qos_queue_stats_interface_netdevname_changed(UNUSED const char* sig_name, const amxc_var_t* data, void* priv) {
+    qos_queue_stats_t* queue_stats = (qos_queue_stats_t*) priv;
+    const char* intf_name;
+
+    when_null(queue_stats, exit);
+    when_null(data, exit);
+
+    intf_name = GET_CHAR(data, NULL);
+    if(qos_queue_stats_dm_get_enable(queue_stats)) {
+        qos_queue_stats_deactivate(queue_stats);
+    }
+    qos_queue_stats_set_interface_name(queue_stats, intf_name);
+    qos_controller_dm_queue_stats_changed(qos_queue_stats_get_dm_object(queue_stats));
+exit:
+    return;
 }

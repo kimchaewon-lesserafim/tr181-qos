@@ -170,8 +170,7 @@ void qos_scheduler_interface_netdevname_changed(UNUSED const char* sig_name, con
     if(qos_scheduler_dm_get_enable(scheduler)) {
         qos_scheduler_deactivate(scheduler);
     }
-    free(scheduler->intf_name);
-    scheduler->intf_name = (intf_name) ? strdup(intf_name) : NULL;
+    qos_scheduler_set_interface_name(scheduler, intf_name);
     qos_controller_dm_scheduler_changed(qos_scheduler_get_dm_object(scheduler));
 exit:
     return;
