@@ -1,3 +1,9 @@
+tr181-qos (4.3.2) unstable; urgency=medium
+
+  * [QoS Classification] Wrong log messages about activating of a classification rule
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 18 Sep 2024 11:16:22 +0000
+
 tr181-qos (4.3.1) unstable; urgency=medium
 
 

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.3.2 - 2024-09-18(11:16:21 +0000)
+
+### Other
+
+- [QoS Classification] Wrong log messages about activating of a classification rule
+
 ## Release v4.3.1 - 2024-09-05(12:36:35 +0000)
 
 ## Release v4.3.0 - 2024-09-04(05:26:09 +0000)
