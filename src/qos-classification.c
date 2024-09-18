@@ -769,6 +769,11 @@ void qos_classification_input_interface_netdevname_changed(UNUSED const char* si
     }
 
     rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_IN_INTERFACE);
+    if(rule == NULL) {
+        SAH_TRACEZ_INFO(ME, "Folder has not been initialized yet for input interface feature");
+        return;
+    }
+
     retval |= fw_rule_set_in_interface(rule, intf);
     retval |= fw_folder_push_rule(folder, rule);
     retval |= fw_commit(fw_rule_callback);
@@ -912,6 +917,11 @@ void qos_classification_output_interface_netdevname_changed(UNUSED const char* s
     }
 
     rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_OUT_INTERFACE);
+    if(rule == NULL) {
+        SAH_TRACEZ_INFO(ME, "Folder has not been initialized yet for output interface feature");
+        return;
+    }
+
     retval |= fw_rule_set_out_interface(rule, intf);
     retval |= fw_folder_push_rule(folder, rule);
     retval |= fw_commit(fw_rule_callback);
