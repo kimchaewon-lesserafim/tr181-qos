@@ -139,6 +139,7 @@
         */
         %persistent string Interface {
             on action validate call check_maximum_length 256;
+            on action write call set_normalized_object_ref;
         }
 
         /**
@@ -162,6 +163,7 @@
         */
         %persistent string '${prefix_}OutputInterface' {
             on action validate call check_maximum_length 256;
+            on action write call set_normalized_object_ref;
         }
 
         /**
