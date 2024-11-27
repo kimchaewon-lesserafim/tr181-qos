@@ -188,6 +188,10 @@ void test_dm_qos_queue_stats_evt_instance_changed(UNUSED void** state) {
     qos_queue_stats_t* queue_stats = NULL;
     bool enable = false;
 
+    expect_any_always(__wrap_qos_module_exec_api_function, id);
+    expect_any_always(__wrap_qos_module_exec_api_function, module_name);
+    will_return_always(__wrap_qos_module_exec_api_function, 0);
+
     queue_stats_instance = get_queue_stats_instance(index);
     assert_non_null(queue_stats_instance);
     queue_stats = (qos_queue_stats_t*) queue_stats_instance->priv;

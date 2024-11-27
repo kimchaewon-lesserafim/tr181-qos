@@ -398,6 +398,14 @@ static void qos_classification_device_trigger_signal(const qos_classification_t*
         amxc_var_add_key(cstring_t, &data, "PhysAddress", phys_addr);
     }
 
+    if(classification->class_intf->netdev_output_interface != NULL) {
+        amxc_var_add_key(cstring_t, &data, "NetDevName", classification->class_intf->netdev_output_interface);
+    }
+
+    if(qos_dm_get_broken_qdisc_priomap()) {
+        amxc_var_add_key(bool, &data, "BrokenQDiscPrioMap", true);
+    }
+
     pmark = qos_classification_dm_get_ethernet_priority_mark(classification);
     amxc_var_add_key(int32_t, &data, "EthernetPriorityMark", pmark);
 

@@ -341,6 +341,9 @@ void test_qos_queue_dm_set_enable(UNUSED void** state) {
     retval = qos_queue_dm_set_enable(NULL, true);
     assert_int_equal(retval, -1);
 
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_RETRIEVE_QUEUE_STATS);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
     retval = qos_queue_dm_set_enable(queue, false);
     assert_int_equal(retval, 0);
     assert_false(qos_queue_dm_get_enable(queue));
@@ -357,6 +360,10 @@ void test_qos_queue_dm_get_set_status(UNUSED void** state) {
     qos_queue_t* queue = NULL;
     qos_status_t status = QOS_STATUS_DISABLED;
     qos_status_t valid_status = QOS_STATUS_DISABLED;
+
+    expect_any_always(__wrap_qos_module_exec_api_function, id);
+    expect_any_always(__wrap_qos_module_exec_api_function, module_name);
+    will_return_always(__wrap_qos_module_exec_api_function, 0);
 
     queue_instance = get_queue_instance(index);
     assert_non_null(queue_instance->priv);
@@ -428,6 +435,10 @@ void test_qos_queue_dm_get_set_drop_algorithm(UNUSED void** state) {
     amxd_object_t* queue_instance = NULL;
     qos_queue_t* queue = NULL;
     qos_queue_drop_algorithm_t algorithm = QOS_QUEUE_DROP_ALGORITHM_RED;
+
+    expect_any_always(__wrap_qos_module_exec_api_function, id);
+    expect_any_always(__wrap_qos_module_exec_api_function, module_name);
+    will_return_always(__wrap_qos_module_exec_api_function, 0);
 
     queue_instance = get_queue_instance(index);
     assert_non_null(queue_instance->priv);
@@ -840,6 +851,9 @@ void test_qos_queue_activate(UNUSED void** state) {
     expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_ACTIVATE_QUEUE);
     expect_any(__wrap_qos_module_exec_api_function, module_name);
     will_return(__wrap_qos_module_exec_api_function, -1);
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_RETRIEVE_QUEUE_STATS);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
     retval = qos_queue_activate(queue);
     assert_int_equal(retval, -1);
 
@@ -847,11 +861,17 @@ void test_qos_queue_activate(UNUSED void** state) {
     expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_ACTIVATE_QUEUE);
     expect_any(__wrap_qos_module_exec_api_function, module_name);
     will_return(__wrap_qos_module_exec_api_function, 11);
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_RETRIEVE_QUEUE_STATS);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
     retval = qos_queue_activate(queue);
     assert_int_equal(retval, -1);
 
     //__wrap_qos_module_exec_api_function succeeds
     expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_ACTIVATE_QUEUE);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_RETRIEVE_QUEUE_STATS);
     expect_any(__wrap_qos_module_exec_api_function, module_name);
     will_return(__wrap_qos_module_exec_api_function, 0);
     retval = qos_queue_activate(queue);
@@ -885,6 +905,9 @@ void test_qos_queue_deactivate(UNUSED void** state) {
     expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_DEACTIVATE_QUEUE);
     expect_any(__wrap_qos_module_exec_api_function, module_name);
     will_return(__wrap_qos_module_exec_api_function, -1);
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_RETRIEVE_QUEUE_STATS);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
     retval = qos_queue_deactivate(queue);
     assert_int_equal(retval, -1);
 
@@ -892,11 +915,17 @@ void test_qos_queue_deactivate(UNUSED void** state) {
     expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_DEACTIVATE_QUEUE);
     expect_any(__wrap_qos_module_exec_api_function, module_name);
     will_return(__wrap_qos_module_exec_api_function, 11);
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_RETRIEVE_QUEUE_STATS);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
     retval = qos_queue_deactivate(queue);
     assert_int_equal(retval, -1);
 
     //__wrap_qos_module_exec_api_function succeeds
     expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_DEACTIVATE_QUEUE);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_RETRIEVE_QUEUE_STATS);
     expect_any(__wrap_qos_module_exec_api_function, module_name);
     will_return(__wrap_qos_module_exec_api_function, 0);
     retval = qos_queue_deactivate(queue);
