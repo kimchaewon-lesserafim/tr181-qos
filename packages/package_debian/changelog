@@ -1,3 +1,9 @@
+tr181-qos (4.3.3) unstable; urgency=medium
+
+  * - pbit & DSCP remarking
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 27 Nov 2024 09:34:42 +0000
+
 tr181-qos (4.3.2) unstable; urgency=medium
 
   * [QoS Classification] Wrong log messages about activating of a classification rule
