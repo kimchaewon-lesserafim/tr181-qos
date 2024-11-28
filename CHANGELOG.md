@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.4.0 - 2024-11-28(11:49:23 +0000)
+
+### Other
+
+- [QoS] It should be possible to specify interfaces using alias paths
+
 ## Release v4.3.3 - 2024-11-27(09:34:42 +0000)
 
 ### Other
