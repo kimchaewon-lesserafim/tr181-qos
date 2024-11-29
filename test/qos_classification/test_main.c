@@ -95,6 +95,8 @@ int main(void) {
         cmocka_unit_test(test_dm_qos_classification_interfaces_can_change),
         cmocka_unit_test(test_dm_qos_classification_with_different_directions),
         cmocka_unit_test(test_dm_qos_classification_order_bug),
+        cmocka_unit_test(test_dm_qos_classification_with_in_out_bridge_interfaces),
+        cmocka_unit_test(test_dm_qos_classification_bridge_interfaces_can_change),
     };
     return cmocka_run_group_tests(tests, test_qos_classification_setup, test_qos_classification_teardown);
 }

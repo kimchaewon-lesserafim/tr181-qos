@@ -42,6 +42,18 @@
                 parameter DSCPMark = 8;
                 parameter TrafficClass = 3;
             }
+
+            instance add (0, "class-bridged-forwarding") {
+                parameter Enable = true;
+
+                //Criteria
+                parameter X_PRPL-COM_BridgeOutputInterface = "Device.Ethernet.Interface.2";
+                parameter DSCPCheck = 56;
+
+                //Result
+                parameter X_PRPL-COM_Direction = "Forward";
+                parameter TrafficClass = 1;
+            }
         }
     }
 }

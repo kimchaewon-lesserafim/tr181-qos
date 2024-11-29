@@ -72,6 +72,18 @@ Note that TR-181 defines an ingress interface parameter Interface, but lacks an
 egress parameter, which is why we defined an OutputInterface ourselves. It is
 again vendor prefixed because it not a standard parameter.
 
+The fourth example is very similar to the third example and shows how to mark
+packets that need to be bridged. It can be used on hardware where marking
+packets solely based on the output interface is insufficient. The criteria are:
+- The packets are bridged to the interface that corresponds with
+  `Device.Ethernet.Interface.2.`
+- The packets have a DSCP value of 56
+
+All matching packets are sent to the queue which matches with `TrafficClass`
+value 1.
+Note that TR-181 does not define Bridge Interface parameters, hence the
+BridgeOutputInterface and BridgeInputInterface parameters have a vendor prefix.
+
 @include examples/example_qos_classification.odl
 
 @section example_classification_device Device Based Classifications

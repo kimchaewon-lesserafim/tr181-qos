@@ -83,6 +83,8 @@
 
 static int qos_classification_set_query_input_interface(const qos_classification_t* const classification, netmodel_query_t* query);
 static int qos_classification_set_query_output_interface(const qos_classification_t* const classification, netmodel_query_t* query);
+static int qos_classification_set_query_bridge_input_interface(const qos_classification_t* const classification, netmodel_query_t* query);
+static int qos_classification_set_query_bridge_output_interface(const qos_classification_t* const classification, netmodel_query_t* query);
 
 int qos_classification_delete(qos_classification_t** classification) {
     int retval = -1;
@@ -148,10 +150,56 @@ exit:
     return retval;
 }
 
+static int qos_classification_bridge_input_interface_init(qos_classification_t* const classification) {
+    int retval = -1;
+    const char* interface = NULL;
+    netmodel_query_t* query = NULL;
+
+    when_null(classification, exit);
+
+    retval = 0;
+
+    interface = qos_classification_dm_get_bridge_input_interface(classification);
+    when_str_empty(interface, exit);
+
+    query = netmodel_openQuery_getFirstParameter(interface, qos_config_get_name(), "NetDevName", "netdev-bound", "down",
+                                                 qos_classification_bridge_input_interface_netdevname_changed, (qos_classification_t*) classification);
+    when_null_status(query, exit, retval = -1);
+
+    retval = qos_classification_set_query_bridge_input_interface(classification, query);
+
+exit:
+    return retval;
+}
+
+static int qos_classification_bridge_output_interface_init(qos_classification_t* const classification) {
+    int retval = -1;
+    const char* interface = NULL;
+    netmodel_query_t* query = NULL;
+
+    when_null(classification, exit);
+
+    retval = 0;
+
+    interface = qos_classification_dm_get_bridge_output_interface(classification);
+    when_str_empty(interface, exit);
+
+    query = netmodel_openQuery_getFirstParameter(interface, qos_config_get_name(), "NetDevName", "netdev-bound", "down",
+                                                 qos_classification_bridge_output_interface_netdevname_changed, (qos_classification_t*) classification);
+    when_null_status(query, exit, retval = -1);
+
+    retval = qos_classification_set_query_bridge_output_interface(classification, query);
+
+exit:
+    return retval;
+}
+
 static int qos_classification_interface_init(qos_classification_t* const classification) {
     int retval = 0;
     retval |= qos_classification_input_interface_init(classification);
     retval |= qos_classification_output_interface_init(classification);
+    retval |= qos_classification_bridge_input_interface_init(classification);
+    retval |= qos_classification_bridge_output_interface_init(classification);
     return retval;
 }
 
@@ -184,6 +232,7 @@ int qos_classification_init(qos_classification_t* const classification, amxd_obj
     when_failed(fw_folder_new(&classification->folder4), exit);
     when_failed(fw_folder_new(&classification->folder6), exit);
     when_failed(qos_classification_interface_new(&classification->class_intf), exit);
+    when_failed(qos_classification_interface_new(&classification->class_bridge_intf), exit);
     when_failed(qos_classification_interface_init(classification), exit);
 
     retval = 0;
@@ -217,6 +266,7 @@ int qos_classification_deinit(qos_classification_t* const classification) {
     when_null(classification, exit);
 
     qos_classification_interface_delete(&classification->class_intf);
+    qos_classification_interface_delete(&classification->class_bridge_intf);
     classification->dm_object->priv = NULL;
     fw_folder_delete(&classification->folder4);
     fw_folder_delete(&classification->folder6);
@@ -972,6 +1022,299 @@ exit:
     return retval;
 }
 
+static int qos_classification_set_query_bridge_input_interface(const qos_classification_t* const classification, netmodel_query_t* query) {
+    int retval = -1;
+
+    when_null(classification, exit);
+    when_null(classification->class_bridge_intf, exit);
+
+    ((qos_classification_t* const) classification)->class_bridge_intf->query_input_interface = query;
+    retval = 0;
+
+exit:
+    return retval;
+}
+
+static const char* qos_classification_bridge_input_interface_get_netdev(const qos_classification_t* const classification) {
+    const char* netdev = NULL;
+
+    when_null(classification, exit);
+    when_null(classification->class_bridge_intf, exit);
+
+    netdev = ((qos_classification_t* const) classification)->class_bridge_intf->netdev_input_interface;
+
+exit:
+    return netdev;
+}
+
+static int qos_classification_bridge_input_interface_set_netdev(const qos_classification_t* const classification, const char* netdev) {
+    int retval = -1;
+
+    when_null(classification, exit);
+    when_null(classification->class_bridge_intf, exit);
+
+    free(((qos_classification_t* const) classification)->class_bridge_intf->netdev_input_interface);
+    ((qos_classification_t* const) classification)->class_bridge_intf->netdev_input_interface = netdev ? strdup(netdev) : NULL;
+    retval = 0;
+
+exit:
+    return retval;
+}
+
+static fw_rule_t* qos_classification_bridge_input_interface_get_rule(const qos_classification_t* const classification) {
+    fw_rule_t* rule = NULL;
+
+    when_null(classification, exit);
+    when_null(classification->class_bridge_intf, exit);
+
+    rule = classification->class_bridge_intf->rule_input_interface;
+
+exit:
+    return rule;
+}
+
+static int qos_classification_bridge_input_interface_set_rule(const qos_classification_t* const classification, fw_rule_t* rule) {
+    int retval = -1;
+
+    when_null(classification, exit);
+    when_null(classification->class_bridge_intf, exit);
+
+    classification->class_bridge_intf->rule_input_interface = rule;
+    retval = 0;
+
+exit:
+    return retval;
+}
+
+void qos_classification_bridge_input_interface_netdevname_changed(UNUSED const char* sig_name, const amxc_var_t* interface, void* classification_userdata) {
+    int retval = 0;
+    fw_rule_t* rule = NULL;
+    fw_folder_t* folder = NULL;
+    qos_classification_t* classification = (qos_classification_t*) classification_userdata;
+    const char* intf = amxc_var_constcast(cstring_t, interface);
+
+    when_null(classification, exit);
+
+    retval = qos_classification_bridge_input_interface_set_netdev(classification, intf);
+    when_failed(retval, exit);
+
+    folder = qos_classification_get_folder(classification);
+    when_null(folder, exit);
+
+    // Recreate classification if it was previously created for a different interface name
+    // since we cannot delete specific rules from the folder.
+    // Interface names barely ever change so reactivating the folder should have a minimal impact.
+    rule = qos_classification_bridge_input_interface_get_rule(classification);
+    if(rule != NULL) {
+        qos_classification_reset_folders(classification);
+        qos_classification_activate(classification);
+        goto exit;
+    }
+
+    rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_PHYSDEV_IN);
+    if(rule == NULL) {
+        SAH_TRACEZ_INFO(ME, "Folder has not been initialized yet for bridge input interface feature");
+        goto exit;
+    }
+
+    retval |= fw_rule_set_physdev_in(rule, intf);
+    retval |= fw_folder_push_rule(folder, rule);
+    retval |= fw_commit(fw_rule_callback);
+    retval |= fw_apply();
+    if(retval != 0) {
+        qos_classification_activate_failed(classification);
+        rule = NULL;
+    }
+
+    retval = qos_classification_bridge_input_interface_set_rule(classification, rule);
+    if(retval != 0) {
+        qos_classification_activate_failed(classification);
+    }
+
+exit:
+    return;
+}
+
+static int qos_classification_activate_feature_bridge_input_interface(const qos_classification_t* const classification,
+                                                                      fw_folder_t* folder) {
+    int retval = -1;
+    fw_rule_t* rule = NULL;
+    const char* interface = NULL;
+
+    when_null(classification, exit);
+    when_null(folder, exit);
+
+    retval = 0;
+
+    interface = qos_classification_dm_get_bridge_input_interface(classification);
+    when_str_empty(interface, exit);
+
+    // Set feature if BridgeInputInterface parameter is not empty
+    retval |= fw_folder_set_feature(folder, FW_FEATURE_PHYSDEV_IN);
+
+    interface = qos_classification_bridge_input_interface_get_netdev(classification);
+    when_str_empty(interface, exit);
+
+    // Set rule in interface if netdev interface is not empty
+    rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_PHYSDEV_IN);
+    retval |= fw_rule_set_physdev_in(rule, interface);
+    retval |= fw_folder_push_rule(folder, rule);
+    when_failed(retval, exit);
+
+    retval = qos_classification_bridge_input_interface_set_rule(classification, rule);
+    if(retval != 0) {
+        qos_classification_activate_failed(classification);
+    }
+
+exit:
+    return retval;
+}
+
+static int qos_classification_set_query_bridge_output_interface(const qos_classification_t* const classification, netmodel_query_t* query) {
+    int retval = -1;
+
+    when_null(classification, exit);
+    when_null(classification->class_bridge_intf, exit);
+
+    ((qos_classification_t* const) classification)->class_bridge_intf->query_output_interface = query;
+    retval = 0;
+
+exit:
+    return retval;
+}
+
+static const char* qos_classification_bridge_output_interface_get_netdev(const qos_classification_t* const classification) {
+    const char* netdev = NULL;
+
+    when_null(classification, exit);
+    when_null(classification->class_bridge_intf, exit);
+
+    netdev = ((qos_classification_t* const) classification)->class_bridge_intf->netdev_output_interface;
+
+exit:
+    return netdev;
+}
+
+static int qos_classification_bridge_output_interface_set_netdev(const qos_classification_t* const classification, const char* netdev) {
+    int retval = -1;
+
+    when_null(classification, exit);
+    when_null(classification->class_bridge_intf, exit);
+
+    free(((qos_classification_t* const) classification)->class_bridge_intf->netdev_output_interface);
+    ((qos_classification_t* const) classification)->class_bridge_intf->netdev_output_interface = netdev ? strdup(netdev) : NULL;
+    retval = 0;
+
+exit:
+    return retval;
+}
+
+static fw_rule_t* qos_classification_bridge_output_interface_get_rule(const qos_classification_t* const classification) {
+    fw_rule_t* rule = NULL;
+
+    when_null(classification, exit);
+    when_null(classification->class_bridge_intf, exit);
+
+    rule = classification->class_bridge_intf->rule_output_interface;
+
+exit:
+    return rule;
+}
+
+static int qos_classification_bridge_output_interface_set_rule(const qos_classification_t* const classification, fw_rule_t* rule) {
+    int retval = -1;
+
+    when_null(classification, exit);
+    when_null(classification->class_bridge_intf, exit);
+
+    classification->class_bridge_intf->rule_output_interface = rule;
+    retval = 0;
+
+exit:
+    return retval;
+}
+
+void qos_classification_bridge_output_interface_netdevname_changed(UNUSED const char* sig_name, const amxc_var_t* interface, void* classification_userdata) {
+    int retval = 0;
+    fw_rule_t* rule = NULL;
+    fw_folder_t* folder = NULL;
+    qos_classification_t* classification = (qos_classification_t*) classification_userdata;
+    const char* intf = amxc_var_constcast(cstring_t, interface);
+
+    when_null(classification, exit);
+
+    retval = qos_classification_bridge_output_interface_set_netdev(classification, intf);
+    when_failed(retval, exit);
+
+    folder = qos_classification_get_folder(classification);
+    when_null(folder, exit);
+
+    // Recreate classification if it was previously created for a different interface name
+    // since we cannot delete specific rules from the folder.
+    // Interface names barely ever change so reactivating the folder should have a minimal impact.
+    rule = qos_classification_bridge_output_interface_get_rule(classification);
+    if(rule != NULL) {
+        qos_classification_reset_folders(classification);
+        qos_classification_activate(classification);
+        goto exit;
+    }
+
+    rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_PHYSDEV_OUT);
+    if(rule == NULL) {
+        SAH_TRACEZ_INFO(ME, "Folder has not been initialized yet for output interface feature");
+        goto exit;
+    }
+
+    retval |= fw_rule_set_physdev_out(rule, intf);
+    retval |= fw_folder_push_rule(folder, rule);
+    retval |= fw_commit(fw_rule_callback);
+    retval |= fw_apply();
+    if(retval != 0) {
+        qos_classification_activate_failed(classification);
+        rule = NULL;
+    }
+
+    retval = qos_classification_bridge_output_interface_set_rule(classification, rule);
+    if(retval != 0) {
+        qos_classification_activate_failed(classification);
+    }
+
+exit:
+    return;
+}
+
+static int qos_classification_activate_feature_bridge_output_interface(const qos_classification_t* const classification,
+                                                                       fw_folder_t* folder) {
+    int retval = -1;
+    const char* interface = NULL;
+    fw_rule_t* rule = NULL;
+
+    when_null(classification, exit);
+    when_null(folder, exit);
+
+    retval = 0;
+
+    interface = qos_classification_dm_get_bridge_output_interface(classification);
+    when_str_empty(interface, exit);
+
+    // Set feature if BridgeOutputInterface parameter is not empty
+    retval |= fw_folder_set_feature(folder, FW_FEATURE_PHYSDEV_OUT);
+
+    interface = qos_classification_bridge_output_interface_get_netdev(classification);
+    when_str_empty(interface, exit);
+
+    // Set rule out interface if netdev interface is not empty
+    rule = fw_folder_fetch_feature_rule(folder, FW_FEATURE_PHYSDEV_OUT);
+    retval |= fw_rule_set_physdev_out(rule, interface);
+    retval |= fw_folder_push_rule(folder, rule);
+    when_failed(retval, exit);
+
+    qos_classification_bridge_output_interface_set_rule(classification, rule);
+
+exit:
+    return retval;
+}
+
 static int qos_classification_activate_feature_dscp(const qos_classification_t* const classification,
                                                     fw_folder_t* folder) {
 
@@ -1178,6 +1521,8 @@ static int qos_classification_activate_set_feature_rules(const qos_classificatio
 
     retval |= qos_classification_activate_feature_input_interface(classification, folder);
     retval |= qos_classification_activate_feature_output_interface(classification, folder);
+    retval |= qos_classification_activate_feature_bridge_input_interface(classification, folder);
+    retval |= qos_classification_activate_feature_bridge_output_interface(classification, folder);
     retval |= qos_classification_activate_feature_dscp(classification, folder);
     retval |= qos_classification_activate_feature_pbit(classification, folder);
     retval |= qos_classification_activate_feature_mark(classification, folder);
@@ -1510,4 +1855,36 @@ const char* qos_classification_dm_get_direction(const qos_classification_t* cons
 exit:
     amxc_string_delete(&param);
     return retval;
+}
+
+const char* qos_classification_dm_get_bridge_output_interface(const qos_classification_t* const classification) {
+    amxc_string_t* param = NULL;
+    const char* bridge_output_interface = NULL;
+
+    when_null(classification, exit);
+
+    param = qos_config_get_prefixed_parameter("BridgeOutputInterface");
+    when_null(param, exit);
+
+    bridge_output_interface = amxc_var_constcast(cstring_t, amxd_object_get_param_value(classification->dm_object, amxc_string_get(param, 0)));
+
+exit:
+    amxc_string_delete(&param);
+    return bridge_output_interface;
+}
+
+const char* qos_classification_dm_get_bridge_input_interface(const qos_classification_t* const classification) {
+    amxc_string_t* param = NULL;
+    const char* bridge_input_interface = NULL;
+
+    when_null(classification, exit);
+
+    param = qos_config_get_prefixed_parameter("BridgeInputInterface");
+    when_null(param, exit);
+
+    bridge_input_interface = amxc_var_constcast(cstring_t, amxd_object_get_param_value(classification->dm_object, amxc_string_get(param, 0)));
+
+exit:
+    amxc_string_delete(&param);
+    return bridge_input_interface;
 }

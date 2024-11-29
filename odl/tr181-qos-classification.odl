@@ -121,9 +121,7 @@
         /**
             Classification criterion.
 
-            The value MUST be the Path Name of a table row. If the referenced
-            object is deleted, the parameter value MUST be set to an empty
-            string.
+            The value MUST be the Path Name of a table row.
 
             This specifies the ingress interface associated with the entry. It
             MAY be a layer 1, 2 or 3 interface, however, the types of
@@ -135,6 +133,9 @@
             encapsulated (such packets are conceptually similar to
             locally-generated traffic). For example, this parameter might
             reference a GRE.Tunnel or a MAP.Domain instance.
+
+            Cannot be used in combination with the BridgeInputInterface or
+            BridgeOutputInterface parameter.
             @version 2.12
         */
         %persistent string Interface {
@@ -145,9 +146,7 @@
         /**
             Classification criterion.
 
-            The value MUST be the Path Name of a table row. If the referenced
-            object is deleted, the parameter value MUST be set to an empty
-            string.
+            The value MUST be the Path Name of a table row.
 
             This specifies the egress interface associated with the entry. It
             MAY be a layer 1, 2 or 3 interface, however, the types of
@@ -159,9 +158,46 @@
             encapsulated (such packets are conceptually similar to
             locally-generated traffic). For example, this parameter might
             reference a GRE.Tunnel or a MAP.Domain instance.
+
+            Cannot be used in combination with the BridgeInputInterface or
+            BridgeOutputInterface parameter.
             @version 2.17
         */
         %persistent string '${prefix_}OutputInterface' {
+            on action validate call check_maximum_length 256;
+            on action write call set_normalized_object_ref;
+        }
+
+        /**
+            Classification criterion.
+
+            The value MUST be the Path Name of a table row.
+
+            This specifies the ingress interface associated with the entry. It
+            MUST be a layer 2 interface. It is used to handle bridged traffic.
+            Cannot be used in combination with the Interface or OutputInterface
+            parameter.
+
+            @version 2.18
+        */
+        %persistent string '${prefix_}BridgeInputInterface' {
+            on action validate call check_maximum_length 256;
+            on action write call set_normalized_object_ref;
+        }
+
+        /**
+            Classification criterion.
+
+            The value MUST be the Path Name of a table row.
+
+            This specifies the egress interface associated with the entry. It
+            MUST be a layer 2 interface. It is used to handle bridged traffic.
+            Cannot be used in combination with the Interface or OutputInterface
+            parameter.
+
+            @version 2.18
+        */
+        %persistent string '${prefix_}BridgeOutputInterface' {
             on action validate call check_maximum_length 256;
             on action write call set_normalized_object_ref;
         }

@@ -108,6 +108,7 @@ typedef struct _qos_classification {
     fw_folder_t* folder6;
     bool ip_based;            /**< Default true; set to false if device based classification */
     qos_classification_interface_t* class_intf;
+    qos_classification_interface_t* class_bridge_intf;
     qos_classification_device_t* class_device;
 } qos_classification_t;
 //! [architecture classification struct]
@@ -261,6 +262,8 @@ static inline bool qos_classification_dhcp_type_is_dhcpv4(const qos_classificati
 
 const char* qos_classification_dm_get_output_interface(const qos_classification_t* const classification);
 const char* qos_classification_dm_get_direction(const qos_classification_t* const classification);
+const char* qos_classification_dm_get_bridge_input_interface(const qos_classification_t* const classification);
+const char* qos_classification_dm_get_bridge_output_interface(const qos_classification_t* const classification);
 
 int qos_classification_new(qos_classification_t** classification, amxd_object_t* classification_instance);
 int qos_classification_init(qos_classification_t* const classification, amxd_object_t* const classification_instance);
@@ -281,6 +284,8 @@ int qos_classification_activate_failed(const qos_classification_t* const classif
 
 void qos_classification_input_interface_netdevname_changed(const char* sig_name, const amxc_var_t* data, void* priv);
 void qos_classification_output_interface_netdevname_changed(const char* sig_name, const amxc_var_t* data, void* priv);
+void qos_classification_bridge_input_interface_netdevname_changed(const char* sig_name, const amxc_var_t* data, void* priv);
+void qos_classification_bridge_output_interface_netdevname_changed(const char* sig_name, const amxc_var_t* data, void* priv);
 
 #ifdef __cplusplus
 }

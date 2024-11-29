@@ -118,7 +118,7 @@ static amxd_object_t* get_queue_instance(uint32_t index) {
     return queue_instance;
 }
 
-static amxd_object_t* test_add_classification_with_in_out_interfaces(const char* alias) {
+static amxd_object_t* test_add_classification_with_in_out_interfaces(const char* alias, bool bridge) {
     amxd_object_t* classification_object = NULL;
     qos_classification_t* classification = NULL;
     amxc_var_t* params = NULL;
@@ -135,8 +135,13 @@ static amxd_object_t* test_add_classification_with_in_out_interfaces(const char*
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "Alias", alias);
     amxc_var_add_key(bool, params, "Enable", true);
-    amxc_var_add_key(cstring_t, params, "Interface", "Device.IP.Interface.1");
-    amxc_var_add_key(cstring_t, params, "OutputInterface", "Device.IP.Interface.2");
+    if(bridge) {
+        amxc_var_add_key(cstring_t, params, "BridgeInputInterface", "Device.IP.Interface.1");
+        amxc_var_add_key(cstring_t, params, "BridgeOutputInterface", "Device.IP.Interface.2");
+    } else {
+        amxc_var_add_key(cstring_t, params, "Interface", "Device.IP.Interface.1");
+        amxc_var_add_key(cstring_t, params, "OutputInterface", "Device.IP.Interface.2");
+    }
     amxc_var_add_key(cstring_t, params, "Direction", "Forward");
     amxc_var_add_key(int32_t, params, "DSCPMark", 8);
     assert_int_equal(amxd_object_invoke_function(classification_object, "_add", &args, &ret), 0);
@@ -149,11 +154,20 @@ static amxd_object_t* test_add_classification_with_in_out_interfaces(const char*
     // but firewall rules are NULL until Netmodel cbs are called (with non-NULL data)
     classification = (qos_classification_t*) classification_object->priv;
     assert_non_null(classification);
-    assert_non_null(classification->class_intf);
-    assert_non_null(classification->class_intf->query_input_interface);
-    assert_non_null(classification->class_intf->query_output_interface);
-    assert_null(classification->class_intf->rule_input_interface);
-    assert_null(classification->class_intf->rule_output_interface);
+
+    if(bridge) {
+        assert_non_null(classification->class_bridge_intf);
+        assert_non_null(classification->class_bridge_intf->query_input_interface);
+        assert_non_null(classification->class_bridge_intf->query_output_interface);
+        assert_null(classification->class_bridge_intf->rule_input_interface);
+        assert_null(classification->class_bridge_intf->rule_output_interface);
+    } else {
+        assert_non_null(classification->class_intf);
+        assert_non_null(classification->class_intf->query_input_interface);
+        assert_non_null(classification->class_intf->query_output_interface);
+        assert_null(classification->class_intf->rule_input_interface);
+        assert_null(classification->class_intf->rule_output_interface);
+    }
 
     amxc_var_clean(&args);
     amxc_var_clean(&ret);
@@ -769,7 +783,7 @@ void test_dm_qos_classification_with_in_out_interfaces(UNUSED void** state) {
     amxc_var_init(&data_input_intf);
     amxc_var_init(&data_output_intf);
 
-    classification_object = test_add_classification_with_in_out_interfaces(alias);
+    classification_object = test_add_classification_with_in_out_interfaces(alias, false);
     assert_non_null(classification_object);
 
     classification = (qos_classification_t*) classification_object->priv;
@@ -805,7 +819,7 @@ void test_dm_qos_classification_interfaces_can_change(UNUSED void** state) {
     amxc_var_init(&data_input_intf);
     amxc_var_init(&data_output_intf);
 
-    classification_object = test_add_classification_with_in_out_interfaces(alias);
+    classification_object = test_add_classification_with_in_out_interfaces(alias, false);
     assert_non_null(classification_object);
 
     classification = (qos_classification_t*) classification_object->priv;
@@ -961,4 +975,90 @@ void test_dm_qos_classification_order_bug(UNUSED void** state) {
 
     amxc_var_clean(&args);
     amxc_var_clean(&ret);
+}
+
+void test_dm_qos_classification_with_in_out_bridge_interfaces(UNUSED void** state) {
+    amxd_object_t* classification_object = NULL;
+    qos_classification_t* classification = NULL;
+    const char* alias = "class-bridge-interfaces";
+    amxc_var_t data_input_intf;
+    amxc_var_t data_output_intf;
+
+    amxc_var_init(&data_input_intf);
+    amxc_var_init(&data_output_intf);
+
+    classification_object = test_add_classification_with_in_out_interfaces(alias, true);
+    assert_non_null(classification_object);
+
+    classification = (qos_classification_t*) classification_object->priv;
+    assert_non_null(classification);
+
+    // Call Netmodel callback functions and check whether the rules are created
+    amxc_var_set(cstring_t, &data_input_intf, "eth1");
+    qos_classification_bridge_input_interface_netdevname_changed(NULL, &data_input_intf, classification);
+    assert_non_null(classification->class_bridge_intf->rule_input_interface);
+    assert_string_equal(classification->class_bridge_intf->netdev_input_interface, "eth1");
+
+    amxc_var_set(cstring_t, &data_output_intf, "eth2");
+    qos_classification_bridge_output_interface_netdevname_changed(NULL, &data_output_intf, classification);
+    assert_non_null(classification->class_bridge_intf->rule_output_interface);
+    assert_string_equal(classification->class_bridge_intf->netdev_output_interface, "eth2");
+
+    // Clean up
+    test_del_classification_instance(alias);
+
+    amxc_var_clean(&data_input_intf);
+    amxc_var_clean(&data_output_intf);
+}
+
+void test_dm_qos_classification_bridge_interfaces_can_change(UNUSED void** state) {
+    amxd_object_t* classification_object = NULL;
+    qos_classification_t* classification = NULL;
+    const char* alias = "class-interfaces";
+    fw_rule_t* rule_old_input_interface = NULL;
+    fw_rule_t* rule_old_output_interface = NULL;
+    amxc_var_t data_input_intf;
+    amxc_var_t data_output_intf;
+
+    amxc_var_init(&data_input_intf);
+    amxc_var_init(&data_output_intf);
+
+    classification_object = test_add_classification_with_in_out_interfaces(alias, true);
+    assert_non_null(classification_object);
+
+    classification = (qos_classification_t*) classification_object->priv;
+    assert_non_null(classification);
+
+    // Call Netmodel callback functions and check whether the rules are created.
+    amxc_var_set(cstring_t, &data_input_intf, "eth1");
+    qos_classification_bridge_input_interface_netdevname_changed(NULL, &data_input_intf, classification);
+    rule_old_input_interface = classification->class_bridge_intf->rule_input_interface;
+    assert_non_null(rule_old_input_interface);
+    assert_string_equal(classification->class_bridge_intf->netdev_input_interface, "eth1");
+
+    amxc_var_set(cstring_t, &data_output_intf, "eth2");
+    qos_classification_bridge_output_interface_netdevname_changed(NULL, &data_output_intf, classification);
+    rule_old_output_interface = classification->class_bridge_intf->rule_output_interface;
+    assert_non_null(rule_old_output_interface);
+    assert_string_equal(classification->class_bridge_intf->netdev_output_interface, "eth2");
+
+    // Call Netmodel callback functions and check whether the rule pointers are different than
+    // before, because new rules will be created. Also check that the interfaces have changed.
+    amxc_var_set(cstring_t, &data_input_intf, "wlan1");
+    qos_classification_bridge_input_interface_netdevname_changed(NULL, &data_input_intf, classification);
+    assert_non_null(classification->class_bridge_intf->rule_input_interface);
+    assert_ptr_not_equal(classification->class_bridge_intf->rule_input_interface, rule_old_input_interface);
+    assert_string_equal(classification->class_bridge_intf->netdev_input_interface, "wlan1");
+
+    amxc_var_set(cstring_t, &data_output_intf, "wlan2");
+    qos_classification_bridge_output_interface_netdevname_changed(NULL, &data_output_intf, classification);
+    assert_non_null(classification->class_bridge_intf->rule_output_interface);
+    assert_ptr_not_equal(classification->class_bridge_intf->rule_output_interface, rule_old_output_interface);
+    assert_string_equal(classification->class_bridge_intf->netdev_output_interface, "wlan2");
+
+    // Clean up
+    test_del_classification_instance(alias);
+
+    amxc_var_clean(&data_input_intf);
+    amxc_var_clean(&data_output_intf);
 }

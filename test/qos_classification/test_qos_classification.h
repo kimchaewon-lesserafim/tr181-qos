@@ -93,5 +93,7 @@ void test_dm_qos_classification_with_in_out_interfaces(void** state);
 void test_dm_qos_classification_interfaces_can_change(void** state);
 void test_dm_qos_classification_with_different_directions(void** state);
 void test_dm_qos_classification_order_bug(void** state);
+void test_dm_qos_classification_with_in_out_bridge_interfaces(void** state);
+void test_dm_qos_classification_bridge_interfaces_can_change(void** state);
 
 #endif // __TEST_QOS_CLASSIFICATION_H__
