@@ -27,7 +27,7 @@ of this section is about the specific tr181-qos settings.
     <td>The name of this component. This is @c tr181-qos and must not be altered.</td>
   </tr>
   <tr>
-    <td>@b prefix_</td>
+    <td>@b global_vendor_prefix_</td>
     <td>This defines the prefix that is added to vendor defined data model parameters and objects.</td>
   </tr>
   <tr>
