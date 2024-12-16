@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.5.0 - 2024-12-16(09:21:51 +0000)
+
+### Other
+
+- [QoS] Add iptables-physdev compatibility
+
 ## Release v4.4.0 - 2024-11-28(11:49:23 +0000)
 
 ### Other

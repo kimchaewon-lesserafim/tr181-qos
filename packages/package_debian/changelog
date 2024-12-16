@@ -1,3 +1,9 @@
+tr181-qos (4.5.0) unstable; urgency=medium
+
+  * [QoS] Add iptables-physdev compatibility
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 16 Dec 2024 09:21:51 +0000
+
 tr181-qos (4.4.0) unstable; urgency=medium
 
   * [QoS] It should be possible to specify interfaces using alias paths
