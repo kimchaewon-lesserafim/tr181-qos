@@ -121,12 +121,6 @@ static amxd_object_t* queue_stats_add_instance(const char* alias, const bool ena
     queue_stats_object = get_queue_stats_object();
     assert_non_null(queue_stats_object);
 
-    // Read handler is called for checking keys are unique
-    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_RETRIEVE_STATS);
-    expect_any(__wrap_qos_module_exec_api_function, module_name);
-    will_return(__wrap_qos_module_exec_api_function, 0);
-
-    // Read handler is called to build the add response variant, which requires reading the keys
     expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_RETRIEVE_STATS);
     expect_any(__wrap_qos_module_exec_api_function, module_name);
     will_return(__wrap_qos_module_exec_api_function, 0);
