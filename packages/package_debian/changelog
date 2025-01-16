@@ -1,3 +1,10 @@
+tr181-qos (4.5.1) unstable; urgency=medium
+
+  * adapt synt to prpl-foundation
+  * [tr181-qos] Unit tests are failing
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 16 Jan 2025 09:30:48 +0000
+
 tr181-qos (4.5.0) unstable; urgency=medium
 
   * [QoS] Add iptables-physdev compatibility
