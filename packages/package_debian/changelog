@@ -1,3 +1,9 @@
+tr181-qos (4.5.2) unstable; urgency=medium
+
+  * [AP] QOS implementation
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 29 Jan 2025 14:26:13 +0000
+
 tr181-qos (4.5.1) unstable; urgency=medium
 
   * adapt synt to prpl-foundation
