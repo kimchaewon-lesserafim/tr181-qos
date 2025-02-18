@@ -160,8 +160,8 @@ void qos_queue_update_stats(amxd_object_t* queue, amxc_var_t* stats) {
     amxd_param_t* CurrentShapingRate = amxd_object_get_param_def(queue, "CurrentShapingRate");
     amxd_param_t* CurrentAssuredRate = amxd_object_get_param_def(queue, "CurrentAssuredRate");
 
-    amxc_var_set(int32_t, &CurrentShapingRate->value, ((stats) ? GETP_INT32(stats, "CurrentShapingRate") : -1));
-    amxc_var_set(int32_t, &CurrentAssuredRate->value, ((stats) ? GETP_INT32(stats, "CurrentAssuredRate") : -1));
+    amxc_var_set(int64_t, &CurrentShapingRate->value, ((stats) ? GETP_INT64(stats, "CurrentShapingRate") : -1));
+    amxc_var_set(int64_t, &CurrentAssuredRate->value, ((stats) ? GETP_INT64(stats, "CurrentAssuredRate") : -1));
 }
 
 amxd_object_t* qos_queue_asked(amxd_object_t* object) {

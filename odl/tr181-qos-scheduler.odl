@@ -116,9 +116,9 @@
             If > 100, in bits per second.
 
             A value of -1 indicates no shaping.
-            @version 2.16
+            @version 2.18
         */
-        %persistent int32 ShapingRate {
+        %persistent int64 ShapingRate {
             default -1;
         }
 
@@ -128,9 +128,9 @@
             Must be > 0 and < ShapingRate, for a valid rate.
 
             A value of -1 indicates the ShapingRate's value is not used.
-            @version 2.16
+            @version 2.18
         */
-        %persistent int32 AssuredRate {
+        %persistent int64 AssuredRate {
             default -1;
         }
 

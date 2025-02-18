@@ -124,9 +124,9 @@
             ATM layer is rate-constrained, then the rate is calculated relative
             to this rate. Otherwise, the rate is calculated relative to the
             physical-layer DSL rate.
-            @version 2.12
+            @version 2.18
         */
-        %persistent int32 ShapingRate {
+        %persistent int64 ShapingRate {
             default -1;
         }
 

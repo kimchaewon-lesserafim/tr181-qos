@@ -261,9 +261,9 @@
             the ATM layer is rate-constrained, then the rate is calculated
             relative to this rate. Otherwise, the rate is calculated relative
             to the physical-layer DSL rate.
-            @version 2.12
+            @version 2.18
         */
-        %persistent int32 ShapingRate {
+        %persistent int64 ShapingRate {
             default -1;
         }
 
@@ -303,9 +303,9 @@
             If the Queue is active, the CurrentShapingRate must reflect the
             actual configured ShapingRate, in bits per second per second. -1
             means no rate due to do Queue not active.
-            @version 2.16
+            @version 2.18
         */
-        %persistent int32 CurrentShapingRate {
+        %persistent int64 CurrentShapingRate {
             default -1;
         }
 
@@ -319,9 +319,9 @@
 
             A value of -1 indicates no shaping.
 
-            @version 2.16
+            @version 2.18
         */
-        %persistent int32 AssuredRate {
+        %persistent int64 AssuredRate {
             default -1;
         }
 
@@ -329,9 +329,9 @@
             If the Queue is active, the CurrentAssuredRate must reflect the
             actual configured AssuredRate, in bits per second. -1 means no rate
             due to do Queue not active.
-            @version 2.16
+            @version 2.18
         */
-        %persistent int32 CurrentAssuredRate {
+        %persistent int64 CurrentAssuredRate {
             default -1;
         }
 

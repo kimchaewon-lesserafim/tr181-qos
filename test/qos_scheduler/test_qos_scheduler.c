@@ -99,8 +99,8 @@ static inline amxd_object_t* get_scheduler_object(void) {
 }
 
 static amxd_object_t* scheduler_add_instance(const char* alias, const bool enable, const char* interface,
-                                             const char* scheduler_algorithm, const int32_t shaping_rate,
-                                             const int32_t assured_rate, const char* default_queue) {
+                                             const char* scheduler_algorithm, const int64_t shaping_rate,
+                                             const int64_t assured_rate, const char* default_queue) {
 
     int retval = -1;
     amxd_object_t* scheduler_object = NULL;
@@ -120,11 +120,11 @@ static amxd_object_t* scheduler_add_instance(const char* alias, const bool enabl
     }
 
     if(shaping_rate >= 0) {
-        amxc_var_add_key(int32_t, parameters, "ShapingRate", shaping_rate);
+        amxc_var_add_key(int64_t, parameters, "ShapingRate", shaping_rate);
     }
 
     if(assured_rate >= 0) {
-        amxc_var_add_key(int32_t, parameters, "AssuredRate", assured_rate);
+        amxc_var_add_key(int64_t, parameters, "AssuredRate", assured_rate);
     }
 
     if(default_queue) {
