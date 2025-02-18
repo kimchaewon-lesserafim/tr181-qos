@@ -680,8 +680,8 @@ void test_qos_queue_dm_get_scheduler_algorithm(UNUSED void** state) {
 
 void test_qos_queue_dm_get_shaping_rate(UNUSED void** state) {
     uint32_t index = 1;
-    int32_t rate;
-    int32_t rate_dm = 20;
+    int64_t rate;
+    int64_t rate_dm = 20;
     amxd_object_t* queue_instance = NULL;
     qos_queue_t* queue = NULL;
 
@@ -700,8 +700,8 @@ void test_qos_queue_dm_get_shaping_rate(UNUSED void** state) {
 
 void test_qos_queue_dm_get_assured_rate(UNUSED void** state) {
     uint32_t index = 1;
-    int32_t rate;
-    int32_t rate_dm = 20;
+    int64_t rate;
+    int64_t rate_dm = 20;
     amxd_object_t* queue_instance = NULL;
     qos_queue_t* queue = NULL;
 
@@ -740,26 +740,26 @@ void test_qos_queue_dm_get_shaping_burst_size(UNUSED void** state) {
 
 void test_qos_queue_update_stats(UNUSED void** state) {
     uint32_t index = 1;
-    int32_t current_shaping_rate;
-    int32_t current_assured_rate;
+    int64_t current_shaping_rate;
+    int64_t current_assured_rate;
     amxd_object_t* queue_instance = NULL;
     amxc_var_t stats;
 
     assert_int_equal(amxc_var_init(&stats), 0);
 
     amxc_var_set_type(&stats, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(int32_t, &stats, "CurrentShapingRate", 70000);
-    amxc_var_add_key(int32_t, &stats, "CurrentAssuredRate", 50000);
+    amxc_var_add_key(int64_t, &stats, "CurrentShapingRate", 70000);
+    amxc_var_add_key(int64_t, &stats, "CurrentAssuredRate", 50000);
 
     queue_instance = get_queue_instance(index);
     assert_non_null(queue_instance->priv);
 
     qos_queue_update_stats(queue_instance, &stats);
 
-    current_shaping_rate = amxd_object_get_value(int32_t, queue_instance, "CurrentShapingRate", NULL);
+    current_shaping_rate = amxd_object_get_value(int64_t, queue_instance, "CurrentShapingRate", NULL);
     assert_int_equal(current_shaping_rate, 70000);
 
-    current_assured_rate = amxd_object_get_value(int32_t, queue_instance, "CurrentAssuredRate", NULL);
+    current_assured_rate = amxd_object_get_value(int64_t, queue_instance, "CurrentAssuredRate", NULL);
     assert_int_equal(current_assured_rate, 50000);
 
     amxc_var_clean(&stats);
