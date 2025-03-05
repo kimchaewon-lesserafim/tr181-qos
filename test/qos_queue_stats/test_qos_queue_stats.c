@@ -497,7 +497,7 @@ void test_qos_queue_stats_dm_get_interface(UNUSED void** state) {
     assert_null(intf_name);
 
     intf_name = qos_queue_stats_dm_get_interface(queue_stats);
-    assert_string_equal(intf_name, "Device.IP.Interface.7.");
+    assert_string_equal(intf_name, "Device.IP.Interface.7");
 }
 
 void test_qos_queue_stats_interface_netdevname_changed(UNUSED void** state) {

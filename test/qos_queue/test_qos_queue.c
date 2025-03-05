@@ -537,7 +537,7 @@ void test_qos_queue_dm_get_interface(UNUSED void** state) {
     assert_null(intf_name);
 
     intf_name = qos_queue_dm_get_interface(queue);
-    assert_string_equal(intf_name, "Device.IP.Interface.2.");
+    assert_string_equal(intf_name, "Device.IP.Interface.2");
 }
 
 void test_qos_queue_dm_get_all_interfaces(UNUSED void** state) {

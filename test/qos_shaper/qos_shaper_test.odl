@@ -11,12 +11,12 @@ include "../../odl/tr181-qos_definition.odl";
     object QoS.Shaper {
         instance add(0, "shaper-1") {
             parameter Enable = true;
-            parameter Interface = "Device.IP.Interface.2.";
+            parameter Interface = "Device.IP.Interface.2";
         }
 
         instance add(0, "shaper-2") {
             parameter Enable = true;
-            parameter Interface = "Device.IP.Interface.7.";
+            parameter Interface = "Device.IP.Interface.7";
         }
     }
 }
