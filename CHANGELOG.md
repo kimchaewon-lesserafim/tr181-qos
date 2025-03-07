@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.6.0 - 2025-03-07(17:37:46 +0000)
+
+### Other
+
+- [Plugin][tr181-qos][Branch 'import_dev_prefix'] failed to be loaded at runtime
+
 ## Release v4.5.3 - 2025-03-05(10:36:54 +0000)
 
 ### Other

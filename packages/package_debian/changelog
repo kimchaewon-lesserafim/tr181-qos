@@ -1,3 +1,9 @@
+tr181-qos (4.6.0) unstable; urgency=medium
+
+  * [Plugin][tr181-qos][Branch 'import_dev_prefix'] failed to be loaded at runtime
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 07 Mar 2025 17:37:46 +0000
+
 tr181-qos (4.5.3) unstable; urgency=medium
 
   * [Terminating dot][tr181] fix QoS
