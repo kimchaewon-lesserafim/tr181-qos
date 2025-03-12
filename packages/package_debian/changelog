@@ -1,4 +1,4 @@
-tr181-qos (4.7.0) unstable; urgency=medium
+tr181-qos (5.0.0) unstable; urgency=medium
 
   * - Cannot set ShapingRate above INT_MAX32 or to percentage value
 
