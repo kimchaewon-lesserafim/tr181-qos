@@ -1,3 +1,9 @@
+tr181-qos (4.7.0) unstable; urgency=medium
+
+  * - Cannot set ShapingRate above INT_MAX32 or to percentage value
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 12 Mar 2025 12:50:19 +0000
+
 tr181-qos (4.6.0) unstable; urgency=medium
 
   * [Plugin][tr181-qos][Branch 'import_dev_prefix'] failed to be loaded at runtime
