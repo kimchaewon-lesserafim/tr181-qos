@@ -91,7 +91,7 @@ exit:
 
 amxc_string_t* qos_config_get_prefixed_parameter(const char* param) {
     amxc_string_t* result = NULL;
-    const char* prefix = GET_CHAR(qos_get_config(), "prefix_");
+    const char* prefix = GET_CHAR(qos_get_config(), "global_vendor_prefix_");
 
     when_str_empty(param, exit);
 

@@ -190,7 +190,7 @@ void test_qos_config_get_prefixed_parameter(UNUSED void** state) {
 
     result = qos_config_get_prefixed_parameter("Direction");
     assert_non_null(result);
-    assert_string_equal(amxc_string_get(result, 0), "X_PRPL-COM_Direction");
+    assert_string_equal(amxc_string_get(result, 0), "X_TEST-COM_Direction");
 
     amxc_string_delete(&result);
 }

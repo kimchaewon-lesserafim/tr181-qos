@@ -10,7 +10,7 @@
                 parameter IPVersion = 4;
 
                 //Result
-                parameter X_PRPL-COM_Direction = "Output";
+                parameter '${global_vendor_prefix_}Direction' = "Output";
                 parameter DSCPMark = 48;
                 parameter TrafficClass = 2;
             }
@@ -25,7 +25,7 @@
                 parameter IPVersion = 4;
 
                 //Result
-                parameter X_PRPL-COM_Direction = "Prerouting";
+                parameter '${global_vendor_prefix_}Direction' = "Prerouting";
                 parameter TrafficClass = 3;
             }
 
@@ -34,11 +34,11 @@
 
                 //Criteria
                 parameter Interface = "Device.IP.Interface.3";
-                parameter X_PRPL-COM_OutputInterface = "Device.IP.Interface.2";
+                parameter '${global_vendor_prefix_}OutputInterface' = "Device.IP.Interface.2";
                 parameter IPVersion = 4;
 
                 //Result
-                parameter X_PRPL-COM_Direction = "Forward";
+                parameter '${global_vendor_prefix_}Direction' = "Forward";
                 parameter DSCPMark = 8;
                 parameter TrafficClass = 3;
             }
@@ -47,11 +47,11 @@
                 parameter Enable = true;
 
                 //Criteria
-                parameter X_PRPL-COM_BridgeOutputInterface = "Device.Ethernet.Interface.2";
+                parameter '${global_vendor_prefix_}BridgeOutputInterface' = "Device.Ethernet.Interface.2";
                 parameter DSCPCheck = 56;
 
                 //Result
-                parameter X_PRPL-COM_Direction = "Forward";
+                parameter '${global_vendor_prefix_}Direction' = "Forward";
                 parameter TrafficClass = 1;
             }
         }
