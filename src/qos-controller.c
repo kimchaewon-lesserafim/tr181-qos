@@ -87,7 +87,7 @@ inline qos_t* qos_controller_get_qos(void) {
 }
 
 inline netmodel_query_t* qos_controller_get_query(netmodel_callback_t func, void* qos_type, const char* intf_name) {
-    return netmodel_openQuery_getFirstParameter(intf_name, "tr181-qos", "NetDevName", "netdev-bound && ( eth_intf || xpon )", "down", func, qos_type);
+    return netmodel_openQuery_getFirstParameter(intf_name, "tr181-qos", "NetDevName", "netdev-bound && ( eth_intf || xpon || moca )", "down", func, qos_type);
 }
 
 static inline void qos_controller_activate_shapers(void) {
