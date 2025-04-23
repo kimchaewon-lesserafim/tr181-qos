@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.0.2 - 2025-04-23(08:14:19 +0000)
+
+### Other
+
+- - [QoS][packet-interception] Intercepted traffic is not correctly classified
+
 ## Release v5.0.1 - 2025-04-16(14:52:41 +0000)
 
 ### Other

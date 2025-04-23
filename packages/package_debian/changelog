@@ -1,3 +1,9 @@
+tr181-qos (5.0.2) unstable; urgency=medium
+
+  * - [QoS][packet-interception] Intercepted traffic is not correctly classified
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 23 Apr 2025 08:14:19 +0000
+
 tr181-qos (5.0.1) unstable; urgency=medium
 
   * [QoS] Unable to configure queues on MoCA interface
