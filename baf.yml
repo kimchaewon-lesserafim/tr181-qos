@@ -1,0 +1,155 @@
+name: tr181-qos
+
+short_description: "TR-181 QoS model plugin"
+long_description: ""
+
+type: plugin
+category: tr181-manager
+
+urls:
+  opensource: "https://gitlab.com/prpl-foundation/components/core/plugins/tr181-qos"
+
+licenses:
+  - name: "BSD-2-Clause-Patent"
+    holder: "SoftAtHome"
+
+configs:
+  CONFIG_SAH_AMX_TR181_QOS:
+    super: True
+    default: y
+    type: bool
+    description: "Build A TR-181 Compatible QOS manager"
+  CONFIG_SAH_AMX_TR181_QOS_ORDER:
+    depends: SAH_AMX_TR181_QOS
+    default: 49
+    type: int
+    description: "TR-181 QoS plugin start order"
+  CONFIG_SAH_AMX_TR181_QOS_DEVICE_BASED_CLASSIFICATION:
+    super: False
+    default: y
+    type: bool
+    description: "Enable device based classification"
+
+makefiles:
+  compile:
+    - directory: "src"
+  clean:
+    - directory: "src"
+    - directory: "test"
+  test:
+    - directory: "test"
+      target: "run"
+    - directory: "test"
+      target: "coverage"
+
+doc:
+  parser: "amx"
+  doxygen: "doc/tr181-qos.doxy"
+  odl:
+    - "odl/tr181-qos-classification.odl"
+    - "odl/tr181-qos-queue.odl"
+    - "odl/tr181-qos-queuestats.odl"
+    - "odl/tr181-qos-shaper.odl"
+    - "odl/tr181-qos_definition.odl"
+    - "odl/tr181-qos-scheduler.odl"
+    - "odl/tr181-qos-node.odl"
+
+artifacts:
+- source: "odl/tr181-qos.odl"
+  destination: "/etc/amx/tr181-qos/tr181-qos.odl"
+  permissions: "0644"
+- source: "odl/tr181-qos-classification.odl"
+  destination: "/etc/amx/tr181-qos/tr181-qos-classification.odl"
+  permissions: "0644"
+- source: "odl/tr181-qos-queue.odl"
+  destination: "/etc/amx/tr181-qos/tr181-qos-queue.odl"
+  permissions: "0644"
+- source: "odl/tr181-qos-queuestats.odl"
+  destination: "/etc/amx/tr181-qos/tr181-qos-queuestats.odl"
+  permissions: "0644"
+- source: "odl/tr181-qos-shaper.odl"
+  destination: "/etc/amx/tr181-qos/tr181-qos-shaper.odl"
+  permissions: "0644"
+- source: "odl/tr181-qos_definition.odl"
+  destination: "/etc/amx/tr181-qos/tr181-qos_definition.odl"
+  permissions: "0644"
+- source: "odl/$(COMPONENT)_mapping.odl"
+  destination: "/etc/amx/tr181-device/extensions/01_device-qos_mapping.odl"
+  permissions: "0644"
+- source: "odl/tr181-qos-scheduler.odl"
+  destination: "/etc/amx/tr181-qos/tr181-qos-scheduler.odl"
+  permissions: "0644"
+- source: "odl/tr181-qos-node.odl"
+  destination: "/etc/amx/tr181-qos/tr181-qos-node.odl"
+  permissions: "0644"
+- source: "odl/$(COMPONENT)-classification-device.odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)-classification-device.odl"
+  permissions: "0644"
+  only: CONFIG_SAH_AMX_TR181_QOS_DEVICE_BASED_CLASSIFICATION
+- source: ""
+  destination: "/etc/amx/tr181-qos/defaults.d/"
+- source: "acl/admin/$(COMPONENT).json"
+  destination: "$(ACLDIR)/admin/$(COMPONENT).json"
+  permissions: "0660"
+- source: "output/$(MACHINE)/object/tr181-qos.so"
+  destination: "/usr/lib/amx/tr181-qos/tr181-qos.so"
+  permissions: "0644"
+  version: False
+- source: "$(BINDIR)/amxrt"
+  destination: "$(BINDIR)/tr181-qos"
+  symbolic: "True"
+- source: "scripts/tr181-qos.sh"
+  destination: "$(INITDIR)/$(COMPONENT)"
+  permissions: "0755"
+  debug:
+    order: $(CONFIG_SAH_AMX_TR181_QOS_ORDER)
+  init:
+    start: $(CONFIG_SAH_AMX_TR181_QOS_ORDER)
+    stop: $(CONFIG_SAH_AMX_TR181_QOS_ORDER)
+
+dependencies:
+  compile:
+  - name: "libamxc"
+    min: "*"
+  - name: "libamxp"
+    min: "*"
+  - name: "libamxd"
+    min: "*"
+  - name: "libamxo"
+    min: "*"
+  - name: "libsahtrace"
+    min: "*"
+  - name: "libfwrules"
+    min: "*"
+  - name: "libfwinterface"
+    min: "*"
+  - name: "libnetmodel"
+    min: "*"
+  - name: "libamxm"
+    min: "*"
+  - name: "libqoscommon"
+    min: "*"
+  - name: "libqosnode"
+    min: "*"
+  - name: "libqosmodule"
+    min: "*"
+  - name: "libgmap-client"
+    min: "*"
+    only: CONFIG_SAH_AMX_TR181_QOS_DEVICE_BASED_CLASSIFICATION
+  runtime:
+  - name: "libamxc"
+  - name: "libamxp"
+  - name: "libamxd"
+  - name: "libamxo"
+  - name: "amxrt"
+  - name: "libsahtrace"
+  - name: "mod-dmext"
+  - name: "libfwrules"
+  - name: "libfwinterface"
+  - name: "libnetmodel"
+  - name: "libamxm"
+  - name: "libqoscommon"
+  - name: "libqosnode"
+  - name: "libqosmodule"
+  - name: "libgmap-client"
+    only: CONFIG_SAH_AMX_TR181_QOS_DEVICE_BASED_CLASSIFICATION
