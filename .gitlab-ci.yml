@@ -1,6 +1,2 @@
-variables:
-  PC_PACKAGE_DEPS: libamxc libamxo libamxp libamxd libamxm libqosmodule sah-lib-sahtrace-dev libfwrules libfwinterface libiptc-dev libxtables-dev:i386 libip6tc-dev:i386 libip4tc-dev:i386 libxtables-dev libip6tc-dev libip4tc-dev libqosnode libqoscommon libnetmodel
-  BUILD_TARGET: tr181-qos
-
 include:
-  - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/main/ambiorix-default-pipeline.yml'
+  - remote: 'https://gitlab.com/prpl-foundation/tooling/yml-templates/raw/main/.component-pipeline.yml'
