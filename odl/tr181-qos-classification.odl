@@ -1,3 +1,4 @@
+#include "global_variables.odl";
 %define {
     /*
         TR-181 Device.QoS.Classification object definition.
@@ -163,7 +164,7 @@
             BridgeOutputInterface parameter.
             @version 2.17
         */
-        %persistent string '${prefix_}OutputInterface' {
+        %persistent string '${global_vendor_prefix_}OutputInterface' {
             on action validate call check_maximum_length 256;
             on action write call set_normalized_object_ref;
         }
@@ -180,7 +181,7 @@
 
             @version 2.18
         */
-        %persistent string '${prefix_}BridgeInputInterface' {
+        %persistent string '${global_vendor_prefix_}BridgeInputInterface' {
             on action validate call check_maximum_length 256;
             on action write call set_normalized_object_ref;
         }
@@ -197,7 +198,7 @@
 
             @version 2.18
         */
-        %persistent string '${prefix_}BridgeOutputInterface' {
+        %persistent string '${global_vendor_prefix_}BridgeOutputInterface' {
             on action validate call check_maximum_length 256;
             on action write call set_normalized_object_ref;
         }
@@ -213,7 +214,7 @@
             - Postrouting : traffic right before it leaves the gateway
             @version 2.17
          */
-        %persistent string '${prefix_}Direction' {
+        %persistent string '${global_vendor_prefix_}Direction' {
             default "Prerouting";
             on action validate call check_enum
                 [ "Prerouting", "Input", "Output", "Forward", "Postrouting" ];
