@@ -1,3 +1,9 @@
+tr181-qos (5.0.3) unstable; urgency=medium
+
+  * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 23 May 2025 15:02:55 +0000
+
 tr181-qos (5.0.2) unstable; urgency=medium
 
   * - [QoS][packet-interception] Intercepted traffic is not correctly classified
