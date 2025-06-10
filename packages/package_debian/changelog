@@ -1,3 +1,10 @@
+tr181-qos (5.1.0) unstable; urgency=medium
+
+  * [AppAmor][tr181-qos] AppAmor profile should be created for tr181-qos
+  * [QoS] Change in amx causes unit tests to fail
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 10 Jun 2025 11:38:55 +0000
+
 tr181-qos (5.0.3) unstable; urgency=medium
 
   * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies

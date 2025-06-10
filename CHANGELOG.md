@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.1.0 - 2025-06-10(11:38:55 +0000)
+
+### Other
+
+- [AppAmor][tr181-qos] AppAmor profile should be created for tr181-qos
+- [QoS] Change in amx causes unit tests to fail
+
 ## Release v5.0.3 - 2025-05-23(15:02:55 +0000)
 
 ### Other
