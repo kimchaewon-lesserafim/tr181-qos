@@ -376,6 +376,26 @@ exit:
     return retval;
 }
 
+static bool qos_classification_device_tags_contains_wifi(const char* tags) {
+    bool contains_wifi_tag = false;
+    amxp_expr_t expr;
+    amxc_string_t expr_str;
+    amxp_expr_status_t status = amxp_expr_status_unknown_error;
+
+    amxc_string_init(&expr_str, 0);
+
+    when_str_empty(tags, exit);
+
+    amxc_string_setf(&expr_str, "'wifi' in '%s'", tags);
+    amxp_expr_init(&expr, amxc_string_get(&expr_str, 0));
+    contains_wifi_tag = amxp_expr_eval(&expr, &status);
+    amxp_expr_clean(&expr);
+
+exit:
+    amxc_string_clean(&expr_str);
+    return contains_wifi_tag;
+}
+
 static void qos_classification_device_trigger_signal(const qos_classification_t* classification,
                                                      const char* alias,
                                                      const amxc_var_t* const device_params,
@@ -383,11 +403,15 @@ static void qos_classification_device_trigger_signal(const qos_classification_t*
     int32_t pmark = 0;
     const char* phys_addr = NULL;
     amxc_var_t data;
+    bool contains_wifi_tag;
 
     amxc_var_init(&data);
 
     when_null(classification, exit);
     when_str_empty(alias, exit);
+
+    contains_wifi_tag = qos_classification_device_tags_contains_wifi(GET_CHAR(device_params, "Tags"));
+    when_true(action != gmap_query_expression_stop_matching && contains_wifi_tag, exit);
 
     amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &data, "action", action);

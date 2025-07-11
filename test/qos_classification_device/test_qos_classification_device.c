@@ -87,6 +87,8 @@
 #include "test_common.h"
 #include "gmap_mock.h"
 
+static int num_signal_cbs = 0;
+
 /**
  * Add a classification instance to the data model
  * Classification criterion can be one of (Source/Dest)VendorClassID/UserClassID
@@ -234,6 +236,7 @@ int test_qos_classification_device_setup(void** state) {
     test_qos_common_setup(state);
     amxut_dm_load_odl(gmap_odl);
     _qos_classification_device_entrypoint(0, NULL, NULL);
+
     return 0;
 }
 
@@ -939,4 +942,30 @@ void test_classification_gmap_double_callback(UNUSED void** state) {
 
     amxc_var_delete(&device_params);
     classification_instance_delete(index1);
+}
+
+static void test_device_signal_cb(UNUSED const char* const event_name,
+                                  UNUSED const amxc_var_t* const data,
+                                  UNUSED void* const priv) {
+    num_signal_cbs++;
+}
+
+void test_skip_signal_for_wifi_devices(UNUSED void** state) {
+    uint32_t index = 0;
+    amxp_signal_t* sig = NULL;
+
+    assert_int_equal(amxp_sigmngr_add_signal(NULL, SIG_DEVICE_UPDATED), 0);
+
+    num_signal_cbs = 0;
+    assert_int_equal(amxp_slot_connect(NULL, SIG_DEVICE_UPDATED, NULL, test_device_signal_cb, NULL), 0);
+
+    expect_string(__wrap_gmap_query_open_ext, expression, "(.VendorClassID == 'test')");
+    index = classification_instance_add("SourceVendorClassID", NULL, false, 4);
+    device_based_classification_common_start(index, true, "wireless");
+    assert_int_equal(num_signal_cbs, 0);
+
+    classification_instance_delete(index);
+    sig = amxp_sigmngr_find_signal(NULL, SIG_DEVICE_UPDATED);
+    amxp_sigmngr_remove_signal(NULL, SIG_DEVICE_UPDATED);
+    amxp_signal_delete(&sig);
 }
