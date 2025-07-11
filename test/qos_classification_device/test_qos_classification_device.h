@@ -82,5 +82,6 @@ void test_classification_gmap_query_error_src(void** state);
 void test_classification_gmap_query_error_dst(void** state);
 void test_classification_triggers_device_action_signal(void** state);
 void test_classification_gmap_double_callback(void** state);
+void test_skip_signal_for_wifi_devices(void** state);
 
 #endif // __TEST_QOS_CLASSIFICATION_DEVICE_H__

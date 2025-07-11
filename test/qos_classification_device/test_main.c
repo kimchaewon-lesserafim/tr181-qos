@@ -85,6 +85,7 @@ int main(void) {
         cmocka_unit_test(test_classification_gmap_query_error_dst),
         cmocka_unit_test(test_classification_triggers_device_action_signal),
         cmocka_unit_test(test_classification_gmap_double_callback),
+        cmocka_unit_test(test_skip_signal_for_wifi_devices),
     };
     return cmocka_run_group_tests(tests, test_qos_classification_device_setup, test_qos_classification_device_teardown);
 }
