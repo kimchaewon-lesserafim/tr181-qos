@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.1.1 - 2025-07-14(07:36:34 +0000)
+
+### Other
+
+- VLAN 0 tag for wifi traffic must be avoided
+
 ## Release v5.1.0 - 2025-06-10(11:38:55 +0000)
 
 ### Other
