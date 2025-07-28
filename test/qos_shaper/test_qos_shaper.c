@@ -99,7 +99,7 @@ static inline amxd_object_t* get_shaper_object(void) {
 }
 
 static amxd_object_t* shaper_add_instance(const char* alias, const bool enable, const char* interface,
-                                          int32_t shaping_rate, uint32_t shaping_burst_size) {
+                                          int64_t shaping_rate, uint32_t shaping_burst_size) {
     int retval = -1;
     amxd_object_t* shaper_object = NULL;
     amxd_object_t* shaper_instance = NULL;
@@ -115,7 +115,7 @@ static amxd_object_t* shaper_add_instance(const char* alias, const bool enable, 
     }
 
     if(shaping_rate >= 0) {
-        amxc_var_add_key(int32_t, parameters, "ShapingRate", shaping_rate);
+        amxc_var_add_key(int64_t, parameters, "ShapingRate", shaping_rate);
     }
 
     shaper_object = get_shaper_object();

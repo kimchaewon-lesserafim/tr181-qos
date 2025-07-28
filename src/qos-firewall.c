@@ -122,27 +122,27 @@ static int qos_firewall_add_ipv4_chain_target_rules(void) {
 
     retval |= fw_rule_set_chain(rule, CHAIN_PREROUTING);
     retval |= fw_rule_set_target_chain(rule, qos_config_get_iptables_target(QOS_CONFIG_IPTABLES_PREROUTING_TARGET));
-    retval |= fw_append_rule(rule);
+    retval |= fw_replace_rule(rule, 1);
     when_failed(retval, error);
 
     retval |= fw_rule_set_chain(rule, CHAIN_INPUT);
     retval |= fw_rule_set_target_chain(rule, qos_config_get_iptables_target(QOS_CONFIG_IPTABLES_INPUT_TARGET));
-    retval |= fw_append_rule(rule);
+    retval |= fw_replace_rule(rule, 1);
     when_failed(retval, error);
 
     retval |= fw_rule_set_chain(rule, CHAIN_POSTROUTING);
     retval |= fw_rule_set_target_chain(rule, qos_config_get_iptables_target(QOS_CONFIG_IPTABLES_POSTROUTING_TARGET));
-    retval |= fw_append_rule(rule);
+    retval |= fw_replace_rule(rule, 1);
     when_failed(retval, error);
 
     retval |= fw_rule_set_chain(rule, CHAIN_OUTPUT);
     retval |= fw_rule_set_target_chain(rule, qos_config_get_iptables_target(QOS_CONFIG_IPTABLES_OUTPUT_TARGET));
-    retval |= fw_append_rule(rule);
+    retval |= fw_replace_rule(rule, 1);
     when_failed(retval, error);
 
     retval |= fw_rule_set_chain(rule, CHAIN_FORWARD);
     retval |= fw_rule_set_target_chain(rule, qos_config_get_iptables_target(QOS_CONFIG_IPTABLES_FORWARD_TARGET));
-    retval |= fw_append_rule(rule);
+    retval |= fw_replace_rule(rule, 1);
     when_failed(retval, error);
 
 error:
@@ -165,27 +165,27 @@ static int qos_firewall_add_ipv6_chain_target_rules(void) {
 
     retval |= fw_rule_set_chain(rule, CHAIN_PREROUTING);
     retval |= fw_rule_set_target_chain(rule, qos_config_get_ip6tables_target(QOS_CONFIG_IP6TABLES_PREROUTING_TARGET));
-    retval |= fw_append_rule(rule);
+    retval |= fw_replace_rule(rule, 1);
     when_failed(retval, error);
 
     retval |= fw_rule_set_chain(rule, CHAIN_INPUT);
     retval |= fw_rule_set_target_chain(rule, qos_config_get_ip6tables_target(QOS_CONFIG_IP6TABLES_INPUT_TARGET));
-    retval |= fw_append_rule(rule);
+    retval |= fw_replace_rule(rule, 1);
     when_failed(retval, error);
 
     retval |= fw_rule_set_chain(rule, CHAIN_POSTROUTING);
     retval |= fw_rule_set_target_chain(rule, qos_config_get_ip6tables_target(QOS_CONFIG_IP6TABLES_POSTROUTING_TARGET));
-    retval |= fw_append_rule(rule);
+    retval |= fw_replace_rule(rule, 1);
     when_failed(retval, error);
 
     retval |= fw_rule_set_chain(rule, CHAIN_OUTPUT);
     retval |= fw_rule_set_target_chain(rule, qos_config_get_ip6tables_target(QOS_CONFIG_IP6TABLES_OUTPUT_TARGET));
-    retval |= fw_append_rule(rule);
+    retval |= fw_replace_rule(rule, 1);
     when_failed(retval, error);
 
     retval |= fw_rule_set_chain(rule, CHAIN_FORWARD);
     retval |= fw_rule_set_target_chain(rule, qos_config_get_ip6tables_target(QOS_CONFIG_IP6TABLES_FORWARD_TARGET));
-    retval |= fw_append_rule(rule);
+    retval |= fw_replace_rule(rule, 1);
     when_failed(retval, error);
 
 error:

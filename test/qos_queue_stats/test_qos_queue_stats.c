@@ -121,6 +121,15 @@ static amxd_object_t* queue_stats_add_instance(const char* alias, const bool ena
     queue_stats_object = get_queue_stats_object();
     assert_non_null(queue_stats_object);
 
+    // Read handler is called for checking keys are unique
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_RETRIEVE_STATS);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
+
+    // Read handler is called to build the add response variant, which requires reading the keys
+    expect_value(__wrap_qos_module_exec_api_function, id, QOS_MODULE_API_FUNC_RETRIEVE_STATS);
+    expect_any(__wrap_qos_module_exec_api_function, module_name);
+    will_return(__wrap_qos_module_exec_api_function, 0);
     retval = amxd_object_add_instance(&queue_stats_instance, queue_stats_object, alias, 0, parameters);
     assert_int_equal(retval, 0);
 
@@ -494,7 +503,7 @@ void test_qos_queue_stats_dm_get_interface(UNUSED void** state) {
     assert_null(intf_name);
 
     intf_name = qos_queue_stats_dm_get_interface(queue_stats);
-    assert_string_equal(intf_name, "Device.IP.Interface.7.");
+    assert_string_equal(intf_name, "Device.IP.Interface.7");
 }
 
 void test_qos_queue_stats_interface_netdevname_changed(UNUSED void** state) {

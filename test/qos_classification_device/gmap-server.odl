@@ -3,6 +3,7 @@
         object Device[] {
             %unique %key string Alias;
             string PhysAddress;
+            ssv_string Tags;
             object IPv4Address[] {
                 string Address;
             }
@@ -43,6 +44,14 @@
                 }
                 instance add(0, "") {
                     parameter Address = "6086:a0e1:05bc:3dbf:31c7:701f:2108:ed35";
+                }
+            }
+        }
+        instance add(3, "wireless") {
+            parameter Tags = "up wifi";
+            object IPv4Address {
+                instance add(0, "") {
+                    parameter Address = "192.168.1.12";
                 }
             }
         }
