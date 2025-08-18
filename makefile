@@ -45,6 +45,8 @@ endif
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/tr181-qos
 	$(INSTALL) -D -p -m 0755 scripts/tr181-qos.sh $(DEST)$(INITDIR)/$(COMPONENT)
+	sed -i "s/START=START_ORDER/START=$(CONFIG_SAH_AMX_TR181_QOS_ORDER)/" $(DEST)$(INITDIR)/$(COMPONENT)
+	sed -i "s/STOP=STOP_ORDER/STOP=$(CONFIG_SAH_AMX_TR181_QOS_ORDER)/" $(DEST)$(INITDIR)/$(COMPONENT)
 
 package: all
 	$(INSTALL) -D -p -m 0644 odl/tr181-qos.odl $(PKGDIR)/etc/amx/tr181-qos/tr181-qos.odl
